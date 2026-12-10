@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://enemy.gd" id="1_enemy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
+size = Vector2(32, 40)
+
+[node name="Enemy" type="CharacterBody2D" groups=["enemies"]]
+z_index = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_enemy")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+
+[node name="HealthBG" type="ColorRect" parent="."]
+z_index = 5
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -42.0
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.08, 0.8)
+
+[node name="HealthFill" type="ColorRect" parent="HealthBG"]
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 39.0
+offset_bottom = 5.0
+mouse_filter = 2
+color = Color(0.25, 0.9, 0.35, 1)

@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/attack.png" id="1_4u4lf"]
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/fly.png" id="2_pyfln"]
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/hit.png" id="3_slu5h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4kje"]
+atlas = ExtResource("1_4u4lf")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fhxdr"]
+atlas = ExtResource("1_4u4lf")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tdbnk"]
+atlas = ExtResource("1_4u4lf")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pv8hy"]
+atlas = ExtResource("1_4u4lf")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crsbo"]
+atlas = ExtResource("2_pyfln")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bt0hh"]
+atlas = ExtResource("2_pyfln")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fqj2u"]
+atlas = ExtResource("2_pyfln")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ibkxj"]
+atlas = ExtResource("2_pyfln")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6nth2"]
+atlas = ExtResource("3_slu5h")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4eoh"]
+atlas = ExtResource("3_slu5h")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12mgb"]
+atlas = ExtResource("3_slu5h")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yg1gs"]
+atlas = ExtResource("3_slu5h")
+region = Rect2(192, 0, 64, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4kje")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fhxdr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tdbnk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pv8hy")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_crsbo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bt0hh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fqj2u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ibkxj")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6nth2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4eoh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_12mgb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yg1gs")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 12.0
+}]

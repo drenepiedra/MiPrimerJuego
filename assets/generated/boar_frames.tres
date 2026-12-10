@@ -1,0 +1,121 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/hit.png" id="1_388ry"]
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/idle.png" id="2_hvsfo"]
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/run.png" id="3_prrv0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qv8kn"]
+atlas = ExtResource("1_388ry")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6evjp"]
+atlas = ExtResource("1_388ry")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cmmg4"]
+atlas = ExtResource("1_388ry")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rhmos"]
+atlas = ExtResource("1_388ry")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnjsu"]
+atlas = ExtResource("2_hvsfo")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1ybg"]
+atlas = ExtResource("2_hvsfo")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdgfb"]
+atlas = ExtResource("2_hvsfo")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7fpa"]
+atlas = ExtResource("2_hvsfo")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3can"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ervpt"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qmw8w"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjen5"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frs48"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(192, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04evo"]
+atlas = ExtResource("3_prrv0")
+region = Rect2(240, 0, 48, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qv8kn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6evjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cmmg4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rhmos")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnjsu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g1ybg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rdgfb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7fpa")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i3can")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ervpt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qmw8w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjen5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frs48")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04evo")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}]

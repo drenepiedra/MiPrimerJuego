@@ -1,0 +1,142 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/snail/dead.png" id="1_egfvt"]
+[ext_resource type="Texture2D" path="res://assets/enemies/snail/hide.png" id="2_rncrn"]
+[ext_resource type="Texture2D" path="res://assets/enemies/snail/walk.png" id="3_pymag"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k83kv"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uivgo"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4fa8i"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ymxha"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7mcx8"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(240, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1io01"]
+atlas = ExtResource("1_egfvt")
+region = Rect2(336, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4iltq"]
+atlas = ExtResource("2_rncrn")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0xmx"]
+atlas = ExtResource("2_rncrn")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g2m5r"]
+atlas = ExtResource("2_rncrn")
+region = Rect2(240, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xr6yy"]
+atlas = ExtResource("3_pymag")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4twld"]
+atlas = ExtResource("3_pymag")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_32aej"]
+atlas = ExtResource("3_pymag")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cq213"]
+atlas = ExtResource("3_pymag")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_udkbg"]
+atlas = ExtResource("3_pymag")
+region = Rect2(192, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvqvq"]
+atlas = ExtResource("3_pymag")
+region = Rect2(240, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oi7y7"]
+atlas = ExtResource("3_pymag")
+region = Rect2(288, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y7v8p"]
+atlas = ExtResource("3_pymag")
+region = Rect2(336, 0, 48, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k83kv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uivgo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4fa8i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ymxha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7mcx8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1io01")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4iltq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y0xmx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g2m5r")
+}],
+"loop": 0,
+"name": &"hide",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xr6yy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4twld")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_32aej")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cq213")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_udkbg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvqvq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oi7y7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y7v8p")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]
