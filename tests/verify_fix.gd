@@ -1,62 +1,75 @@
-extends SceneTree
+extends Node
 
-# Verificacion visual de los arreglos: altura de personajes, pared, y
-# animaciones de caracol (esconderse/morir) y boss (ataque).
-# Ejecutar sin --headless:
-# godot --path . --script res://tests/verify_fix.gd
+# Verificacion visual: altura de personajes, pared, caracol y jefes variados.
+# Ejecutar sin --headless: godot --path . res://tests/verify_fix.tscn
 
 const OUT := "C:/Users/My Pc/AppData/Local/Temp/opencode/"
 
 
-func _initialize() -> void:
+func _ready() -> void:
+	GameState.save_enabled = false
 	var main = load("res://main.tscn").instantiate()
-	root.add_child(main)
-	await create_timer(1.0).timeout
+	add_child(main)
+	await get_tree().create_timer(1.0).timeout
 
-	var player = get_first_node_in_group("player")
+	var player = get_tree().get_first_node_in_group("player")
 	print("JUGADOR y=", player.global_position.y, " sprite.y=", player.sprite.position.y,
 		" suelo=", player.is_on_floor(), " anim=", player.sprite.animation)
 	var snail = main._spawn_enemy("snail", 620.0)
-	await create_timer(0.6).timeout
+	await get_tree().create_timer(0.6).timeout
 	print("CARACOL y=", snail.global_position.y, " sprite.y=", snail.sprite.position.y,
 		" suelo=", snail.is_on_floor(), " anim=", snail.sprite.animation,
 		" frames=", snail.sprite.sprite_frames.get_frame_count("walk"))
-
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "fix_piso1.png")
+	await _shot("fix_piso1.png")
 	print("CAPTURA piso 1")
 
-	# Caracol escondiendose tras recibir un golpe
 	snail.take_damage(10, Vector2(-1, 0))
-	await create_timer(0.12).timeout
+	await get_tree().create_timer(0.12).timeout
 	print("CARACOL anim tras golpe=", snail.sprite.animation, " frame=", snail.sprite.frame)
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "fix_caracol_hide.png")
+	await _shot("fix_caracol_hide.png")
 
-	# Caracol muriendo (queda como concha)
 	snail.take_damage(999, Vector2(-1, 0))
-	await create_timer(0.35).timeout
+	await get_tree().create_timer(0.35).timeout
 	print("CARACOL anim muerte=", snail.sprite.animation, " frame=", snail.sprite.frame)
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "fix_caracol_dead.png")
+	await _shot("fix_caracol_dead.png")
 
-	main.floor_number = 5
+	# Jefes variados por piso
+	var floors := [5, 10, 15, 20]
+	for f in floors:
+		main.floor_number = f
+		main._build_floor()
+		await get_tree().create_timer(0.8).timeout
+		var boss = main.boss_enemy
+		print("BOSS piso %d: %s (%s) y=%0.1f suelo=%s" % [
+			f, boss.boss_kind, boss.display_name, boss.global_position.y, boss.is_on_floor()
+		])
+		await _shot("fix_boss_piso%d.png" % f)
+
+	# Ataque del jabali (piso 10): capturar la embestida
+	main.floor_number = 10
 	main._build_floor()
-	await create_timer(1.0).timeout
-	var boss = main.boss_enemy
-	print("BOSS y=", boss.global_position.y, " sprite.y=", boss.sprite.position.y,
-		" suelo=", boss.is_on_floor(), " anim=", boss.sprite.animation,
-		" frames move=", boss.sprite.sprite_frames.get_frame_count("move"),
-		" frames attack=", boss.sprite.sprite_frames.get_frame_count("attack"))
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "fix_boss.png")
-	print("CAPTURA boss")
+	await get_tree().create_timer(0.8).timeout
+	var boar = main.boss_enemy
+	boar.global_position = player.global_position + Vector2(200, 0)
+	await get_tree().create_timer(1.6).timeout
+	print("BOAR estado=", boar._bstate)
+	await _shot("fix_boar_charge.png")
 
-	# Ataque del boss en plena animacion
-	boss._play_locked("attack", 1.0)
-	await create_timer(0.35).timeout
-	print("BOSS anim ataque=", boss.sprite.animation, " frame=", boss.sprite.frame)
+	# Salida abierta en el piso 1
+	main.floor_number = 1
+	main._build_floor()
+	await get_tree().create_timer(0.3).timeout
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.alive:
+			e.take_damage(9999, Vector2.ZERO)
+	await get_tree().create_timer(0.7).timeout
+	player.global_position = Vector2(1040, 490)
+	await get_tree().create_timer(0.2).timeout
+	print("PUERTA abierta=", main.door_open)
+	await _shot("fix_salida_abierta.png")
+	get_tree().quit()
+
+
+func _shot(file_name: String) -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "fix_boss_attack.png")
-	print("CAPTURA boss ataque")
-	quit(0)
+	get_viewport().get_texture().get_image().save_png(OUT + file_name)

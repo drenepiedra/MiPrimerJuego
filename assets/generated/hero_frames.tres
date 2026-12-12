@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cbkm5lq2uu0r0"]
 
-[ext_resource type="Texture2D" path="res://assets/characters/hero/attack.png" id="1_88vb1"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/dead.png" id="2_yhr3t"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/idle.png" id="3_w8yar"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/jump_air.png" id="4_esc5y"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/jump_end.png" id="5_hahod"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/jump_start.png" id="6_825oy"]
-[ext_resource type="Texture2D" path="res://assets/characters/hero/run.png" id="7_ol53d"]
+[ext_resource type="Texture2D" uid="uid://dmbdleb4qr15i" path="res://assets/characters/hero/attack.png" id="1_88vb1"]
+[ext_resource type="Texture2D" uid="uid://bb7kvb7ifjd6k" path="res://assets/characters/hero/dead.png" id="2_yhr3t"]
+[ext_resource type="Texture2D" uid="uid://bw4xq14m5dgxw" path="res://assets/characters/hero/idle.png" id="3_w8yar"]
+[ext_resource type="Texture2D" uid="uid://duiu0nwitf5mx" path="res://assets/characters/hero/jump_air.png" id="4_esc5y"]
+[ext_resource type="Texture2D" uid="uid://ci7ws2juu6nt2" path="res://assets/characters/hero/jump_end.png" id="5_hahod"]
+[ext_resource type="Texture2D" uid="uid://fttp5rhrrh5k" path="res://assets/characters/hero/jump_start.png" id="6_825oy"]
+[ext_resource type="Texture2D" uid="uid://c2la38jlik2u6" path="res://assets/characters/hero/run.png" id="7_ol53d"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2q5by"]
 atlas = ExtResource("1_88vb1")

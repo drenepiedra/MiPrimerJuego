@@ -62,19 +62,20 @@ func _physics_process(delta: float) -> void:
 		velocity.y += GRAVITY * delta
 
 	var direction := 0.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+	if Input.is_action_pressed("move_left"):
 		direction -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+	if Input.is_action_pressed("move_right"):
 		direction += 1.0
 
 	if direction != 0.0:
 		_set_facing(int(signf(direction)))
 
-	var jump := Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	var jump := Input.is_action_pressed("jump")
 	if jump and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		_jump_timer = 0.0
 		_was_on_floor = false
+		Audio.play_sfx("jump", randf_range(0.95, 1.05))
 
 	velocity.x = direction * SPEED + _knockback
 	_knockback = move_toward(_knockback, 0.0, 1600.0 * delta)
@@ -144,6 +145,7 @@ func _attack() -> void:
 		return
 	_attack_cd = ATTACK_COOLDOWN
 	_attack_timer = 0.34
+	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
 	var aim: Vector2
 	if is_instance_valid(target) and target.alive:
@@ -201,6 +203,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	_invuln = INVULN_TIME
 	_knockback = signf(global_position.x - from_pos.x) * 260.0
 	health_changed.emit(health, max_health)
+	Audio.play_sfx("hit", randf_range(0.95, 1.05))
 	_flash()
 	if health <= 0:
 		die()
@@ -222,6 +225,7 @@ func die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	_play_anim("dead", true)
+	Audio.play_sfx("enemy_die", 0.7)
 	died.emit()
 
 

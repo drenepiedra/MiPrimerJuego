@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c1enc1idmrkjm"]
 
-[ext_resource type="Texture2D" path="res://assets/enemies/snail/dead.png" id="1_egfvt"]
-[ext_resource type="Texture2D" path="res://assets/enemies/snail/hide.png" id="2_rncrn"]
-[ext_resource type="Texture2D" path="res://assets/enemies/snail/walk.png" id="3_pymag"]
+[ext_resource type="Texture2D" uid="uid://2t5i476c1454" path="res://assets/enemies/snail/dead.png" id="1_egfvt"]
+[ext_resource type="Texture2D" uid="uid://bikmivd1survj" path="res://assets/enemies/snail/hide.png" id="2_rncrn"]
+[ext_resource type="Texture2D" uid="uid://c4wam8rihah5p" path="res://assets/enemies/snail/walk.png" id="3_pymag"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k83kv"]
 atlas = ExtResource("1_egfvt")

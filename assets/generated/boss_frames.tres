@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bnqn6oo5p10my"]
 
-[ext_resource type="Texture2D" path="res://assets/enemies/boss/attack.png" id="1_4gupo"]
-[ext_resource type="Texture2D" path="res://assets/enemies/boss/hit.png" id="2_r5k7w"]
-[ext_resource type="Texture2D" path="res://assets/enemies/boss/idle.png" id="3_t83bb"]
-[ext_resource type="Texture2D" path="res://assets/enemies/boss/move.png" id="4_chsji"]
+[ext_resource type="Texture2D" uid="uid://bqfqu4mkt811" path="res://assets/enemies/boss/attack.png" id="1_4gupo"]
+[ext_resource type="Texture2D" uid="uid://c7k1k35l83eg4" path="res://assets/enemies/boss/hit.png" id="2_r5k7w"]
+[ext_resource type="Texture2D" uid="uid://cnfut5drb0dgp" path="res://assets/enemies/boss/idle.png" id="3_t83bb"]
+[ext_resource type="Texture2D" uid="uid://dg4b75k48unsq" path="res://assets/enemies/boss/move.png" id="4_chsji"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l55gi"]
 atlas = ExtResource("1_4gupo")

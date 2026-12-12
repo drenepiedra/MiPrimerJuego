@@ -14,7 +14,8 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
 **Metroidvania Forge Assets** — Michael Games
 - Fuente: https://store.godotengine.org/asset/michael-games/metroidvania-forge-assets/
 - Licencia: CC0 1.0 Universal
-- Usado: tileset de piedra/ladrillo, antorchas y fuente Alagard.
+- Usado: antorchas y fuente Alagard. La textura de ladrillos del castillo se
+  genera proceduralmente con `tools/make_brick_wall.ps1`.
 
 ## Boss
 
@@ -25,5 +26,7 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
 
 ## Notas
 
-Los textos completos de las licencias están en `assets/licenses/`.
-Si publicas el juego, conserva este archivo y las licencias junto al proyecto.
+La música y los efectos de sonido se generan proceduralmente con
+`tools/make_audio.gd` (no requieren licencia de terceros). Los textos completos
+de las licencias están en `assets/licenses/`. Si publicas el juego, conserva
+este archivo y las licencias junto al proyecto.

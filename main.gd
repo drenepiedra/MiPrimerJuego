@@ -3,6 +3,7 @@ extends Node2D
 const BOSS_EVERY := 5
 const MAX_FLOOR_ENEMIES := 9
 const ENEMY_SCENE := preload("res://enemy.tscn")
+const BOSS_ORDER := ["golem", "boar", "snail", "bee"]
 const BACKGROUND_TINTS := [
 	Color(1.0, 0.97, 0.94),
 	Color(0.98, 0.9, 0.92),
@@ -17,6 +18,8 @@ const BACKGROUND_TINTS := [
 @onready var target_marker: Node2D = $TargetMarker
 @onready var door_panel: Sprite2D = $Door/Panel
 @onready var door_glow: Polygon2D = $Door/Glow
+@onready var exit_area: Area2D = $ExitArea
+@onready var save_gem: Polygon2D = $SavePoint/Gem
 @onready var background: TextureRect = $Wall
 
 var floor_number := 1
@@ -24,16 +27,31 @@ var coins := 0
 var door_open := false
 var transitioning := false
 var boss_enemy = null
+var boss_key := "golem"
 
 var _door_tween: Tween
+var _save_tween: Tween
 
 
 func _ready() -> void:
+	_apply_start_data()
 	player.health_changed.connect(hud.set_health)
 	player.died.connect(_on_player_died)
-	hud.set_coins(0)
+	exit_area.body_entered.connect(_on_exit_body_entered)
+	hud.set_coins(coins)
 	_build_floor()
 	hud.fade_in(0.4)
+	Audio.play_music()
+
+
+func _apply_start_data() -> void:
+	var data := GameState.take_start_data()
+	if data.is_empty():
+		return
+	floor_number = maxi(1, int(data.get("floor", 1)))
+	coins = maxi(0, int(data.get("coins", 0)))
+	player.max_health = maxi(10, int(data.get("max_health", 100)))
+	player.health = clampi(int(data.get("health", player.max_health)), 1, player.max_health)
 
 
 func _process(_delta: float) -> void:
@@ -46,11 +64,6 @@ func _process(_delta: float) -> void:
 		target_marker.scale = Vector2(pulse, pulse)
 	else:
 		target_marker.visible = false
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
-		_try_ascend()
 
 
 func _build_floor() -> void:
@@ -72,18 +85,24 @@ func _build_floor() -> void:
 	hud.set_health(player.health, player.max_health)
 	hud.set_coins(coins)
 	_spawn_wave(boss_floor)
+	_save_checkpoint()
 	if boss_floor:
-		hud.show_message("¡GOLLUX, GUARDIÁN DEL PISO %d!" % floor_number, Color(1.0, 0.55, 0.75), 2.0)
+		hud.show_message("¡%s, GUARDIÁN DEL PISO %d!" % [boss_enemy.display_name, floor_number],
+			Color(1.0, 0.55, 0.75), 2.0)
 
 
 func _spawn_wave(boss_floor: bool) -> void:
 	if boss_floor:
-		boss_enemy = _spawn_enemy("boss", 960.0)
+		boss_key = _boss_key_for_floor(floor_number)
+		var tier := _boss_tier_for_floor(floor_number)
+		boss_enemy = _spawn_enemy("boss", 800.0, boss_key, tier)
 		boss_enemy.health_changed.connect(hud.update_boss)
-		hud.set_boss("GOLLUX · PISO %d" % floor_number, boss_enemy.max_health)
-		_spawn_enemy("boar", 620.0)
-		_spawn_enemy("boar", 800.0)
-		hud.set_objective("Derrota a Gollux", Color(1.0, 0.8, 0.45))
+		hud.set_boss("%s · PISO %d" % [boss_enemy.display_name, floor_number], boss_enemy.max_health)
+		hud.set_objective("Derrota a %s" % boss_enemy.display_name, Color(1.0, 0.8, 0.45))
+		var minion := _boss_minion(boss_key)
+		_spawn_enemy(minion, 600.0)
+		_spawn_enemy(minion, 690.0)
+		Audio.play_sfx("boss")
 		return
 
 	var count := mini(3 + floor_number, MAX_FLOOR_ENEMIES)
@@ -102,6 +121,24 @@ func _spawn_wave(boss_floor: bool) -> void:
 	hud.set_objective("Enemigos: %d" % count, Color(0.85, 0.9, 1.0))
 
 
+func _boss_key_for_floor(floor_num: int) -> String:
+	var index := int(floor_num / BOSS_EVERY) - 1
+	return BOSS_ORDER[posmod(index, BOSS_ORDER.size())]
+
+
+func _boss_tier_for_floor(floor_num: int) -> int:
+	var index := int(floor_num / BOSS_EVERY) - 1
+	return maxi(0, index / BOSS_ORDER.size())
+
+
+func _boss_minion(key: String) -> String:
+	match key:
+		"snail", "bee":
+			return key
+		_:
+			return "boar"
+
+
 func _pick_spawn_x(used: Array[float]) -> float:
 	for attempt in 24:
 		var x := randf_range(280.0, 1180.0)
@@ -117,25 +154,44 @@ func _pick_spawn_x(used: Array[float]) -> float:
 	return randf_range(280.0, 1180.0)
 
 
-func _spawn_enemy(kind: String, x: float):
+func _spawn_enemy(kind: String, x: float, boss_variant := "golem", tier := 0):
 	var enemy = ENEMY_SCENE.instantiate()
 	world.add_child(enemy)
 	enemy.global_position = Vector2(x, 560.0)
-	enemy.setup(kind, floor_number)
+	enemy.setup(kind, floor_number, boss_variant, tier)
 	if enemy.flying:
 		enemy.global_position.y = 500.0
 	enemy.died.connect(_on_enemy_died)
 	return enemy
 
 
+func _save_checkpoint() -> void:
+	GameState.write_save({
+		"floor": floor_number,
+		"coins": coins,
+		"health": player.health,
+		"max_health": player.max_health,
+	})
+	hud.show_save()
+	Audio.play_sfx("save")
+	if _save_tween:
+		_save_tween.kill()
+	save_gem.scale = Vector2.ONE
+	_save_tween = create_tween()
+	_save_tween.tween_property(save_gem, "scale", Vector2(1.7, 1.7), 0.18)
+	_save_tween.tween_property(save_gem, "scale", Vector2.ONE, 0.28)
+
+
 func _on_enemy_died(reward: int, pos: Vector2, was_boss: bool) -> void:
 	coins += reward
 	hud.set_coins(coins)
+	Audio.play_sfx("coin", randf_range(0.95, 1.1))
 	_float_text("+%d" % reward, pos + Vector2(0, -50), Color(1.0, 0.9, 0.35))
 	if was_boss:
 		boss_enemy = null
 		hud.hide_boss()
-		hud.show_message("¡GOLLUX DERROTADO!", Color(0.5, 1.0, 0.6), 1.5)
+		hud.show_message("¡GOLLUX DERROTADO!" if boss_key == "golem" else "¡GUARDIÁN DERROTADO!",
+			Color(0.5, 1.0, 0.6), 1.5)
 	call_deferred("_check_floor_clear")
 
 
@@ -155,18 +211,25 @@ func _check_floor_clear() -> void:
 func _open_door() -> void:
 	door_open = true
 	door_glow.visible = true
+	Audio.play_sfx("door")
 	_door_tween = create_tween()
 	_door_tween.set_parallel(true)
 	_door_tween.tween_property(door_panel, "position:y", -90.0, 0.35)
 	_door_tween.tween_property(door_panel, "modulate:a", 0.0, 0.35)
-	hud.set_objective("¡SALIDA ABIERTA! Pulsa R para subir", Color(0.45, 1.0, 0.6))
+	hud.set_objective("¡SALIDA ABIERTA! Ve a la puerta de la derecha", Color(0.45, 1.0, 0.6))
 	hud.show_message("PISO %d COMPLETADO" % floor_number, Color(0.5, 1.0, 0.7), 1.5)
 
 
-func _try_ascend() -> void:
+func _on_exit_body_entered(body: Node2D) -> void:
+	if door_open and not transitioning and body.is_in_group("player"):
+		_ascend()
+
+
+func _ascend() -> void:
 	if not door_open or transitioning:
 		return
 	transitioning = true
+	Audio.play_sfx("door")
 	await hud.fade_out(0.3)
 	floor_number += 1
 	player.heal(20)

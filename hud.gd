@@ -9,6 +9,7 @@ var _message_token := 0
 @onready var objective_label: Label = $Root/ObjectiveLabel
 @onready var controls_label: Label = $Root/ControlsLabel
 @onready var message_label: Label = $Root/MessageLabel
+@onready var save_label: Label = $Root/SaveLabel
 @onready var boss_box: Control = $Root/BossBox
 @onready var boss_name: Label = $Root/BossBox/BossName
 @onready var boss_fill: ColorRect = $Root/BossBox/BossBarBG/BossBarFill
@@ -67,6 +68,15 @@ func show_message(text: String, color: Color, duration: float = 0.0) -> void:
 func hide_message() -> void:
 	_message_token += 1
 	message_label.visible = false
+
+
+func show_save() -> void:
+	save_label.visible = true
+	save_label.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_interval(0.9)
+	tween.tween_property(save_label, "modulate:a", 0.0, 0.45)
+	tween.finished.connect(func() -> void: save_label.visible = false)
 
 
 func fade_out(duration: float = 0.3) -> void:
