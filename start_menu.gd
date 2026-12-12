@@ -226,11 +226,11 @@ func _update_volume_labels() -> void:
 		_sfx_slider.set_value_no_signal(Audio.sfx_volume)
 
 
-func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+func _label(text: String, font_size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
@@ -242,10 +242,10 @@ func _spacer(height: int) -> Control:
 	return c
 
 
-func _button(text: String, size: Vector2, font_size: int) -> Button:
+func _button(text: String, btn_size: Vector2, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = size
+	b.custom_minimum_size = btn_size
 	b.add_theme_font_size_override("font_size", font_size)
 	b.add_theme_color_override("font_color", Color(0.95, 0.91, 0.82))
 	b.add_theme_color_override("font_hover_color", Color(1.0, 0.86, 0.45))

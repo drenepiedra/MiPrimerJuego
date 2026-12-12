@@ -357,8 +357,8 @@ func _face_towards(dir: float) -> void:
 func _update_anim() -> void:
 	if _anim_lock > 0.0:
 		return
+	var moving := absf(velocity.x) > 5.0
 	if is_boss:
-		var moving := absf(velocity.x) > 5.0
 		match boss_kind:
 			"golem":
 				_play_anim("move" if moving else "idle")
@@ -372,7 +372,6 @@ func _update_anim() -> void:
 	if flying:
 		_play_anim("fly")
 		return
-	var moving := absf(velocity.x) > 5.0
 	match kind:
 		"boar":
 			_play_anim("run" if moving else "idle")
@@ -382,14 +381,14 @@ func _update_anim() -> void:
 			_play_anim("move" if moving else "idle")
 
 
-func _play_anim(name: String) -> void:
-	if sprite.animation != name or not sprite.is_playing():
-		sprite.play(name)
+func _play_anim(anim_name: String) -> void:
+	if sprite.animation != anim_name or not sprite.is_playing():
+		sprite.play(anim_name)
 
 
-func _play_locked(name: String, duration: float) -> void:
+func _play_locked(anim_name: String, duration: float) -> void:
 	_anim_lock = duration
-	sprite.play(name)
+	sprite.play(anim_name)
 
 
 func take_damage(amount: int, dir: Vector2) -> void:

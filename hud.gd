@@ -9,11 +9,25 @@ var _message_token := 0
 @onready var objective_label: Label = $Root/ObjectiveLabel
 @onready var controls_label: Label = $Root/ControlsLabel
 @onready var message_label: Label = $Root/MessageLabel
-@onready var save_label: Label = $Root/SaveLabel
 @onready var boss_box: Control = $Root/BossBox
 @onready var boss_name: Label = $Root/BossBox/BossName
 @onready var boss_fill: ColorRect = $Root/BossBox/BossBarBG/BossBarFill
-@onready var fade: ColorRect = $Root/Fade
+
+var save_label: Label
+var fade: ColorRect
+
+
+func _ready() -> void:
+	# Nodos opcionales: si una version vieja de la escena no los trae,
+	# se crean para que el HUD nunca reviente.
+	save_label = get_node_or_null("Root/SaveLabel") as Label
+	fade = get_node_or_null("Root/Fade") as ColorRect
+	if fade == null:
+		fade = ColorRect.new()
+		fade.color = Color(0, 0, 0, 0)
+		fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		$Root.add_child(fade)
 
 
 func set_floor(number: int, boss_floor: bool) -> void:
@@ -71,6 +85,8 @@ func hide_message() -> void:
 
 
 func show_save() -> void:
+	if save_label == null:
+		return
 	save_label.visible = true
 	save_label.modulate.a = 1.0
 	var tween := create_tween()
@@ -80,12 +96,17 @@ func show_save() -> void:
 
 
 func fade_out(duration: float = 0.3) -> void:
+	if fade == null:
+		return
+	fade.visible = true
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 1.0, duration)
 	await tween.finished
 
 
 func fade_in(duration: float = 0.3) -> void:
+	if fade == null:
+		return
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 0.0, duration)
 	await tween.finished

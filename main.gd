@@ -16,11 +16,11 @@ const BACKGROUND_TINTS := [
 @onready var hud = $HUD
 @onready var world = $World
 @onready var target_marker: Node2D = $TargetMarker
-@onready var door_panel: Sprite2D = $Door/Panel
-@onready var door_glow: Polygon2D = $Door/Glow
-@onready var exit_area: Area2D = $ExitArea
-@onready var save_gem: Polygon2D = $SavePoint/Gem
-@onready var background: TextureRect = $Wall
+@onready var door_panel := get_node_or_null("Door/Panel") as Sprite2D
+@onready var door_glow := get_node_or_null("Door/Glow") as Polygon2D
+@onready var exit_area := get_node_or_null("ExitArea") as Area2D
+@onready var save_gem := get_node_or_null("SavePoint/Gem") as Polygon2D
+@onready var background := get_node_or_null("Wall") as TextureRect
 
 var floor_number := 1
 var coins := 0
@@ -37,6 +37,8 @@ func _ready() -> void:
 	_apply_start_data()
 	player.health_changed.connect(hud.set_health)
 	player.died.connect(_on_player_died)
+	if exit_area == null:
+		exit_area = _make_exit_area()
 	exit_area.body_entered.connect(_on_exit_body_entered)
 	hud.set_coins(coins)
 	_build_floor()
@@ -52,6 +54,23 @@ func _apply_start_data() -> void:
 	coins = maxi(0, int(data.get("coins", 0)))
 	player.max_health = maxi(10, int(data.get("max_health", 100)))
 	player.health = clampi(int(data.get("health", player.max_health)), 1, player.max_health)
+
+
+# Si una escena vieja no trae ExitArea, se crea para que la puerta siga funcionando.
+func _make_exit_area() -> Area2D:
+	var area := Area2D.new()
+	area.name = "ExitArea"
+	area.position = Vector2(1145, 470)
+	area.collision_layer = 0
+	area.collision_mask = 1
+	area.monitoring = true
+	var col := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(90, 130)
+	col.shape = rect
+	area.add_child(col)
+	add_child(area)
+	return area
 
 
 func _process(_delta: float) -> void:
@@ -75,10 +94,13 @@ func _build_floor() -> void:
 		enemy.queue_free()
 	if _door_tween:
 		_door_tween.kill()
-	door_panel.position = Vector2.ZERO
-	door_panel.modulate = Color.WHITE
-	door_glow.visible = false
-	background.modulate = BACKGROUND_TINTS[(floor_number - 1) % BACKGROUND_TINTS.size()]
+	if door_panel:
+		door_panel.position = Vector2.ZERO
+		door_panel.modulate = Color.WHITE
+	if door_glow:
+		door_glow.visible = false
+	if background:
+		background.modulate = BACKGROUND_TINTS[(floor_number - 1) % BACKGROUND_TINTS.size()]
 	player.reset_for_floor(Vector2(160, 560))
 	var boss_floor := floor_number % BOSS_EVERY == 0
 	hud.set_floor(floor_number, boss_floor)
@@ -122,13 +144,13 @@ func _spawn_wave(boss_floor: bool) -> void:
 
 
 func _boss_key_for_floor(floor_num: int) -> String:
-	var index := int(floor_num / BOSS_EVERY) - 1
+	var index := floori(float(floor_num) / float(BOSS_EVERY)) - 1
 	return BOSS_ORDER[posmod(index, BOSS_ORDER.size())]
 
 
 func _boss_tier_for_floor(floor_num: int) -> int:
-	var index := int(floor_num / BOSS_EVERY) - 1
-	return maxi(0, index / BOSS_ORDER.size())
+	var index := floori(float(floor_num) / float(BOSS_EVERY)) - 1
+	return maxi(0, floori(float(index) / float(BOSS_ORDER.size())))
 
 
 func _boss_minion(key: String) -> String:
@@ -174,12 +196,13 @@ func _save_checkpoint() -> void:
 	})
 	hud.show_save()
 	Audio.play_sfx("save")
-	if _save_tween:
-		_save_tween.kill()
-	save_gem.scale = Vector2.ONE
-	_save_tween = create_tween()
-	_save_tween.tween_property(save_gem, "scale", Vector2(1.7, 1.7), 0.18)
-	_save_tween.tween_property(save_gem, "scale", Vector2.ONE, 0.28)
+	if save_gem:
+		if _save_tween:
+			_save_tween.kill()
+		save_gem.scale = Vector2.ONE
+		_save_tween = create_tween()
+		_save_tween.tween_property(save_gem, "scale", Vector2(1.7, 1.7), 0.18)
+		_save_tween.tween_property(save_gem, "scale", Vector2.ONE, 0.28)
 
 
 func _on_enemy_died(reward: int, pos: Vector2, was_boss: bool) -> void:
@@ -210,12 +233,14 @@ func _check_floor_clear() -> void:
 
 func _open_door() -> void:
 	door_open = true
-	door_glow.visible = true
+	if door_glow:
+		door_glow.visible = true
 	Audio.play_sfx("door")
-	_door_tween = create_tween()
-	_door_tween.set_parallel(true)
-	_door_tween.tween_property(door_panel, "position:y", -90.0, 0.35)
-	_door_tween.tween_property(door_panel, "modulate:a", 0.0, 0.35)
+	if door_panel:
+		_door_tween = create_tween()
+		_door_tween.set_parallel(true)
+		_door_tween.tween_property(door_panel, "position:y", -90.0, 0.35)
+		_door_tween.tween_property(door_panel, "modulate:a", 0.0, 0.35)
 	hud.set_objective("¡SALIDA ABIERTA! Ve a la puerta de la derecha", Color(0.45, 1.0, 0.6))
 	hud.show_message("PISO %d COMPLETADO" % floor_number, Color(0.5, 1.0, 0.7), 1.5)
 

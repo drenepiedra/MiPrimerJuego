@@ -168,16 +168,16 @@ func _set_facing(value: int) -> void:
 	sprite.flip_h = facing < 0
 
 
-func _play_anim(name: String, force := false) -> void:
-	if not force and _current_anim == name:
+func _play_anim(anim_name: String, force := false) -> void:
+	if not force and _current_anim == anim_name:
 		return
-	_current_anim = name
-	sprite.play(name)
-	_apply_anim_layout(name)
+	_current_anim = anim_name
+	sprite.play(anim_name)
+	_apply_anim_layout(anim_name)
 
 
-func _apply_anim_layout(name: String) -> void:
-	var layout: Vector2i = ANIM_LAYOUT.get(name, Vector2i(80, 16))
+func _apply_anim_layout(anim_name: String) -> void:
+	var layout: Vector2i = ANIM_LAYOUT.get(anim_name, Vector2i(80, 16))
 	var frame_h := float(layout.x)
 	var bottom_gap := float(layout.y)
 	var scale_y := absf(sprite.scale.y)
