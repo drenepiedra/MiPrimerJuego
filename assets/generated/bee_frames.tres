@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://cc12bhwpmu4ca"]
+[gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://cmaujhfewr12w" path="res://assets/enemies/bee/attack.png" id="1_4u4lf"]
-[ext_resource type="Texture2D" uid="uid://hx83tpftkuij" path="res://assets/enemies/bee/fly.png" id="2_pyfln"]
-[ext_resource type="Texture2D" uid="uid://u4p3m2ci6gby" path="res://assets/enemies/bee/hit.png" id="3_slu5h"]
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/attack.png" id="1_4u4lf"]
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/fly.png" id="2_pyfln"]
+[ext_resource type="Texture2D" path="res://assets/enemies/bee/hit.png" id="3_slu5h"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_x4kje"]
 atlas = ExtResource("1_4u4lf")

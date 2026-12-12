@@ -21,28 +21,19 @@ func _initialize() -> void:
 	_add(boar, "hit", "res://assets/enemies/boar/hit.png", 48, 32, 14.0, false)
 	_save(boar, "res://assets/generated/boar_frames.tres")
 
-	# El caracol usa celdas de 48x32 (no 32x32): con 32 se partia el dibujo.
-	var snail := SpriteFrames.new()
-	_add_indices(snail, "walk", "res://assets/enemies/snail/walk.png", 48, 32, 8.0, true, [0, 1, 2, 3, 4, 5, 6, 7])
-	# Esconderse: fuera de la concha -> asomando -> concha cerrada.
-	_add_indices(snail, "hide", "res://assets/enemies/snail/hide.png", 48, 32, 10.0, false, [0, 2, 5])
-	# Morir: se tumba y se queda como concha (se saltan los frames blancos de flash).
-	_add_indices(snail, "dead", "res://assets/enemies/snail/dead.png", 48, 32, 10.0, false, [0, 1, 2, 3, 5, 7])
-	_save(snail, "res://assets/generated/snail_frames.tres")
+	# Slime: rebote al caminar, aplastado al recibir golpe y charco al morir.
+	var slime := SpriteFrames.new()
+	_add(slime, "idle", "res://assets/enemies/slime/idle.png", 48, 32, 6.0, true)
+	_add(slime, "walk", "res://assets/enemies/slime/idle.png", 48, 32, 11.0, true)
+	_add(slime, "hit", "res://assets/enemies/slime/hit.png", 48, 32, 14.0, false)
+	_add(slime, "dead", "res://assets/enemies/slime/dead.png", 48, 32, 10.0, false)
+	_save(slime, "res://assets/generated/slime_frames.tres")
 
 	var bee := SpriteFrames.new()
 	_add(bee, "fly", "res://assets/enemies/bee/fly.png", 64, 64, 12.0, true)
 	_add(bee, "attack", "res://assets/enemies/bee/attack.png", 64, 64, 12.0, false)
 	_add(bee, "hit", "res://assets/enemies/bee/hit.png", 64, 64, 12.0, false)
 	_save(bee, "res://assets/generated/bee_frames.tres")
-
-	# El boss trae 2 celdas vacias entre cada pose: se saltan automaticamente.
-	var boss := SpriteFrames.new()
-	_add_visible(boss, "idle", "res://assets/enemies/boss/idle.png", 128, 128, 4.0, true)
-	_add_visible(boss, "move", "res://assets/enemies/boss/move.png", 128, 128, 10.0, true)
-	_add_visible(boss, "attack", "res://assets/enemies/boss/attack.png", 128, 128, 20.0, false)
-	_add_visible(boss, "hit", "res://assets/enemies/boss/hit.png", 128, 128, 18.0, false)
-	_save(boss, "res://assets/generated/boss_frames.tres")
 
 	print("SPRITE FRAMES OK")
 	quit(0)

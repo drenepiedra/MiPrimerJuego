@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://bucqvugb0h826"]
+[gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://cyfchbpjo6iw1" path="res://assets/enemies/boar/hit.png" id="1_388ry"]
-[ext_resource type="Texture2D" uid="uid://b36w3r8uarmkv" path="res://assets/enemies/boar/idle.png" id="2_hvsfo"]
-[ext_resource type="Texture2D" uid="uid://7kharlxcykw1" path="res://assets/enemies/boar/run.png" id="3_prrv0"]
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/hit.png" id="1_388ry"]
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/idle.png" id="2_hvsfo"]
+[ext_resource type="Texture2D" path="res://assets/enemies/boar/run.png" id="3_prrv0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qv8kn"]
 atlas = ExtResource("1_388ry")

@@ -3,7 +3,9 @@ extends Node2D
 const BOSS_EVERY := 5
 const MAX_FLOOR_ENEMIES := 9
 const ENEMY_SCENE := preload("res://enemy.tscn")
-const BOSS_ORDER := ["golem", "boar", "snail", "bee"]
+const PICKUP_SCENE := preload("res://pickup.tscn")
+const SHOP_SCENE := preload("res://shop.tscn")
+const BOSS_ORDER := ["slime_king", "boar", "knight", "bee"]
 const BACKGROUND_TINTS := [
 	Color(1.0, 0.97, 0.94),
 	Color(0.98, 0.9, 0.92),
@@ -21,13 +23,15 @@ const BACKGROUND_TINTS := [
 @onready var exit_area := get_node_or_null("ExitArea") as Area2D
 @onready var save_gem := get_node_or_null("SavePoint/Gem") as Polygon2D
 @onready var background := get_node_or_null("Wall") as TextureRect
+@onready var merchant := get_node_or_null("Merchant") as Node2D
 
 var floor_number := 1
 var coins := 0
 var door_open := false
 var transitioning := false
 var boss_enemy = null
-var boss_key := "golem"
+var boss_key := "slime_king"
+var shop_open := false
 
 var _door_tween: Tween
 var _save_tween: Tween
@@ -52,7 +56,11 @@ func _apply_start_data() -> void:
 		return
 	floor_number = maxi(1, int(data.get("floor", 1)))
 	coins = maxi(0, int(data.get("coins", 0)))
-	player.max_health = maxi(10, int(data.get("max_health", 100)))
+	var levels = data.get("upgrades", {})
+	if levels is Dictionary:
+		player.apply_upgrades(levels)
+	else:
+		player.apply_upgrades({})
 	player.health = clampi(int(data.get("health", player.max_health)), 1, player.max_health)
 
 
@@ -85,6 +93,28 @@ func _process(_delta: float) -> void:
 		target_marker.visible = false
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		if not shop_open:
+			_try_open_shop()
+			if shop_open:
+				get_viewport().set_input_as_handled()
+
+
+func _try_open_shop() -> void:
+	if shop_open or transitioning or player.dead:
+		return
+	if merchant == null:
+		return
+	if player.global_position.distance_to(merchant.global_position + Vector2(0, -40)) > 125.0:
+		return
+	shop_open = true
+	var shop = SHOP_SCENE.instantiate()
+	add_child(shop)
+	shop.tree_exited.connect(func() -> void: shop_open = false)
+	shop.open(player, self)
+
+
 func _build_floor() -> void:
 	door_open = false
 	boss_enemy = null
@@ -92,6 +122,8 @@ func _build_floor() -> void:
 	hud.hide_message()
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
+	for pickup in get_tree().get_nodes_in_group("pickups"):
+		pickup.queue_free()
 	if _door_tween:
 		_door_tween.kill()
 	if door_panel:
@@ -133,9 +165,9 @@ func _spawn_wave(boss_floor: bool) -> void:
 		var kind := "boar"
 		if floor_number >= 3:
 			var roll := randf()
-			if roll < 0.4:
-				kind = "snail"
-			elif roll < 0.7:
+			if roll < 0.45:
+				kind = "slime"
+			elif roll < 0.75:
 				kind = "bee"
 		var x := _pick_spawn_x(used)
 		used.append(x)
@@ -155,15 +187,15 @@ func _boss_tier_for_floor(floor_num: int) -> int:
 
 func _boss_minion(key: String) -> String:
 	match key:
-		"snail", "bee":
+		"boar", "bee":
 			return key
 		_:
-			return "boar"
+			return "slime"
 
 
 func _pick_spawn_x(used: Array[float]) -> float:
 	for attempt in 24:
-		var x := randf_range(280.0, 1180.0)
+		var x := randf_range(420.0, 1180.0)
 		if absf(x - 160.0) < 220.0:
 			continue
 		var ok := true
@@ -173,7 +205,7 @@ func _pick_spawn_x(used: Array[float]) -> float:
 				break
 		if ok:
 			return x
-	return randf_range(280.0, 1180.0)
+	return randf_range(420.0, 1180.0)
 
 
 func _spawn_enemy(kind: String, x: float, boss_variant := "golem", tier := 0):
@@ -193,6 +225,7 @@ func _save_checkpoint() -> void:
 		"coins": coins,
 		"health": player.health,
 		"max_health": player.max_health,
+		"upgrades": player.upgrade_levels.duplicate(),
 	})
 	hud.show_save()
 	Audio.play_sfx("save")
@@ -206,16 +239,55 @@ func _save_checkpoint() -> void:
 
 
 func _on_enemy_died(reward: int, pos: Vector2, was_boss: bool) -> void:
-	coins += reward
-	hud.set_coins(coins)
-	Audio.play_sfx("coin", randf_range(0.95, 1.1))
-	_float_text("+%d" % reward, pos + Vector2(0, -50), Color(1.0, 0.9, 0.35))
 	if was_boss:
+		var pile := maxi(1, int(reward / 5.0))
+		for i in 5:
+			_spawn_pickup("coin", pile, pos + Vector2(randf_range(-42.0, 42.0), randf_range(-18.0, 0.0)))
+		_spawn_pickup("potion", 40, pos + Vector2(0, -12))
 		boss_enemy = null
 		hud.hide_boss()
-		hud.show_message("¡GOLLUX DERROTADO!" if boss_key == "golem" else "¡GUARDIÁN DERROTADO!",
-			Color(0.5, 1.0, 0.6), 1.5)
+		hud.show_message("¡GUARDIÁN DERROTADO!", Color(0.5, 1.0, 0.6), 1.5)
+	else:
+		if randf() < 0.7:
+			_spawn_pickup("coin", randi_range(1, 3), pos + Vector2(randf_range(-14.0, 14.0), -6.0))
+		var potion_chance := 0.22
+		if player.health < player.max_health * 0.4:
+			potion_chance = 0.45
+		if randf() < potion_chance:
+			_spawn_pickup("potion", 25, pos + Vector2(randf_range(-10.0, 10.0), -10.0))
 	call_deferred("_check_floor_clear")
+
+
+func _spawn_pickup(pickup_kind: String, amount: int, pos: Vector2) -> void:
+	var pickup = PICKUP_SCENE.instantiate()
+	pickup.kind = pickup_kind
+	pickup.amount = amount
+	pickup.position = pos
+	pickup.target_y = _ground_height_at(pos.x)
+	world.add_child(pickup)
+	pickup.collected.connect(_on_pickup_collected)
+
+
+func _ground_height_at(x: float) -> float:
+	if x >= 1010.0:
+		return 520.0
+	if x <= 900.0:
+		return 600.0
+	return 600.0 - (x - 900.0) * (80.0 / 110.0)
+
+
+func _on_pickup_collected(pickup_kind: String, amount: int) -> void:
+	if pickup_kind == "coin":
+		coins += amount
+		hud.set_coins(coins)
+		Audio.play_sfx("coin", randf_range(0.95, 1.1))
+		_float_text("+%d" % amount, player.global_position + Vector2(0, -72), Color(1.0, 0.9, 0.35))
+	else:
+		var before: int = player.health
+		player.heal(amount)
+		var gained: int = player.health - before
+		Audio.play_sfx("save", 1.15)
+		_float_text("+%d VIDA" % gained, player.global_position + Vector2(0, -82), Color(0.5, 1.0, 0.6))
 
 
 func _check_floor_clear() -> void:

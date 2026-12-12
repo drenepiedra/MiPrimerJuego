@@ -1,6 +1,6 @@
 extends Node
 
-# Verificacion visual: altura de personajes, pared, caracol y jefes variados.
+# Verificacion visual: altura de personajes, pared, slime, drops y jefes.
 # Ejecutar sin --headless: godot --path . res://tests/verify_fix.tscn
 
 const OUT := "C:/Users/My Pc/AppData/Local/Temp/opencode/"
@@ -15,23 +15,27 @@ func _ready() -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	print("JUGADOR y=", player.global_position.y, " sprite.y=", player.sprite.position.y,
 		" suelo=", player.is_on_floor(), " anim=", player.sprite.animation)
-	var snail = main._spawn_enemy("snail", 620.0)
+	var slime = main._spawn_enemy("slime", 620.0)
 	await get_tree().create_timer(0.6).timeout
-	print("CARACOL y=", snail.global_position.y, " sprite.y=", snail.sprite.position.y,
-		" suelo=", snail.is_on_floor(), " anim=", snail.sprite.animation,
-		" frames=", snail.sprite.sprite_frames.get_frame_count("walk"))
+	print("SLIME y=", slime.global_position.y, " sprite.y=", slime.sprite.position.y,
+		" suelo=", slime.is_on_floor(), " anim=", slime.sprite.animation,
+		" frames=", slime.sprite.sprite_frames.get_frame_count("walk"))
+
+	# Drops de ejemplo
+	main._spawn_pickup("coin", 3, Vector2(500, 560))
+	main._spawn_pickup("potion", 25, Vector2(560, 560))
 	await _shot("fix_piso1.png")
 	print("CAPTURA piso 1")
 
-	snail.take_damage(10, Vector2(-1, 0))
+	slime.take_damage(10, Vector2(-1, 0))
 	await get_tree().create_timer(0.12).timeout
-	print("CARACOL anim tras golpe=", snail.sprite.animation, " frame=", snail.sprite.frame)
-	await _shot("fix_caracol_hide.png")
+	print("SLIME anim tras golpe=", slime.sprite.animation, " frame=", slime.sprite.frame)
+	await _shot("fix_slime_hit.png")
 
-	snail.take_damage(999, Vector2(-1, 0))
-	await get_tree().create_timer(0.35).timeout
-	print("CARACOL anim muerte=", snail.sprite.animation, " frame=", snail.sprite.frame)
-	await _shot("fix_caracol_dead.png")
+	slime.take_damage(999, Vector2(-1, 0))
+	await get_tree().create_timer(0.25).timeout
+	print("SLIME anim muerte=", slime.sprite.animation, " frame=", slime.sprite.frame)
+	await _shot("fix_slime_dead.png")
 
 	# Jefes variados por piso
 	var floors := [5, 10, 15, 20]

@@ -7,12 +7,20 @@ signal target_changed(enemy)
 const SPEED := 300.0
 const JUMP_VELOCITY := -640.0
 const GRAVITY := 1600.0
-const ATTACK_RANGE := 112.0
+const ATTACK_RANGE := 100.0
 const ATTACK_DAMAGE := 30
 const ATTACK_COOLDOWN := 0.34
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
 const FEET_OFFSET := 30.0
+
+# Estas copias se modifican con las mejoras de la tienda.
+var speed := SPEED
+var jump_velocity := JUMP_VELOCITY
+var attack_range := ATTACK_RANGE
+var attack_damage := ATTACK_DAMAGE
+var attack_cooldown := ATTACK_COOLDOWN
+var upgrade_levels := {}
 
 # Alto del frame y pixeles transparentes bajo los pies de cada animacion.
 # Las hojas del heroe traen margen abajo; sin esto el personaje flota.
@@ -52,6 +60,35 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
+func apply_upgrades(levels: Dictionary) -> void:
+	upgrade_levels = levels.duplicate()
+	var vit := int(upgrade_levels.get("vitality", 0))
+	var dmg := int(upgrade_levels.get("damage", 0))
+	var spd := int(upgrade_levels.get("speed", 0))
+	var rng := int(upgrade_levels.get("range", 0))
+	var fury := int(upgrade_levels.get("fury", 0))
+	var jmp := int(upgrade_levels.get("jump", 0))
+
+	speed = SPEED * (1.0 + 0.08 * spd)
+	attack_damage = ATTACK_DAMAGE + 10 * dmg
+	attack_range = ATTACK_RANGE + 15 * rng
+	attack_cooldown = maxf(0.14, ATTACK_COOLDOWN * pow(0.85, fury))
+	jump_velocity = JUMP_VELOCITY * (1.0 + 0.06 * jmp)
+
+	var new_max := MAX_HEALTH + 20 * vit
+	var gained := new_max - max_health
+	max_health = new_max
+	if gained > 0 and not dead:
+		health = mini(max_health, health + gained)
+	health = clampi(health, 1, max_health)
+	health_changed.emit(health, max_health)
+
+
+func buy_upgrade(id: String) -> void:
+	upgrade_levels[id] = int(upgrade_levels.get(id, 0)) + 1
+	apply_upgrades(upgrade_levels)
+
+
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
@@ -72,12 +109,12 @@ func _physics_process(delta: float) -> void:
 
 	var jump := Input.is_action_pressed("jump")
 	if jump and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+		velocity.y = jump_velocity
 		_jump_timer = 0.0
 		_was_on_floor = false
 		Audio.play_sfx("jump", randf_range(0.95, 1.05))
 
-	velocity.x = direction * SPEED + _knockback
+	velocity.x = direction * speed + _knockback
 	_knockback = move_toward(_knockback, 0.0, 1600.0 * delta)
 	move_and_slide()
 	global_position.x = clampf(global_position.x, 24.0, 1256.0)
@@ -143,7 +180,7 @@ func _lock_nearest() -> void:
 func _attack() -> void:
 	if _attack_cd > 0.0 or dead:
 		return
-	_attack_cd = ATTACK_COOLDOWN
+	_attack_cd = attack_cooldown
 	_attack_timer = 0.34
 	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
@@ -190,10 +227,10 @@ func _hit_enemies(aim: Vector2) -> void:
 		if not enemy.alive:
 			continue
 		var to: Vector2 = enemy.global_position - global_position
-		if to.length() > ATTACK_RANGE + float(enemy.hit_radius):
+		if to.length() > attack_range + float(enemy.hit_radius):
 			continue
-		if absf(rad_to_deg(aim.angle_to(to))) <= 75.0:
-			enemy.take_damage(ATTACK_DAMAGE, to.normalized())
+		if absf(rad_to_deg(aim.angle_to(to))) <= 72.0:
+			enemy.take_damage(attack_damage, to.normalized())
 
 
 func take_damage(amount: int, from_pos: Vector2) -> void:

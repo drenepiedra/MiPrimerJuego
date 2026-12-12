@@ -7,37 +7,36 @@ const GRAVITY := 1600.0
 const FLY_HEIGHT := 500.0
 const FRAMES := {
 	"boar": preload("res://assets/generated/boar_frames.tres"),
-	"snail": preload("res://assets/generated/snail_frames.tres"),
+	"slime": preload("res://assets/generated/slime_frames.tres"),
 	"bee": preload("res://assets/generated/bee_frames.tres"),
-	"boss": preload("res://assets/generated/boss_frames.tres"),
+	"hero": preload("res://assets/generated/hero_frames.tres"),
 }
 
-# Jefes que van rotando cada 5 pisos. El arte base se reutiliza a gran escala
-# con tinte y comportamiento propios.
+# Jefes rotativos cada 5 pisos.
 const BOSS_DEFS := {
-	"golem": {
-		"name": "GOLLUX", "frames": "boss",
-		"scale": 1.4, "shape": Vector2(90, 100), "sprite_y": -40.0,
-		"hp": 170, "speed": 62.0, "damage": 20, "reward": 30,
-		"tint": Color(1, 1, 1), "hit_radius": 58.0, "flying": false,
+	"slime_king": {
+		"name": "REY SLIME", "frames": "slime",
+		"scale": 3.6, "shape": Vector2(110, 70), "sprite_y": -22.6,
+		"hp": 210, "speed": 78.0, "damage": 20, "reward": 35,
+		"tint": Color(0.75, 1.0, 0.65), "hit_radius": 58.0, "flying": false, "art_left": true,
 	},
 	"boar": {
 		"name": "REY JABALÍ", "frames": "boar",
-		"scale": 2.5, "shape": Vector2(104, 52), "sprite_y": -14.0,
-		"hp": 230, "speed": 95.0, "damage": 22, "reward": 35,
-		"tint": Color(1.0, 0.62, 0.52), "hit_radius": 66.0, "flying": false,
+		"scale": 2.6, "shape": Vector2(100, 52), "sprite_y": -15.6,
+		"hp": 240, "speed": 95.0, "damage": 22, "reward": 35,
+		"tint": Color(1.0, 0.62, 0.52), "hit_radius": 55.0, "flying": false, "art_left": true,
 	},
-	"snail": {
-		"name": "CARACOL ANCESTRAL", "frames": "snail",
-		"scale": 3.0, "shape": Vector2(96, 48), "sprite_y": -24.0,
-		"hp": 310, "speed": 48.0, "damage": 24, "reward": 40,
-		"tint": Color(0.78, 0.6, 1.0), "hit_radius": 64.0, "flying": false,
+	"knight": {
+		"name": "CABALLERO OSCURO", "frames": "hero",
+		"scale": 2.2, "shape": Vector2(64, 104), "sprite_y": -0.8,
+		"hp": 300, "speed": 88.0, "damage": 26, "reward": 45,
+		"tint": Color(0.62, 0.4, 0.85), "hit_radius": 44.0, "flying": false, "art_left": false,
 	},
 	"bee": {
 		"name": "REINA ABEJA", "frames": "bee",
-		"scale": 2.2, "shape": Vector2(64, 48), "sprite_y": -8.0,
+		"scale": 2.2, "shape": Vector2(60, 44), "sprite_y": -8.0,
 		"hp": 190, "speed": 135.0, "damage": 18, "reward": 38,
-		"tint": Color(1.0, 0.86, 0.4), "hit_radius": 54.0, "flying": true,
+		"tint": Color(1.0, 0.86, 0.4), "hit_radius": 42.0, "flying": true, "art_left": true,
 	},
 }
 
@@ -62,13 +61,15 @@ var _time := 0.0
 var _damage_y := -64.0
 var _base_tint := Color.WHITE
 var _facing := -1.0
+var _art_faces_left := true
 
-# Estado de los jefes con ataque especial (jabali y abeja)
+# Estado de los jefes con ataque especial (slime, jabali y abeja)
 var _bstate := "chase"
 var _btimer := 0.0
 var _dash_dir := -1.0
 var _dash_target := Vector2.ZERO
 var _did_hit := false
+var _airborne := false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -83,7 +84,7 @@ func _ready() -> void:
 	_update_hp_bar()
 
 
-func setup(p_kind: String, floor_num: int, boss_variant := "golem", tier := 0) -> void:
+func setup(p_kind: String, floor_num: int, boss_variant := "slime_king", tier := 0) -> void:
 	kind = p_kind
 	alive = true
 	is_boss = false
@@ -95,13 +96,15 @@ func setup(p_kind: String, floor_num: int, boss_variant := "golem", tier := 0) -
 	_bstate = "chase"
 	_btimer = 0.0
 	_did_hit = false
+	_airborne = false
 	_anim_lock = 0.0
 	_knockback = Vector2.ZERO
+	_art_faces_left = true
 
 	if kind == "boss":
 		is_boss = true
 		boss_kind = boss_variant
-		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["golem"])
+		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["slime_king"])
 		display_name = def["name"] + _tier_suffix(tier)
 		sprite.sprite_frames = FRAMES[def["frames"]]
 		sprite.scale = Vector2(def["scale"], def["scale"])
@@ -109,21 +112,23 @@ func setup(p_kind: String, floor_num: int, boss_variant := "golem", tier := 0) -
 		_base_tint = def["tint"]
 		sprite.modulate = _base_tint
 		flying = def["flying"]
+		_art_faces_left = def.get("art_left", true)
 		_set_shape(def["shape"])
 		max_health = int(def["hp"]) + floor_num * 10 + tier * 90
 		speed = float(def["speed"]) + floor_num * 0.4
 		damage = int(def["damage"]) + tier * 4
 		reward = int(def["reward"]) + floor_num * 2
 		hit_radius = def["hit_radius"]
-		_damage_y = -110.0 if boss_kind == "golem" else -90.0
+		_damage_y = -105.0
 		hp_bg.position = Vector2(-20, -56)
 		match boss_kind:
-			"golem":
+			"slime_king":
 				sprite.play("idle")
+				_bstate = "chase"
 			"boar":
 				sprite.play("idle")
-			"snail":
-				sprite.play("walk")
+			"knight":
+				sprite.play("idle")
 			"bee":
 				sprite.play("fly")
 				_bstate = "hover"
@@ -135,37 +140,37 @@ func setup(p_kind: String, floor_num: int, boss_variant := "golem", tier := 0) -
 				speed = 95.0 + floor_num * 2.0
 				damage = 10
 				reward = 1
-				hit_radius = 28.0
-				_set_shape(Vector2(44, 28))
+				hit_radius = 26.0
+				_set_shape(Vector2(40, 26))
 				sprite.scale = Vector2(1.4, 1.4)
-				sprite.position = Vector2(0, -8)
-				_damage_y = -64.0
+				sprite.position = Vector2(0, -9.4)
+				_damage_y = -60.0
+				hp_bg.position = Vector2(-20, -50)
+				sprite.play("idle")
+			"slime":
+				max_health = 70
+				speed = 52.0 + floor_num * 1.5
+				damage = 12
+				reward = 2
+				hit_radius = 24.0
+				_set_shape(Vector2(34, 22))
+				sprite.scale = Vector2(1.8, 1.8)
+				sprite.position = Vector2(0, -17.8)
+				_damage_y = -58.0
 				hp_bg.position = Vector2(-20, -52)
 				sprite.play("idle")
-			"snail":
-				max_health = 90
-				speed = 45.0 + floor_num * 1.5
-				damage = 14
-				reward = 2
-				hit_radius = 30.0
-				_set_shape(Vector2(40, 24))
-				sprite.scale = Vector2(1.8, 1.8)
-				sprite.position = Vector2(0, -17)
-				_damage_y = -70.0
-				hp_bg.position = Vector2(-20, -56)
-				sprite.play("walk")
 			"bee":
 				max_health = 35
 				speed = 120.0 + floor_num * 2.0
 				damage = 12
 				reward = 2
-				hit_radius = 28.0
+				hit_radius = 20.0
 				flying = true
-				_set_shape(Vector2(30, 22))
+				_set_shape(Vector2(26, 18))
 				sprite.scale = Vector2(1.0, 1.0)
 				sprite.position = Vector2(0, -4)
-				_damage_y = -56.0
-				hp_bg.position = Vector2(-20, -46)
+				_damage_y = -50.0
+				hp_bg.position = Vector2(-20, -42)
 				sprite.play("fly")
 	health = max_health
 	_update_hp_bar()
@@ -221,7 +226,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _normal_ground(dist: float, dx: float) -> void:
-	var stop_range := 46.0
+	var stop_range := 42.0
 	if dist > stop_range:
 		velocity.x = signf(dx) * speed
 		_face_towards(signf(dx))
@@ -229,19 +234,19 @@ func _normal_ground(dist: float, dx: float) -> void:
 		velocity.x = 0.0
 		_face_towards(signf(dx))
 		if _attack_cd <= 0.0 and is_instance_valid(_player):
-			if absf(_player.global_position.y - global_position.y) < 70.0:
+			if absf(_player.global_position.y - global_position.y) < 66.0:
 				_attack_cd = 1.1
 				_player.take_damage(damage, global_position)
 
 
 func _boss_ground(delta: float, dist: float, dx: float) -> void:
 	match boss_kind:
-		"golem":
-			_boss_melee(dist, dx, 72.0, "attack", 1.8, 0.8)
-		"snail":
-			_boss_melee(dist, dx, 78.0, "hide", 2.0, 0.4)
+		"slime_king":
+			_slime_boss(delta, dist, dx)
 		"boar":
 			_boar_boss(delta, dist, dx)
+		"knight":
+			_boss_melee(dist, dx, 68.0, "attack", 2.0, 0.75)
 
 
 func _boss_melee(dist: float, dx: float, stop_range: float, anim: String, cooldown: float, lock: float) -> void:
@@ -256,6 +261,45 @@ func _boss_melee(dist: float, dx: float, stop_range: float, anim: String, cooldo
 			_attack_cd = cooldown
 			_player.take_damage(damage, global_position)
 			_play_locked(anim, lock)
+
+
+func _slime_boss(delta: float, dist: float, dx: float) -> void:
+	match _bstate:
+		"chase":
+			if dist > 80.0:
+				velocity.x = signf(dx) * speed
+				_face_towards(signf(dx))
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, speed * 5.0 * delta)
+				_face_towards(signf(dx))
+			if dist <= 280.0 and _attack_cd <= 0.0 and is_instance_valid(_player):
+				_bstate = "windup"
+				_btimer = 0.42
+				_attack_cd = 2.6
+				velocity.x = 0.0
+				_play_locked("hit", 0.42)
+		"windup":
+			velocity.x = 0.0
+			if _btimer <= 0.0 and is_instance_valid(_player):
+				_bstate = "jump"
+				_btimer = 1.2
+				_airborne = true
+				velocity.y = -760.0
+				velocity.x = clampf((_player.global_position.x - global_position.x) / 0.9, -420.0, 420.0)
+		"jump":
+			if _airborne and is_on_floor():
+				_airborne = false
+				_bstate = "rest"
+				_btimer = 0.7
+				_play_locked("hit", 0.3)
+				if is_instance_valid(_player):
+					if absf(_player.global_position.x - global_position.x) < 115.0 \
+							and absf(_player.global_position.y - global_position.y) < 100.0:
+						_player.take_damage(damage, global_position)
+		"rest":
+			velocity.x = move_toward(velocity.x, 0.0, speed * 3.0 * delta)
+			if _btimer <= 0.0:
+				_bstate = "chase"
 
 
 func _boar_boss(delta: float, dist: float, dx: float) -> void:
@@ -350,8 +394,8 @@ func _face_towards(dir: float) -> void:
 	if absf(dir) < 0.01:
 		return
 	_facing = signf(dir)
-	# El arte de los enemigos mira a la izquierda por defecto.
-	sprite.flip_h = _facing > 0.0
+	var moving_right := _facing > 0.0
+	sprite.flip_h = moving_right if _art_faces_left else not moving_right
 
 
 func _update_anim() -> void:
@@ -360,12 +404,12 @@ func _update_anim() -> void:
 	var moving := absf(velocity.x) > 5.0
 	if is_boss:
 		match boss_kind:
-			"golem":
-				_play_anim("move" if moving else "idle")
+			"slime_king":
+				_play_anim("walk" if moving else "idle")
 			"boar":
 				_play_anim("run" if moving else "idle")
-			"snail":
-				_play_anim("walk")
+			"knight":
+				_play_anim("run" if moving else "idle")
 			"bee":
 				_play_anim("fly")
 		return
@@ -375,20 +419,34 @@ func _update_anim() -> void:
 	match kind:
 		"boar":
 			_play_anim("run" if moving else "idle")
-		"snail":
-			_play_anim("walk")
-		"boss":
-			_play_anim("move" if moving else "idle")
+		"slime":
+			_play_anim("walk" if moving else "idle")
 
 
 func _play_anim(anim_name: String) -> void:
+	if is_boss and boss_kind == "knight":
+		_knight_layout(anim_name)
 	if sprite.animation != anim_name or not sprite.is_playing():
 		sprite.play(anim_name)
 
 
+func _knight_layout(anim_name: String) -> void:
+	var frame_h := 80.0
+	var gap := 16.0
+	if anim_name == "run":
+		gap = 13.0
+	elif anim_name == "dead":
+		frame_h = 64.0
+		gap = 16.0
+	elif anim_name.begins_with("jump"):
+		frame_h = 64.0
+		gap = 0.0
+	sprite.position.y = 52.0 - (frame_h * 0.5 - gap) * 2.2
+
+
 func _play_locked(anim_name: String, duration: float) -> void:
 	_anim_lock = duration
-	sprite.play(anim_name)
+	_play_anim(anim_name)
 
 
 func take_damage(amount: int, dir: Vector2) -> void:
@@ -399,21 +457,23 @@ func take_damage(amount: int, dir: Vector2) -> void:
 	_flash()
 	_show_damage(amount)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
-	_knockback = Vector2(dir.x * 260.0 * (0.25 if is_boss else 1.0), 0.0)
+	_knockback = Vector2(dir.x * 260.0 * (0.25 if is_boss else 0.75), 0.0)
 	if is_boss:
 		match boss_kind:
-			"snail":
-				_play_locked("hide", 0.3)
-			_:
+			"knight":
+				pass
+			"bee", "boar":
 				_play_locked("hit", 0.22)
+			_:
+				_play_locked("hit", 0.2)
 	else:
 		match kind:
 			"boar":
 				_play_locked("hit", 0.2)
 			"bee":
 				_play_locked("hit", 0.2)
-			"snail":
-				_play_locked("hide", 0.35)
+			"slime":
+				_play_locked("hit", 0.2)
 	if health <= 0:
 		_die()
 
@@ -425,9 +485,16 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	died.emit(reward, global_position, is_boss)
 	Audio.play_sfx("enemy_die", randf_range(0.85, 1.05))
-	if kind == "snail" or (is_boss and boss_kind == "snail"):
+	var melts := kind == "slime" or (is_boss and boss_kind == "slime_king")
+	if melts:
 		sprite.play("dead")
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(0.8).timeout
+	elif is_boss and boss_kind == "knight":
+		_knight_layout("dead")
+		sprite.play("dead")
+		var tween := create_tween()
+		tween.tween_property(sprite, "modulate:a", 0.0, 0.8)
+		await tween.finished
 	else:
 		var tween := create_tween()
 		tween.set_parallel(true)

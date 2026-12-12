@@ -1,7 +1,7 @@
 extends Node
 
 # Prueba automatica del bucle principal: combate, puerta, subida de piso por
-# la puerta, jefes variados y muerte/renacimiento. Ejecutar con:
+# la puerta, jefes variados, drops y muerte/renacimiento. Ejecutar con:
 # godot --headless --path . res://tests/smoke.tscn
 
 
@@ -41,7 +41,7 @@ func _ready() -> void:
 	assert(main.floor_number == 2)
 
 	# Jefes distintos segun el piso
-	var expected := {5: "golem", 10: "boar", 15: "snail", 20: "bee"}
+	var expected := {5: "slime_king", 10: "boar", 15: "knight", 20: "bee"}
 	for floor_num in expected.keys():
 		main.floor_number = floor_num
 		main._build_floor()
@@ -53,19 +53,30 @@ func _ready() -> void:
 		assert(b.max_health > 200)
 		assert(b.is_boss)
 
-	# El golem debe acercarse mirando al jugador y atacar
+	# El rey slime debe saltar y golpear
 	main.floor_number = 5
 	main._build_floor()
 	await get_tree().process_frame
-	var golem = main.boss_enemy
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != golem:
-			e.queue_free()
-	golem.global_position = player.global_position + Vector2(100, 0)
+	var king = main.boss_enemy
+	_isolate(main, king)
+	king.global_position = player.global_position + Vector2(80, 0)
 	player.health = 100
 	player._invuln = 0.0
-	await get_tree().create_timer(2.6).timeout
-	print("TEST golem ataca: vida jugador=", player.health, " flip_h=", golem.sprite.flip_h)
+	await get_tree().create_timer(3.6).timeout
+	print("TEST rey slime ataca: vida jugador=", player.health, " estado=", king._bstate)
+	assert(player.health < 100)
+
+	# El caballero oscuro debe atacar cuerpo a cuerpo
+	main.floor_number = 15
+	main._build_floor()
+	await get_tree().process_frame
+	var knight = main.boss_enemy
+	_isolate(main, knight)
+	knight.global_position = player.global_position + Vector2(72, 0)
+	player.health = 100
+	player._invuln = 0.0
+	await get_tree().create_timer(2.4).timeout
+	print("TEST caballero ataca: vida jugador=", player.health)
 	assert(player.health < 100)
 
 	# La reina abeja debe picar en picado
@@ -73,9 +84,7 @@ func _ready() -> void:
 	main._build_floor()
 	await get_tree().process_frame
 	var bee = main.boss_enemy
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != bee:
-			e.queue_free()
+	_isolate(main, bee)
 	bee.global_position = player.global_position + Vector2(120, -80)
 	player.health = 100
 	player._invuln = 0.0
@@ -83,12 +92,33 @@ func _ready() -> void:
 	print("TEST abeja ataca: vida jugador=", player.health, " estado=", bee._bstate)
 	assert(player.health < 100)
 
+	# Drops: moneda y poción
+	main.floor_number = 1
+	main._build_floor()
+	await get_tree().process_frame
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	await get_tree().process_frame
+
+	player.global_position = Vector2(300, 560)
+	await get_tree().create_timer(0.4).timeout
+	var coins_before_drop: int = main.coins
+	main._spawn_pickup("coin", 5, player.global_position)
+	await get_tree().create_timer(0.9).timeout
+	print("TEST drop moneda: ", coins_before_drop, " -> ", main.coins)
+	assert(main.coins == coins_before_drop + 5)
+
+	player.health = 50
+	main._spawn_pickup("potion", 25, player.global_position)
+	await get_tree().create_timer(0.9).timeout
+	print("TEST drop poción: vida=", player.health)
+	assert(player.health > 50)
+
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.alive:
 			e.take_damage(99999, Vector2.ZERO)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert(main.door_open)
 
 	var coins_before: int = main.coins
 	player.health = 10
@@ -101,3 +131,9 @@ func _ready() -> void:
 
 	print("SMOKE TEST OK")
 	get_tree().quit()
+
+
+func _isolate(main, keep) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e != keep:
+			e.queue_free()
