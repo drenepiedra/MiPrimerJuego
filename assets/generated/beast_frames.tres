@@ -1,0 +1,120 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/beast/attack.png" id="1_l84nt"]
+[ext_resource type="Texture2D" path="res://assets/enemies/beast/dead.png" id="2_dltm0"]
+[ext_resource type="Texture2D" path="res://assets/enemies/beast/hit.png" id="3_ftr33"]
+[ext_resource type="Texture2D" path="res://assets/enemies/beast/idle.png" id="4_nbx6n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vq0l2"]
+atlas = ExtResource("1_l84nt")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yvafx"]
+atlas = ExtResource("1_l84nt")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ohs13"]
+atlas = ExtResource("1_l84nt")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lljgi"]
+atlas = ExtResource("2_dltm0")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gtf1l"]
+atlas = ExtResource("2_dltm0")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qkr0o"]
+atlas = ExtResource("2_dltm0")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_epfqc"]
+atlas = ExtResource("2_dltm0")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8os0"]
+atlas = ExtResource("3_ftr33")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_plpix"]
+atlas = ExtResource("3_ftr33")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mlxwg"]
+atlas = ExtResource("4_nbx6n")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vxm6"]
+atlas = ExtResource("4_nbx6n")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qylro"]
+atlas = ExtResource("4_nbx6n")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55bea"]
+atlas = ExtResource("4_nbx6n")
+region = Rect2(288, 0, 96, 96)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vq0l2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yvafx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ohs13")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lljgi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gtf1l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qkr0o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_epfqc")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8os0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_plpix")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mlxwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0vxm6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qylro")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55bea")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}]

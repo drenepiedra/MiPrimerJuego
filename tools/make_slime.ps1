@@ -43,16 +43,16 @@ function New-Sheet($file, $frames) {
                 }
 
                 if ($edge) {
-                    $bmp.SetPixel($gx, $y, (C 22 62 38))
+                    $bmp.SetPixel($gx, $y, (C 14 46 24))
                     continue
                 }
 
                 $t = 0.0
                 if ($h -gt 0) { $t = ($y - $top) / $h }
-                $r = 70 + 60 * (1.0 - $t)
-                $g = 180 + 55 * (1.0 - $t)
-                $b = 80 + 40 * (1.0 - $t)
-                if ($dead) { $r -= 25; $g -= 60; $b -= 20 }
+                $r = 100 + 80 * (1.0 - $t)
+                $g = 222 + 30 * (1.0 - $t)
+                $b = 55 + 55 * (1.0 - $t)
+                if ($dead) { $r -= 30; $g -= 70; $b -= 20 }
 
                 # Brillo superior izquierdo
                 $hx = $CX - $w * 0.22
@@ -60,7 +60,7 @@ function New-Sheet($file, $frames) {
                 $hdx = ($x - $hx) / ($w * 0.22)
                 $hdy = ($y - $hy) / ($h * 0.18)
                 if (-not $dead -and (($hdx * $hdx) + ($hdy * $hdy)) -le 1.0) {
-                    $bmp.SetPixel($gx, $y, (C 195 255 170))
+                    $bmp.SetPixel($gx, $y, (C 218 255 160))
                     continue
                 }
 
@@ -68,20 +68,25 @@ function New-Sheet($file, $frames) {
 
                 # Ojos
                 if (-not $dead -and -not $squash) {
-                    $eyeY = [int]($top + $h * 0.38)
+                    $eyeY = [int]($top + $h * 0.34)
                     foreach ($ex in @(($CX - 7), ($CX + 3))) {
-                        for ($ey = 0; $ey -lt 4; $ey++) {
-                            for ($exx = 0; $exx -lt 2; $exx++) {
-                                $bmp.SetPixel($gx - $x + $ex + $exx, $eyeY + $ey, (C 15 25 20))
+                        for ($ey = 0; $ey -lt 5; $ey++) {
+                            for ($exx = 0; $exx -lt 4; $exx++) {
+                                $bmp.SetPixel($gx - $x + $ex + $exx, $eyeY + $ey, (C 250 255 120))
                             }
                         }
-                        $bmp.SetPixel($gx - $x + $ex, $eyeY, (C 245 255 245))
+                        for ($ey = 1; $ey -lt 4; $ey++) {
+                            for ($exx = 1; $exx -lt 3; $exx++) {
+                                $bmp.SetPixel($gx - $x + $ex + $exx, $eyeY + $ey, (C 16 30 18))
+                            }
+                        }
+                        $bmp.SetPixel($gx - $x + $ex + 1, $eyeY + 1, (C 255 255 255))
                     }
                     $mouthY = [int]($top + $h * 0.68)
-                    $bmp.SetPixel($gx - $x + ($CX - 2), $mouthY, (C 25 50 30))
-                    $bmp.SetPixel($gx - $x + ($CX - 1), $mouthY + 1, (C 25 50 30))
-                    $bmp.SetPixel($gx - $x + $CX, $mouthY + 1, (C 25 50 30))
-                    $bmp.SetPixel($gx - $x + ($CX + 1), $mouthY, (C 25 50 30))
+                    $bmp.SetPixel($gx - $x + ($CX - 2), $mouthY, (C 18 44 22))
+                    $bmp.SetPixel($gx - $x + ($CX - 1), $mouthY + 1, (C 18 44 22))
+                    $bmp.SetPixel($gx - $x + $CX, $mouthY + 1, (C 18 44 22))
+                    $bmp.SetPixel($gx - $x + ($CX + 1), $mouthY, (C 18 44 22))
                 }
             }
         }

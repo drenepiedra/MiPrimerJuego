@@ -15,7 +15,7 @@ func _ready() -> void:
 	main.coins = 60
 	main.hud.set_coins(60)
 	player.health = 45
-	player.global_position = Vector2(320, 560)
+	player.global_position = Vector2(165, 600)
 	await get_tree().process_frame
 
 	main._try_open_shop()

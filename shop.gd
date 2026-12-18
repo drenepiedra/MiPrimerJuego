@@ -11,7 +11,7 @@ const ITEMS := [
 	{"id": "speed", "name": "BOTAS LIGERAS", "desc": "+8% velocidad", "base": 10, "step": 8, "max": 4},
 	{"id": "range", "name": "ESPADA LARGA", "desc": "+15 alcance de espada", "base": 8, "step": 8, "max": 3},
 	{"id": "fury", "name": "GUANTES DE DUELO", "desc": "-15% recarga de ataque", "base": 10, "step": 9, "max": 3},
-	{"id": "jump", "name": "RESORTES", "desc": "+6% altura de salto", "base": 8, "step": 8, "max": 3},
+	{"id": "shuriken", "name": "ESTRELLAS", "desc": "+8 daño de shuriken", "base": 8, "step": 8, "max": 3},
 	{"id": "heal", "name": "POCIÓN", "desc": "Cura 40 de vida ahora", "base": 4, "step": 0, "max": 99},
 ]
 
@@ -75,26 +75,26 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
 	column.add_child(header)
-	header.add_child(_label("TIENDA", 30, Color(1.0, 0.84, 0.42)))
+	header.add_child(_label("TIENDA", 30, Color(0.78, 1.0, 0.86)))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	_coins_label = _label("", 18, Color(1.0, 0.85, 0.4))
 	header.add_child(_coins_label)
-	_health_label = _label("", 16, Color(0.6, 1.0, 0.7))
+	_health_label = _label("", 16, Color(1.0, 0.6, 0.62))
 	header.add_child(_health_label)
 	var close_btn := _button("CERRAR (T)", Vector2(150, 40), 16)
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 
-	column.add_child(_label("Elige una mejora. Se guarda la partida al comprar.", 13, Color(0.75, 0.72, 0.66)))
+	column.add_child(_label("Elige una mejora. Se guarda la partida al comprar.", 13, Color(0.72, 0.78, 0.82)))
 	column.add_child(_spacer(4))
 
 	for item in ITEMS:
 		_add_row(column, item)
 
 	column.add_child(_spacer(2))
-	column.add_child(_label("Esc / T para cerrar", 12, Color(0.6, 0.58, 0.52)))
+	column.add_child(_label("Esc / T para cerrar", 12, Color(0.58, 0.64, 0.72)))
 
 
 func _add_row(column: VBoxContainer, item: Dictionary) -> void:
@@ -111,9 +111,9 @@ func _add_row(column: VBoxContainer, item: Dictionary) -> void:
 	info.add_theme_constant_override("separation", 1)
 	h.add_child(info)
 
-	info.add_child(_label(item["name"], 18, Color(0.95, 0.9, 0.8)))
-	info.add_child(_label(item["desc"], 13, Color(0.72, 0.7, 0.64)))
-	var level := _label("", 12, Color(0.58, 0.62, 0.56))
+	info.add_child(_label(item["name"], 18, Color(0.92, 0.96, 0.94)))
+	info.add_child(_label(item["desc"], 13, Color(0.7, 0.76, 0.8)))
+	var level := _label("", 12, Color(0.55, 0.64, 0.66))
 	info.add_child(level)
 
 	var btn := _button("COMPRAR", Vector2(190, 42), 16)
@@ -194,13 +194,13 @@ func _button(text: String, btn_size: Vector2, font_size: int) -> Button:
 	b.text = text
 	b.custom_minimum_size = btn_size
 	b.add_theme_font_size_override("font_size", font_size)
-	b.add_theme_color_override("font_color", Color(0.95, 0.91, 0.82))
-	b.add_theme_color_override("font_hover_color", Color(1.0, 0.86, 0.45))
-	b.add_theme_color_override("font_focus_color", Color(1.0, 0.86, 0.45))
-	b.add_theme_stylebox_override("normal", _button_style(Color(0.09, 0.07, 0.08, 0.96), Color(0.58, 0.45, 0.28)))
-	b.add_theme_stylebox_override("hover", _button_style(Color(0.17, 0.12, 0.11, 1.0), Color(0.95, 0.78, 0.40)))
-	b.add_theme_stylebox_override("pressed", _button_style(Color(0.25, 0.17, 0.10, 1.0), Color(1.0, 0.88, 0.55)))
-	b.add_theme_stylebox_override("disabled", _button_style(Color(0.06, 0.06, 0.06, 0.8), Color(0.3, 0.3, 0.3)))
+	b.add_theme_color_override("font_color", Color(0.9, 0.95, 0.93))
+	b.add_theme_color_override("font_hover_color", Color(0.62, 1.0, 0.92))
+	b.add_theme_color_override("font_focus_color", Color(0.62, 1.0, 0.92))
+	b.add_theme_stylebox_override("normal", _button_style(Color(0.07, 0.06, 0.12, 0.96), Color(0.4, 0.5, 0.42)))
+	b.add_theme_stylebox_override("hover", _button_style(Color(0.12, 0.14, 0.18, 1.0), Color(0.45, 1.0, 0.9)))
+	b.add_theme_stylebox_override("pressed", _button_style(Color(0.16, 0.24, 0.22, 1.0), Color(0.8, 1.0, 0.95)))
+	b.add_theme_stylebox_override("disabled", _button_style(Color(0.05, 0.05, 0.08, 0.8), Color(0.26, 0.28, 0.32)))
 	return b
 
 
@@ -219,8 +219,8 @@ func _button_style(bg: Color, border: Color) -> StyleBoxFlat:
 
 func _panel_style() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.07, 0.055, 0.065, 0.97)
-	s.border_color = Color(0.55, 0.42, 0.28)
+	s.bg_color = Color(0.06, 0.05, 0.1, 0.97)
+	s.border_color = Color(0.38, 0.46, 0.46)
 	s.set_border_width_all(3)
 	s.content_margin_left = 26
 	s.content_margin_right = 26
@@ -231,8 +231,8 @@ func _panel_style() -> StyleBoxFlat:
 
 func _row_style() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.05, 0.045, 0.05, 0.85)
-	s.border_color = Color(0.25, 0.22, 0.18)
+	s.bg_color = Color(0.04, 0.035, 0.07, 0.85)
+	s.border_color = Color(0.22, 0.28, 0.28)
 	s.set_border_width_all(1)
 	s.content_margin_left = 14
 	s.content_margin_right = 14

@@ -3,40 +3,47 @@ extends CharacterBody2D
 signal died(reward: int, pos: Vector2, was_boss: bool)
 signal health_changed(current: int, maximum: int)
 
-const GRAVITY := 1600.0
-const FLY_HEIGHT := 500.0
+const PROJECTILE := preload("res://projectile.tscn")
 const FRAMES := {
 	"boar": preload("res://assets/generated/boar_frames.tres"),
 	"slime": preload("res://assets/generated/slime_frames.tres"),
 	"bee": preload("res://assets/generated/bee_frames.tres"),
+	"mage": preload("res://assets/generated/mage_frames.tres"),
+	"goblin": preload("res://assets/generated/goblin_frames.tres"),
+	"beast": preload("res://assets/generated/beast_frames.tres"),
 	"hero": preload("res://assets/generated/hero_frames.tres"),
 }
 
-# Jefes rotativos cada 5 pisos.
 const BOSS_DEFS := {
-	"slime_king": {
-		"name": "REY SLIME", "frames": "slime",
-		"scale": 3.6, "shape": Vector2(110, 70), "sprite_y": -22.6,
-		"hp": 210, "speed": 78.0, "damage": 20, "reward": 35,
-		"tint": Color(0.75, 1.0, 0.65), "hit_radius": 58.0, "flying": false, "art_left": true,
+	"cranial": {
+		"name": "CRANIAL BEAST", "frames": "beast", "scale": 1.55, "shape": Vector2(86, 72),
+		"hp": 230, "speed": 85.0, "damage": 22, "reward": 42, "hit_radius": 50.0,
+		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
-	"boar": {
-		"name": "REY JABALÍ", "frames": "boar",
-		"scale": 2.6, "shape": Vector2(100, 52), "sprite_y": -15.6,
-		"hp": 240, "speed": 95.0, "damage": 22, "reward": 35,
-		"tint": Color(1.0, 0.62, 0.52), "hit_radius": 55.0, "flying": false, "art_left": true,
+	"goblin_king": {
+		"name": "REY GOBLIN", "frames": "goblin", "scale": 2.6, "shape": Vector2(86, 66),
+		"hp": 250, "speed": 100.0, "damage": 22, "reward": 35, "hit_radius": 44.0,
+		"tint": Color(1.0, 1.0, 1.0), "flying": false, "art_left": true,
 	},
 	"knight": {
-		"name": "CABALLERO OSCURO", "frames": "hero",
-		"scale": 2.2, "shape": Vector2(64, 104), "sprite_y": -0.8,
-		"hp": 300, "speed": 88.0, "damage": 26, "reward": 45,
-		"tint": Color(0.62, 0.4, 0.85), "hit_radius": 44.0, "flying": false, "art_left": false,
+		"name": "CABALLERO OSCURO", "frames": "hero", "scale": 1.8, "shape": Vector2(46, 46),
+		"hp": 300, "speed": 95.0, "damage": 26, "reward": 45, "hit_radius": 34.0,
+		"tint": Color(0.62, 0.4, 0.85), "flying": false, "art_left": false,
 	},
 	"bee": {
-		"name": "REINA ABEJA", "frames": "bee",
-		"scale": 2.2, "shape": Vector2(60, 44), "sprite_y": -8.0,
-		"hp": 190, "speed": 135.0, "damage": 18, "reward": 38,
-		"tint": Color(1.0, 0.86, 0.4), "hit_radius": 42.0, "flying": true, "art_left": true,
+		"name": "REINA ABEJA", "frames": "bee", "scale": 1.9, "shape": Vector2(54, 54),
+		"hp": 190, "speed": 140.0, "damage": 18, "reward": 38, "hit_radius": 32.0,
+		"tint": Color(1.0, 0.86, 0.4), "flying": true, "art_left": true,
+	},
+	"archmage": {
+		"name": "ARCHIMAGO", "frames": "mage", "scale": 2.4, "shape": Vector2(56, 56),
+		"hp": 280, "speed": 78.0, "damage": 18, "reward": 50, "hit_radius": 34.0,
+		"tint": Color(0.72, 0.6, 1.0), "flying": false, "art_left": true,
+	},
+	"specter": {
+		"name": "ESPECTRO", "frames": "mage", "scale": 2.0, "shape": Vector2(52, 52),
+		"hp": 260, "speed": 92.0, "damage": 22, "reward": 48, "hit_radius": 32.0,
+		"tint": Color(0.5, 1.0, 1.0, 0.8), "flying": true, "art_left": true,
 	},
 }
 
@@ -49,8 +56,9 @@ var speed := 90.0
 var damage := 10
 var reward := 1
 var is_boss := false
+var is_ranged := false
 var flying := false
-var hit_radius := 28.0
+var hit_radius := 22.0
 var alive := true
 
 var _player = null
@@ -58,18 +66,17 @@ var _attack_cd := 0.0
 var _anim_lock := 0.0
 var _knockback := Vector2.ZERO
 var _time := 0.0
-var _damage_y := -64.0
+var _damage_y := -46.0
 var _base_tint := Color.WHITE
 var _facing := -1.0
 var _art_faces_left := true
+var _strafe := 1.0
 
-# Estado de los jefes con ataque especial (slime, jabali y abeja)
 var _bstate := "chase"
 var _btimer := 0.0
-var _dash_dir := -1.0
+var _dash_dir := Vector2.LEFT
 var _dash_target := Vector2.ZERO
 var _did_hit := false
-var _airborne := false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -84,31 +91,33 @@ func _ready() -> void:
 	_update_hp_bar()
 
 
-func setup(p_kind: String, floor_num: int, boss_variant := "slime_king", tier := 0) -> void:
+func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0) -> void:
 	kind = p_kind
 	alive = true
 	is_boss = false
+	is_ranged = false
 	flying = false
 	boss_kind = ""
 	display_name = ""
 	_base_tint = Color.WHITE
 	sprite.modulate = Color.WHITE
+	sprite.position = Vector2.ZERO
 	_bstate = "chase"
 	_btimer = 0.0
 	_did_hit = false
-	_airborne = false
 	_anim_lock = 0.0
 	_knockback = Vector2.ZERO
 	_art_faces_left = true
+	_strafe = 1.0 if randf() > 0.5 else -1.0
+	_attack_cd = randf_range(0.5, 1.2)
 
 	if kind == "boss":
 		is_boss = true
 		boss_kind = boss_variant
-		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["slime_king"])
+		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["cranial"])
 		display_name = def["name"] + _tier_suffix(tier)
 		sprite.sprite_frames = FRAMES[def["frames"]]
 		sprite.scale = Vector2(def["scale"], def["scale"])
-		sprite.position = Vector2(0, def["sprite_y"])
 		_base_tint = def["tint"]
 		sprite.modulate = _base_tint
 		flying = def["flying"]
@@ -119,59 +128,70 @@ func setup(p_kind: String, floor_num: int, boss_variant := "slime_king", tier :=
 		damage = int(def["damage"]) + tier * 4
 		reward = int(def["reward"]) + floor_num * 2
 		hit_radius = def["hit_radius"]
-		_damage_y = -105.0
-		hp_bg.position = Vector2(-20, -56)
+		_damage_y = -70.0
+		hp_bg.position = Vector2(-20, -58)
+		is_ranged = boss_kind == "archmage" or boss_kind == "specter"
 		match boss_kind:
-			"slime_king":
+			"cranial":
 				sprite.play("idle")
-				_bstate = "chase"
-			"boar":
+			"goblin_king":
 				sprite.play("idle")
 			"knight":
 				sprite.play("idle")
 			"bee":
 				sprite.play("fly")
-				_bstate = "hover"
+			"archmage", "specter":
+				sprite.play("idle")
 	else:
 		sprite.sprite_frames = FRAMES[kind]
 		match kind:
 			"boar":
 				max_health = 45
-				speed = 95.0 + floor_num * 2.0
+				speed = 100.0 + floor_num * 2.0
 				damage = 10
 				reward = 1
-				hit_radius = 26.0
-				_set_shape(Vector2(40, 26))
-				sprite.scale = Vector2(1.4, 1.4)
-				sprite.position = Vector2(0, -9.4)
-				_damage_y = -60.0
-				hp_bg.position = Vector2(-20, -50)
+				hit_radius = 22.0
+				_set_shape(Vector2(38, 28))
+				sprite.scale = Vector2(1.5, 1.5)
 				sprite.play("idle")
 			"slime":
 				max_health = 70
-				speed = 52.0 + floor_num * 1.5
+				speed = 58.0 + floor_num * 1.5
 				damage = 12
 				reward = 2
-				hit_radius = 24.0
-				_set_shape(Vector2(34, 22))
+				hit_radius = 22.0
+				_set_shape(Vector2(36, 30))
 				sprite.scale = Vector2(1.8, 1.8)
-				sprite.position = Vector2(0, -17.8)
-				_damage_y = -58.0
-				hp_bg.position = Vector2(-20, -52)
+				sprite.play("idle")
+			"goblin":
+				max_health = 60
+				speed = 95.0 + floor_num * 2.0
+				damage = 12
+				reward = 2
+				hit_radius = 22.0
+				_set_shape(Vector2(34, 30))
+				sprite.scale = Vector2(1.4, 1.4)
 				sprite.play("idle")
 			"bee":
 				max_health = 35
 				speed = 120.0 + floor_num * 2.0
 				damage = 12
 				reward = 2
-				hit_radius = 20.0
+				hit_radius = 16.0
 				flying = true
-				_set_shape(Vector2(26, 18))
+				_set_shape(Vector2(28, 28))
 				sprite.scale = Vector2(1.0, 1.0)
-				sprite.position = Vector2(0, -4)
-				_damage_y = -50.0
-				hp_bg.position = Vector2(-20, -42)
 				sprite.play("fly")
+			"mage":
+				max_health = 55
+				speed = 60.0 + floor_num * 1.0
+				damage = 12
+				reward = 3
+				hit_radius = 20.0
+				is_ranged = true
+				_set_shape(Vector2(32, 34))
+				sprite.scale = Vector2(1.2, 1.2)
+				sprite.play("idle")
 	health = max_health
 	_update_hp_bar()
 
@@ -201,199 +221,237 @@ func _physics_process(delta: float) -> void:
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 	_btimer = maxf(0.0, _btimer - delta)
 
-	if flying:
-		_fly_behavior(delta)
-		return
-
-	if not is_on_floor():
-		velocity.y += GRAVITY * delta
-
-	var dx := 0.0
+	var to := Vector2.ZERO
+	var dist := 0.0
 	if is_instance_valid(_player):
-		dx = _player.global_position.x - global_position.x
-	var dist := absf(dx)
+		to = _player.global_position - global_position
+		dist = to.length()
+	var dir := Vector2.ZERO
+	if dist > 0.001:
+		dir = to / dist
 
+	var move := Vector2.ZERO
 	if is_boss:
-		_boss_ground(delta, dist, dx)
+		move = _boss_update(delta, dir, dist)
+	elif kind == "mage":
+		move = _mage_update(dir, dist)
 	else:
-		_normal_ground(dist, dx)
+		move = _normal_update(dir, dist)
 
-	velocity.x += _knockback.x
-	_knockback.x = move_toward(_knockback.x, 0.0, 1500.0 * delta)
+	velocity = move + _knockback
+	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
-	global_position.x = clampf(global_position.x, 32.0, 1248.0)
+	global_position.x = clampf(global_position.x, 62.0, 1218.0)
+	global_position.y = clampf(global_position.y, 62.0, 658.0)
 	_update_anim()
 
 
-func _normal_ground(dist: float, dx: float) -> void:
-	var stop_range := 42.0
-	if dist > stop_range:
-		velocity.x = signf(dx) * speed
-		_face_towards(signf(dx))
-	else:
-		velocity.x = 0.0
-		_face_towards(signf(dx))
-		if _attack_cd <= 0.0 and is_instance_valid(_player):
-			if absf(_player.global_position.y - global_position.y) < 66.0:
-				_attack_cd = 1.1
-				_player.take_damage(damage, global_position)
-
-
-func _boss_ground(delta: float, dist: float, dx: float) -> void:
-	match boss_kind:
-		"slime_king":
-			_slime_boss(delta, dist, dx)
-		"boar":
-			_boar_boss(delta, dist, dx)
-		"knight":
-			_boss_melee(dist, dx, 68.0, "attack", 2.0, 0.75)
-
-
-func _boss_melee(dist: float, dx: float, stop_range: float, anim: String, cooldown: float, lock: float) -> void:
-	if dist > stop_range:
-		velocity.x = signf(dx) * speed
-		_face_towards(signf(dx))
-		return
-	velocity.x = 0.0
-	_face_towards(signf(dx))
+func _normal_update(dir: Vector2, dist: float) -> Vector2:
+	if dist > 44.0:
+		_face_towards(dir)
+		return dir * speed
+	_face_towards(dir)
 	if _attack_cd <= 0.0 and is_instance_valid(_player):
-		if absf(_player.global_position.y - global_position.y) < 95.0:
-			_attack_cd = cooldown
-			_player.take_damage(damage, global_position)
-			_play_locked(anim, lock)
+		_attack_cd = 1.1
+		_player.take_damage(damage, global_position)
+	return Vector2.ZERO
 
 
-func _slime_boss(delta: float, dist: float, dx: float) -> void:
+func _mage_update(dir: Vector2, dist: float) -> Vector2:
+	var move := Vector2.ZERO
+	if dist < 150.0:
+		move = -dir * speed
+	elif dist > 300.0:
+		move = dir * speed
+	else:
+		move = dir.orthogonal() * speed * 0.45 * _strafe
+	_face_towards(dir)
+	if dist > 0.01 and dist < 480.0 and _attack_cd <= 0.0:
+		_attack_cd = 1.8
+		_shoot(dir)
+		_play_locked("attack", 0.4)
+	return move
+
+
+func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1) -> void:
+	var p = PROJECTILE.instantiate()
+	p.friendly = false
+	p.damage = damage if dmg < 0 else dmg
+	p.velocity = dir.rotated(deg_to_rad(spread_deg)) * 300.0
+	p.position = global_position + dir * 24.0
+	get_parent().add_child(p)
+
+
+func _boss_update(delta: float, dir: Vector2, dist: float) -> Vector2:
+	match boss_kind:
+		"cranial":
+			return _cranial_beast(dir, dist)
+		"goblin_king":
+			return _boar_boss(delta, dir, dist)
+		"knight":
+			return _knight_boss(dir, dist)
+		"bee":
+			return _bee_boss(delta, dir, dist)
+		"archmage":
+			return _archmage(dir, dist)
+		"specter":
+			return _specter(delta, dir, dist)
+	return Vector2.ZERO
+
+
+func _cranial_beast(dir: Vector2, dist: float) -> Vector2:
 	match _bstate:
 		"chase":
-			if dist > 80.0:
-				velocity.x = signf(dx) * speed
-				_face_towards(signf(dx))
-			else:
-				velocity.x = move_toward(velocity.x, 0.0, speed * 5.0 * delta)
-				_face_towards(signf(dx))
-			if dist <= 280.0 and _attack_cd <= 0.0 and is_instance_valid(_player):
-				_bstate = "windup"
-				_btimer = 0.42
-				_attack_cd = 2.6
-				velocity.x = 0.0
-				_play_locked("hit", 0.42)
-		"windup":
-			velocity.x = 0.0
-			if _btimer <= 0.0 and is_instance_valid(_player):
-				_bstate = "jump"
-				_btimer = 1.2
-				_airborne = true
-				velocity.y = -760.0
-				velocity.x = clampf((_player.global_position.x - global_position.x) / 0.9, -420.0, 420.0)
-		"jump":
-			if _airborne and is_on_floor():
-				_airborne = false
-				_bstate = "rest"
-				_btimer = 0.7
-				_play_locked("hit", 0.3)
-				if is_instance_valid(_player):
-					if absf(_player.global_position.x - global_position.x) < 115.0 \
-							and absf(_player.global_position.y - global_position.y) < 100.0:
-						_player.take_damage(damage, global_position)
-		"rest":
-			velocity.x = move_toward(velocity.x, 0.0, speed * 3.0 * delta)
-			if _btimer <= 0.0:
-				_bstate = "chase"
-
-
-func _boar_boss(delta: float, dist: float, dx: float) -> void:
-	match _bstate:
-		"chase":
-			if dist > 260.0:
-				velocity.x = signf(dx) * speed
-				_face_towards(signf(dx))
-			else:
-				velocity.x = move_toward(velocity.x, 0.0, speed * 5.0 * delta)
-				_face_towards(signf(dx))
-			if dist <= 260.0 and _attack_cd <= 0.0:
+			_face_towards(dir)
+			if dist > 76.0:
+				if dist < 250.0 and _attack_cd <= 0.0:
+					_bstate = "windup"
+					_btimer = 0.5
+					_attack_cd = 2.4
+					_play_locked("attack", 0.5)
+					return Vector2.ZERO
+				return dir * speed
+			if _attack_cd <= 0.0:
 				_bstate = "windup"
 				_btimer = 0.5
-				_dash_dir = signf(dx)
-				_attack_cd = 3.0
-				_play_locked("hit", 0.5)
+				_attack_cd = 2.4
+				_play_locked("attack", 0.5)
+			return Vector2.ZERO
 		"windup":
-			velocity.x = 0.0
+			if _btimer <= 0.0:
+				_bstate = "rest"
+				_btimer = 0.8
+				_play_locked("hit", 0.35)
+				if is_instance_valid(_player):
+					if global_position.distance_to(_player.global_position) < 140.0:
+						_player.take_damage(damage, global_position)
+					for a in [0.0, 1.5708, 3.1416, 4.7124]:
+						_shoot(Vector2.RIGHT.rotated(a), 0.0, 12)
+			return Vector2.ZERO
+		"rest":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
+
+
+func _boar_boss(delta: float, dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if dist < 320.0 and _attack_cd <= 0.0:
+				_bstate = "windup"
+				_btimer = 0.45
+				_dash_dir = dir
+				_attack_cd = 2.8
+				_play_locked("hit", 0.45)
+				return Vector2.ZERO
+			return dir * speed
+		"windup":
 			_face_towards(_dash_dir)
 			if _btimer <= 0.0:
 				_bstate = "dash"
-				_btimer = 0.55
+				_btimer = 0.45
 				_did_hit = false
+			return Vector2.ZERO
 		"dash":
-			velocity.x = _dash_dir * speed * 4.0
 			_face_towards(_dash_dir)
 			if not _did_hit and is_instance_valid(_player):
-				if absf(_player.global_position.x - global_position.x) < 85.0 \
-						and absf(_player.global_position.y - global_position.y) < 90.0:
+				if global_position.distance_to(_player.global_position) < 62.0:
 					_player.take_damage(damage, global_position)
 					_did_hit = true
 			if _btimer <= 0.0:
 				_bstate = "rest"
-				_btimer = 0.7
+				_btimer = 0.6
+			return _dash_dir * speed * 3.6
 		"rest":
-			velocity.x = move_toward(velocity.x, 0.0, speed * 4.0 * delta)
 			if _btimer <= 0.0:
 				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
 
 
-func _fly_behavior(delta: float) -> void:
-	if not is_instance_valid(_player):
-		return
-	var dx: float = _player.global_position.x - global_position.x
-
-	if is_boss and boss_kind == "bee":
-		_bee_boss(delta, dx)
-		_update_anim()
-		return
-
-	if absf(dx) > 60.0:
-		global_position.x += signf(dx) * speed * delta
-		_face_towards(signf(dx))
-	global_position.y = FLY_HEIGHT + sin(_time * 2.2) * 14.0
-	global_position.x = clampf(global_position.x, 32.0, 1248.0)
-	if absf(dx) < 70.0 and absf(_player.global_position.y - global_position.y) < 90.0:
-		if _attack_cd <= 0.0:
-			_attack_cd = 1.2
-			_player.take_damage(damage, global_position)
-			_play_locked("attack", 0.45)
-	_update_anim()
+func _knight_boss(dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	if dist > 52.0:
+		return dir * speed
+	if _attack_cd <= 0.0 and is_instance_valid(_player):
+		_attack_cd = 1.6
+		_player.take_damage(damage, global_position)
+		_play_locked("attack", 0.6)
+	return Vector2.ZERO
 
 
-func _bee_boss(delta: float, dx: float) -> void:
+func _bee_boss(delta: float, dir: Vector2, dist: float) -> Vector2:
 	match _bstate:
 		"hover":
-			var target_y := FLY_HEIGHT - 40.0
-			global_position.x = move_toward(global_position.x, _player.global_position.x, speed * delta)
-			global_position.y = lerpf(global_position.y, target_y + sin(_time * 2.6) * 16.0, 0.12)
-			global_position.x = clampf(global_position.x, 32.0, 1248.0)
-			_face_towards(signf(dx))
-			if absf(dx) < 420.0 and _attack_cd <= 0.0:
+			_face_towards(dir)
+			if dist < 460.0 and _attack_cd <= 0.0:
 				_bstate = "dive"
-				_btimer = 0.55
-				_dash_target = _player.global_position + Vector2(0, -12)
+				_btimer = 0.5
+				_dash_target = _player.global_position
 				_did_hit = false
-				_attack_cd = 2.8
-				_play_locked("attack", 0.55)
+				_attack_cd = 2.4
+				_play_locked("attack", 0.5)
+				return Vector2.ZERO
+			if dist > 140.0:
+				return dir * speed * 0.55
+			return dir.orthogonal() * speed * 0.35 * _strafe
 		"dive":
-			global_position = global_position.move_toward(_dash_target, speed * 5.0 * delta)
-			_face_towards(signf(_dash_target.x - global_position.x))
+			var d := (_dash_target - global_position)
+			if d.length() < 8.0:
+				_bstate = "hover"
+				return Vector2.ZERO
 			if not _did_hit and is_instance_valid(_player):
-				if global_position.distance_to(_player.global_position) < 56.0:
+				if global_position.distance_to(_player.global_position) < 52.0:
 					_player.take_damage(damage, global_position)
 					_did_hit = true
 			if _btimer <= 0.0:
 				_bstate = "hover"
+			return d.normalized() * speed * 2.4
+	return Vector2.ZERO
 
 
-func _face_towards(dir: float) -> void:
-	if absf(dir) < 0.01:
+func _archmage(dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	var move := Vector2.ZERO
+	if dist < 200.0:
+		move = -dir * speed
+	elif dist > 320.0:
+		move = dir * speed
+	else:
+		move = dir.orthogonal() * speed * 0.4 * _strafe
+	if dir.length() > 0.1 and dist < 520.0 and _attack_cd <= 0.0:
+		_attack_cd = 1.8
+		_shoot(dir, -16.0)
+		_shoot(dir, 0.0)
+		_shoot(dir, 16.0)
+		_play_locked("attack", 0.45)
+	return move
+
+
+func _specter(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	if _attack_cd <= 0.0 and is_instance_valid(_player):
+		_attack_cd = 2.6
+		if dist > 90.0:
+			var ang := randf_range(0.0, TAU)
+			var target: Vector2 = _player.global_position + Vector2(cos(ang), sin(ang)) * randf_range(70.0, 110.0)
+			global_position = target.clamp(Vector2(70, 70), Vector2(1210, 650))
+			_play_locked("attack", 0.4)
+			if global_position.distance_to(_player.global_position) < 80.0:
+				_player.take_damage(damage, global_position)
+			return Vector2.ZERO
+		_player.take_damage(damage, global_position)
+		_play_locked("attack", 0.4)
+		return Vector2.ZERO
+	return dir * speed
+
+
+func _face_towards(vec: Vector2) -> void:
+	if vec.length() < 0.01:
 		return
-	_facing = signf(dir)
+	_facing = signf(vec.x)
 	var moving_right := _facing > 0.0
 	sprite.flip_h = moving_right if _art_faces_left else not moving_right
 
@@ -401,52 +459,38 @@ func _face_towards(dir: float) -> void:
 func _update_anim() -> void:
 	if _anim_lock > 0.0:
 		return
-	var moving := absf(velocity.x) > 5.0
 	if is_boss:
 		match boss_kind:
-			"slime_king":
-				_play_anim("walk" if moving else "idle")
-			"boar":
-				_play_anim("run" if moving else "idle")
+			"cranial":
+				_play_anim("idle")
+			"goblin_king":
+				_play_anim("walk")
 			"knight":
-				_play_anim("run" if moving else "idle")
+				_play_anim("run")
 			"bee":
 				_play_anim("fly")
-		return
-	if flying:
-		_play_anim("fly")
+			"archmage", "specter":
+				_play_anim("walk")
 		return
 	match kind:
 		"boar":
-			_play_anim("run" if moving else "idle")
-		"slime":
-			_play_anim("walk" if moving else "idle")
+			_play_anim("run")
+		"slime", "goblin":
+			_play_anim("walk")
+		"bee":
+			_play_anim("fly")
+		"mage":
+			_play_anim("walk")
 
 
 func _play_anim(anim_name: String) -> void:
-	if is_boss and boss_kind == "knight":
-		_knight_layout(anim_name)
 	if sprite.animation != anim_name or not sprite.is_playing():
 		sprite.play(anim_name)
 
 
-func _knight_layout(anim_name: String) -> void:
-	var frame_h := 80.0
-	var gap := 16.0
-	if anim_name == "run":
-		gap = 13.0
-	elif anim_name == "dead":
-		frame_h = 64.0
-		gap = 16.0
-	elif anim_name.begins_with("jump"):
-		frame_h = 64.0
-		gap = 0.0
-	sprite.position.y = 52.0 - (frame_h * 0.5 - gap) * 2.2
-
-
 func _play_locked(anim_name: String, duration: float) -> void:
 	_anim_lock = duration
-	_play_anim(anim_name)
+	sprite.play(anim_name)
 
 
 func take_damage(amount: int, dir: Vector2) -> void:
@@ -457,22 +501,16 @@ func take_damage(amount: int, dir: Vector2) -> void:
 	_flash()
 	_show_damage(amount)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
-	_knockback = Vector2(dir.x * 260.0 * (0.25 if is_boss else 0.75), 0.0)
+	_knockback = dir * (110.0 if is_boss else 220.0)
 	if is_boss:
 		match boss_kind:
 			"knight":
 				pass
-			"bee", "boar":
-				_play_locked("hit", 0.22)
 			_:
 				_play_locked("hit", 0.2)
 	else:
 		match kind:
-			"boar":
-				_play_locked("hit", 0.2)
-			"bee":
-				_play_locked("hit", 0.2)
-			"slime":
+			"boar", "bee", "slime", "mage", "goblin":
 				_play_locked("hit", 0.2)
 	if health <= 0:
 		_die()
@@ -485,12 +523,20 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	died.emit(reward, global_position, is_boss)
 	Audio.play_sfx("enemy_die", randf_range(0.85, 1.05))
-	var melts := kind == "slime" or (is_boss and boss_kind == "slime_king")
-	if melts:
+	var melts := kind == "slime"
+	var magic := kind == "mage" or (is_boss and boss_kind == "archmage")
+	var goblin_dies := kind == "goblin"
+	var beast_dies := is_boss and boss_kind == "cranial"
+	if melts or magic:
 		sprite.play("dead")
 		await get_tree().create_timer(0.8).timeout
+	elif beast_dies:
+		sprite.play("dead")
+		await get_tree().create_timer(0.9).timeout
+	elif goblin_dies:
+		sprite.play("dead")
+		await get_tree().create_timer(0.5).timeout
 	elif is_boss and boss_kind == "knight":
-		_knight_layout("dead")
 		sprite.play("dead")
 		var tween := create_tween()
 		tween.tween_property(sprite, "modulate:a", 0.0, 0.8)

@@ -35,6 +35,41 @@ func _initialize() -> void:
 	_add(bee, "hit", "res://assets/enemies/bee/hit.png", 64, 64, 12.0, false)
 	_save(bee, "res://assets/generated/bee_frames.tres")
 
+	# Heroe cenital: 4 direcciones (abajo, arriba, lado) para el nuevo estilo.
+	var hero_top := SpriteFrames.new()
+	_add_indices(hero_top, "idle_down", "res://assets/characters/hero_top/down.png", 48, 48, 2.0, true, [0])
+	_add_indices(hero_top, "walk_down", "res://assets/characters/hero_top/down.png", 48, 48, 10.0, true, [1, 2, 3, 4])
+	_add_indices(hero_top, "attack_down", "res://assets/characters/hero_top/down.png", 48, 48, 18.0, false, [5, 6])
+	_add_indices(hero_top, "idle_up", "res://assets/characters/hero_top/up.png", 48, 48, 2.0, true, [0])
+	_add_indices(hero_top, "walk_up", "res://assets/characters/hero_top/up.png", 48, 48, 10.0, true, [1, 2, 3, 4])
+	_add_indices(hero_top, "attack_up", "res://assets/characters/hero_top/up.png", 48, 48, 18.0, false, [5, 6])
+	_add_indices(hero_top, "idle_side", "res://assets/characters/hero_top/side.png", 48, 48, 2.0, true, [0])
+	_add_indices(hero_top, "walk_side", "res://assets/characters/hero_top/side.png", 48, 48, 10.0, true, [1, 2, 3, 4])
+	_add_indices(hero_top, "attack_side", "res://assets/characters/hero_top/side.png", 48, 48, 18.0, false, [5, 6])
+	_save(hero_top, "res://assets/generated/hero_top_frames.tres")
+
+	var mage := SpriteFrames.new()
+	_add(mage, "idle", "res://assets/enemies/mage/idle.png", 48, 48, 6.0, true)
+	_add(mage, "walk", "res://assets/enemies/mage/idle.png", 48, 48, 10.0, true)
+	_add(mage, "attack", "res://assets/enemies/mage/attack.png", 48, 48, 10.0, false)
+	_add(mage, "hit", "res://assets/enemies/mage/hit.png", 48, 48, 12.0, false)
+	_add(mage, "dead", "res://assets/enemies/mage/dead.png", 48, 48, 8.0, false)
+	_save(mage, "res://assets/generated/mage_frames.tres")
+
+	var goblin := SpriteFrames.new()
+	_add(goblin, "idle", "res://assets/enemies/goblin/idle.png", 48, 48, 6.0, true)
+	_add(goblin, "walk", "res://assets/enemies/goblin/idle.png", 48, 48, 10.0, true)
+	_add(goblin, "hit", "res://assets/enemies/goblin/hit.png", 48, 48, 12.0, false)
+	_add(goblin, "dead", "res://assets/enemies/goblin/dead.png", 48, 48, 8.0, false)
+	_save(goblin, "res://assets/generated/goblin_frames.tres")
+
+	var beast := SpriteFrames.new()
+	_add(beast, "idle", "res://assets/enemies/beast/idle.png", 96, 96, 4.0, true)
+	_add(beast, "attack", "res://assets/enemies/beast/attack.png", 96, 96, 8.0, false)
+	_add(beast, "hit", "res://assets/enemies/beast/hit.png", 96, 96, 12.0, false)
+	_add(beast, "dead", "res://assets/enemies/beast/dead.png", 96, 96, 6.0, false)
+	_save(beast, "res://assets/generated/beast_frames.tres")
+
 	print("SPRITE FRAMES OK")
 	quit(0)
 

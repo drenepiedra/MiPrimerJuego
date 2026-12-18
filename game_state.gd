@@ -16,7 +16,9 @@ func _ready() -> void:
 func _ensure_input_actions() -> void:
 	_add_action("move_left", [KEY_A, KEY_LEFT])
 	_add_action("move_right", [KEY_D, KEY_RIGHT])
-	_add_action("jump", [KEY_SPACE, KEY_W, KEY_UP])
+	_add_action("move_up", [KEY_W, KEY_UP])
+	_add_action("move_down", [KEY_S, KEY_DOWN])
+	_add_action("jump", [KEY_SPACE])
 
 
 func _add_action(action: String, keys: Array) -> void:

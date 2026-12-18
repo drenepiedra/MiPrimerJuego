@@ -3,50 +3,39 @@ extends CharacterBody2D
 signal health_changed(current: int, maximum: int)
 signal died
 signal target_changed(enemy)
+signal weapon_changed(weapon: String)
 
-const SPEED := 300.0
-const JUMP_VELOCITY := -640.0
-const GRAVITY := 1600.0
-const ATTACK_RANGE := 100.0
+const SPEED := 250.0
+const ATTACK_RANGE := 88.0
 const ATTACK_DAMAGE := 30
-const ATTACK_COOLDOWN := 0.34
+const ATTACK_COOLDOWN := 0.35
+const SHURIKEN_DAMAGE := 20
+const SHURIKEN_COOLDOWN := 0.5
+const SHURIKEN_SPEED := 720.0
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
-const FEET_OFFSET := 30.0
+const PROJECTILE := preload("res://projectile.tscn")
 
-# Estas copias se modifican con las mejoras de la tienda.
 var speed := SPEED
-var jump_velocity := JUMP_VELOCITY
 var attack_range := ATTACK_RANGE
 var attack_damage := ATTACK_DAMAGE
 var attack_cooldown := ATTACK_COOLDOWN
-var upgrade_levels := {}
-
-# Alto del frame y pixeles transparentes bajo los pies de cada animacion.
-# Las hojas del heroe traen margen abajo; sin esto el personaje flota.
-const ANIM_LAYOUT := {
-	"idle": Vector2i(80, 16),
-	"run": Vector2i(80, 13),
-	"attack": Vector2i(80, 16),
-	"jump_start": Vector2i(64, 0),
-	"jump_air": Vector2i(64, 0),
-	"jump_end": Vector2i(64, 0),
-	"dead": Vector2i(64, 16),
-}
-
+var shuriken_damage := SHURIKEN_DAMAGE
+var shuriken_cooldown := SHURIKEN_COOLDOWN
 var max_health := MAX_HEALTH
 var health := MAX_HEALTH
-var facing := 1
-var target = null
+var upgrade_levels := {}
+
 var dead := false
+var target = null
+var weapon := "sword"
 
 var _attack_cd := 0.0
 var _attack_timer := 0.0
-var _land_lock := 0.0
-var _jump_timer := 1.0
-var _was_on_floor := true
 var _invuln := 0.0
-var _knockback := 0.0
+var _knockback := Vector2.ZERO
+var _facing := "down"
+var _side_sign := 1.0
 var _current_anim := ""
 
 @onready var sprite: AnimatedSprite2D = $Sprite
@@ -56,37 +45,8 @@ var _current_anim := ""
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
-	_play_anim("idle", true)
+	_play_anim("idle_down", true)
 	health_changed.emit(health, max_health)
-
-
-func apply_upgrades(levels: Dictionary) -> void:
-	upgrade_levels = levels.duplicate()
-	var vit := int(upgrade_levels.get("vitality", 0))
-	var dmg := int(upgrade_levels.get("damage", 0))
-	var spd := int(upgrade_levels.get("speed", 0))
-	var rng := int(upgrade_levels.get("range", 0))
-	var fury := int(upgrade_levels.get("fury", 0))
-	var jmp := int(upgrade_levels.get("jump", 0))
-
-	speed = SPEED * (1.0 + 0.08 * spd)
-	attack_damage = ATTACK_DAMAGE + 10 * dmg
-	attack_range = ATTACK_RANGE + 15 * rng
-	attack_cooldown = maxf(0.14, ATTACK_COOLDOWN * pow(0.85, fury))
-	jump_velocity = JUMP_VELOCITY * (1.0 + 0.06 * jmp)
-
-	var new_max := MAX_HEALTH + 20 * vit
-	var gained := new_max - max_health
-	max_health = new_max
-	if gained > 0 and not dead:
-		health = mini(max_health, health + gained)
-	health = clampi(health, 1, max_health)
-	health_changed.emit(health, max_health)
-
-
-func buy_upgrade(id: String) -> void:
-	upgrade_levels[id] = int(upgrade_levels.get(id, 0)) + 1
-	apply_upgrades(upgrade_levels)
 
 
 func _physics_process(delta: float) -> void:
@@ -94,62 +54,26 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
+	_attack_timer = maxf(0.0, _attack_timer - delta)
 
-	if not is_on_floor():
-		velocity.y += GRAVITY * delta
-
-	var direction := 0.0
-	if Input.is_action_pressed("move_left"):
-		direction -= 1.0
-	if Input.is_action_pressed("move_right"):
-		direction += 1.0
-
-	if direction != 0.0:
-		_set_facing(int(signf(direction)))
-
-	var jump := Input.is_action_pressed("jump")
-	if jump and is_on_floor():
-		velocity.y = jump_velocity
-		_jump_timer = 0.0
-		_was_on_floor = false
-		Audio.play_sfx("jump", randf_range(0.95, 1.05))
-
-	velocity.x = direction * speed + _knockback
-	_knockback = move_toward(_knockback, 0.0, 1600.0 * delta)
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = input * speed + _knockback
+	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
-	global_position.x = clampf(global_position.x, 24.0, 1256.0)
 
-	_update_animation(delta)
+	global_position.x = clampf(global_position.x, 62.0, 1218.0)
+	global_position.y = clampf(global_position.y, 62.0, 658.0)
+
+	if _attack_timer <= 0.0:
+		if input.length() > 0.1:
+			_set_facing_from(input)
+			_play_anim("walk_" + _facing)
+		else:
+			_play_anim("idle_" + _facing)
 
 	if is_instance_valid(target) and not target.alive:
 		target = null
 		target_changed.emit(null)
-
-
-func _update_animation(delta: float) -> void:
-	if dead:
-		return
-	if _attack_timer > 0.0:
-		_attack_timer -= delta
-		return
-	if _land_lock > 0.0:
-		_land_lock -= delta
-		return
-	if not is_on_floor():
-		_jump_timer += delta
-		if _jump_timer < 0.16 and velocity.y < 0.0:
-			_play_anim("jump_start")
-		else:
-			_play_anim("jump_air")
-		_was_on_floor = false
-		return
-	if not _was_on_floor:
-		_play_anim("jump_end", true)
-		_land_lock = 0.12
-		_was_on_floor = true
-		return
-	var moving := absf(velocity.x) > 10.0
-	_play_anim("run" if moving else "idle")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -158,68 +82,80 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_lock_nearest()
-	elif event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		elif event.keycode == KEY_Q:
+			switch_weapon()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
 			_attack()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_attack_with("shuriken")
 
 
-func _lock_nearest() -> void:
-	var best = null
-	var best_dist := INF
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if not enemy.alive:
-			continue
-		var d: float = global_position.distance_to(enemy.global_position)
-		if d < best_dist:
-			best_dist = d
-			best = enemy
-	target = best
-	target_changed.emit(target)
+func switch_weapon() -> void:
+	set_weapon("shuriken" if weapon == "sword" else "sword")
 
 
-func _attack() -> void:
-	if _attack_cd > 0.0 or dead:
+func set_weapon(new_weapon: String) -> void:
+	weapon = new_weapon
+	weapon_changed.emit(weapon)
+
+
+func _set_facing_from(vec: Vector2) -> void:
+	if vec.length() < 0.1:
 		return
-	_attack_cd = attack_cooldown
-	_attack_timer = 0.34
-	Audio.play_sfx("attack", randf_range(0.92, 1.08))
+	if absf(vec.x) > absf(vec.y):
+		_facing = "side"
+		_side_sign = signf(vec.x)
+	elif vec.y < 0.0:
+		_facing = "up"
+	else:
+		_facing = "down"
+	sprite.flip_h = _facing == "side" and _side_sign < 0.0
 
-	var aim: Vector2
+
+func _facing_vector() -> Vector2:
+	match _facing:
+		"up":
+			return Vector2.UP
+		"side":
+			return Vector2(_side_sign, 0.0)
+		_:
+			return Vector2.DOWN
+
+
+func _aim_vector() -> Vector2:
+	var aim := Vector2.ZERO
 	if is_instance_valid(target) and target.alive:
 		aim = target.global_position - global_position
 	else:
 		aim = get_global_mouse_position() - global_position
 	if aim.length_squared() < 1.0:
-		aim = Vector2(facing, 0.0)
-	aim = aim.normalized()
-
-	if absf(aim.x) > 0.1:
-		_set_facing(1 if aim.x > 0.0 else -1)
-
-	_play_anim("attack", true)
-	_hit_enemies(aim)
+		aim = _facing_vector()
+	return aim.normalized()
 
 
-func _set_facing(value: int) -> void:
-	facing = value
-	sprite.flip_h = facing < 0
+func _attack() -> void:
+	_attack_with(weapon)
 
 
-func _play_anim(anim_name: String, force := false) -> void:
-	if not force and _current_anim == anim_name:
+func _attack_with(chosen: String) -> void:
+	if dead:
 		return
-	_current_anim = anim_name
-	sprite.play(anim_name)
-	_apply_anim_layout(anim_name)
+	var cd := attack_cooldown if chosen == "sword" else shuriken_cooldown
+	if _attack_cd > 0.0:
+		return
+	_attack_cd = cd
+	_attack_timer = 0.2
 
+	var aim := _aim_vector()
+	_set_facing_from(aim)
+	_play_anim("attack_" + _facing, true)
+	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
-func _apply_anim_layout(anim_name: String) -> void:
-	var layout: Vector2i = ANIM_LAYOUT.get(anim_name, Vector2i(80, 16))
-	var frame_h := float(layout.x)
-	var bottom_gap := float(layout.y)
-	var scale_y := absf(sprite.scale.y)
-	# Coloca el borde inferior del dibujo (no del frame) justo en los pies.
-	sprite.position.y = FEET_OFFSET - (frame_h * 0.5 - bottom_gap) * scale_y
+	if chosen == "sword":
+		_hit_enemies(aim)
+	else:
+		_throw_shuriken(aim)
 
 
 func _hit_enemies(aim: Vector2) -> void:
@@ -233,12 +169,42 @@ func _hit_enemies(aim: Vector2) -> void:
 			enemy.take_damage(attack_damage, to.normalized())
 
 
+func _throw_shuriken(aim: Vector2) -> void:
+	var p = PROJECTILE.instantiate()
+	p.friendly = true
+	p.damage = shuriken_damage
+	p.velocity = aim * SHURIKEN_SPEED
+	p.position = global_position + aim * 20.0
+	get_parent().add_child(p)
+
+
+func _play_anim(anim_name: String, force := false) -> void:
+	if not force and _current_anim == anim_name:
+		return
+	_current_anim = anim_name
+	sprite.play(anim_name)
+
+
+func _lock_nearest() -> void:
+	var best = null
+	var best_dist := 720.0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not enemy.alive:
+			continue
+		var d: float = global_position.distance_to(enemy.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = enemy
+	target = best
+	target_changed.emit(target)
+
+
 func take_damage(amount: int, from_pos: Vector2) -> void:
 	if dead or _invuln > 0.0:
 		return
 	health = maxi(0, health - amount)
 	_invuln = INVULN_TIME
-	_knockback = signf(global_position.x - from_pos.x) * 260.0
+	_knockback = (global_position - from_pos).normalized() * 260.0
 	health_changed.emit(health, max_health)
 	Audio.play_sfx("hit", randf_range(0.95, 1.05))
 	_flash()
@@ -261,7 +227,8 @@ func die() -> void:
 	target_changed.emit(null)
 	collision_layer = 0
 	collision_mask = 0
-	_play_anim("dead", true)
+	velocity = Vector2.ZERO
+	modulate = Color(1, 0.6, 0.6, 0.5)
 	Audio.play_sfx("enemy_die", 0.7)
 	died.emit()
 
@@ -271,31 +238,59 @@ func revive(pos: Vector2) -> void:
 	health = max_health
 	global_position = pos
 	velocity = Vector2.ZERO
-	_knockback = 0.0
+	_knockback = Vector2.ZERO
 	_invuln = 1.0
 	_attack_timer = 0.0
-	_land_lock = 0.0
-	_jump_timer = 1.0
-	_was_on_floor = true
 	collision_layer = 1
 	collision_mask = 1
 	modulate = Color.WHITE
-	_play_anim("idle", true)
+	_play_anim("idle_down", true)
 	health_changed.emit(health, max_health)
 
 
 func reset_for_floor(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
-	_knockback = 0.0
+	_knockback = Vector2.ZERO
 	target = null
 	target_changed.emit(null)
 	_attack_timer = 0.0
-	_land_lock = 0.0
-	_jump_timer = 1.0
-	_was_on_floor = true
+	_attack_cd = 0.0
+	_side_sign = 1.0
+	_facing = "down"
+	sprite.flip_h = false
 	if not dead:
-		_play_anim("idle", true)
+		_play_anim("idle_down", true)
+
+
+func apply_upgrades(levels: Dictionary) -> void:
+	upgrade_levels = levels.duplicate()
+	var vit := int(upgrade_levels.get("vitality", 0))
+	var dmg := int(upgrade_levels.get("damage", 0))
+	var spd := int(upgrade_levels.get("speed", 0))
+	var rng := int(upgrade_levels.get("range", 0))
+	var fury := int(upgrade_levels.get("fury", 0))
+	var shu := int(upgrade_levels.get("shuriken", 0))
+
+	speed = SPEED * (1.0 + 0.08 * spd)
+	attack_damage = ATTACK_DAMAGE + 10 * dmg
+	attack_range = ATTACK_RANGE + 15 * rng
+	attack_cooldown = maxf(0.14, ATTACK_COOLDOWN * pow(0.85, fury))
+	shuriken_damage = int(round(attack_damage * 0.65)) + 8 * shu
+	shuriken_cooldown = maxf(0.2, SHURIKEN_COOLDOWN * pow(0.85, fury))
+
+	var new_max := MAX_HEALTH + 20 * vit
+	var gained := new_max - max_health
+	max_health = new_max
+	if gained > 0 and not dead:
+		health = mini(max_health, health + gained)
+	health = clampi(health, 1, max_health)
+	health_changed.emit(health, max_health)
+
+
+func buy_upgrade(id: String) -> void:
+	upgrade_levels[id] = int(upgrade_levels.get(id, 0)) + 1
+	apply_upgrades(upgrade_levels)
 
 
 func _flash() -> void:

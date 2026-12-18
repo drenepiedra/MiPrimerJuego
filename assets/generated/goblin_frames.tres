@@ -1,0 +1,154 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/goblin/dead.png" id="1_4ibxg"]
+[ext_resource type="Texture2D" path="res://assets/enemies/goblin/hit.png" id="2_uaskd"]
+[ext_resource type="Texture2D" path="res://assets/enemies/goblin/idle.png" id="3_rfdhb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uftok"]
+atlas = ExtResource("1_4ibxg")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3qde"]
+atlas = ExtResource("1_4ibxg")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f8db5"]
+atlas = ExtResource("1_4ibxg")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_awwff"]
+atlas = ExtResource("1_4ibxg")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqham"]
+atlas = ExtResource("2_uaskd")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jon3h"]
+atlas = ExtResource("2_uaskd")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j73cr"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rwkap"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctlgr"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pylat"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_afmeq"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c220b"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3nf40"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_akgrg"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jmwou"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ni8we"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vaqrs"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_txuqn"]
+atlas = ExtResource("3_rfdhb")
+region = Rect2(240, 0, 48, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uftok")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3qde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f8db5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_awwff")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dqham")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jon3h")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j73cr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rwkap")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ctlgr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pylat")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_afmeq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c220b")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3nf40")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_akgrg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jmwou")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ni8we")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vaqrs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_txuqn")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
+}]

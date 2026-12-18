@@ -14,6 +14,7 @@ var _message_token := 0
 @onready var boss_fill: ColorRect = $Root/BossBox/BossBarBG/BossBarFill
 
 var save_label: Label
+var weapon_label: Label
 var fade: ColorRect
 
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	# Nodos opcionales: si una version vieja de la escena no los trae,
 	# se crean para que el HUD nunca reviente.
 	save_label = get_node_or_null("Root/SaveLabel") as Label
+	weapon_label = get_node_or_null("Root/WeaponLabel") as Label
 	fade = get_node_or_null("Root/Fade") as ColorRect
 	if fade == null:
 		fade = ColorRect.new()
@@ -41,8 +43,8 @@ func set_coins(amount: int) -> void:
 
 func set_health(current: int, maximum: int) -> void:
 	var ratio := clampf(float(current) / float(maximum), 0.0, 1.0)
-	health_fill.size = Vector2(240.0 * ratio, 20.0)
-	health_fill.color = Color(0.9, 0.25, 0.25).lerp(Color(0.25, 0.85, 0.4), ratio)
+	health_fill.size = Vector2(240.0 * ratio, 18.0)
+	health_fill.color = Color(0.5, 0.1, 0.13).lerp(Color(0.95, 0.28, 0.3), ratio)
 	health_label.text = "%d / %d" % [current, maximum]
 
 
@@ -51,16 +53,23 @@ func set_objective(text: String, color: Color) -> void:
 	objective_label.add_theme_color_override("font_color", color)
 
 
+func set_weapon(weapon: String) -> void:
+	if weapon_label == null:
+		return
+	var name := "ESPADA" if weapon == "sword" else "SHURIKEN"
+	weapon_label.text = "ARMA: %s   [Q]" % name
+
+
 func set_boss(title: String, max_hp: int) -> void:
 	boss_box.visible = true
 	boss_name.text = title.to_upper()
-	boss_fill.size = Vector2(416.0, 14.0)
+	boss_fill.size = Vector2(496.0, 12.0)
 	update_boss(max_hp, max_hp)
 
 
 func update_boss(current: int, maximum: int) -> void:
 	var ratio := clampf(float(current) / float(maximum), 0.0, 1.0)
-	boss_fill.size = Vector2(416.0 * ratio, 14.0)
+	boss_fill.size = Vector2(496.0 * ratio, 12.0)
 
 
 func hide_boss() -> void:
