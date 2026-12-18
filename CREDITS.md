@@ -12,6 +12,15 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
   el entorno oscuro, la moneda/poción y los proyectiles se generan
   proceduralmente con los scripts de `tools/`.
 
+## Personaje jugador (caballero blanco)
+
+Hoja de sprites proporcionada por el usuario como referencia: caballero de
+sombrero/casco blanco con capa roja y espada, en 4 direcciones (abajo, arriba,
+derecha, izquierda) y espadazo de 3 frames con arco. Se procesó con la skill
+**Codixel** (quitar fondo, cuantizar, reducir a resolución nativa, alinear en
+lienzo 76×48 y empaquetar) y se guarda en
+`assets/characters/hero_knight/hero_knight.png` (19 frames, celda 76×48).
+
 ## Entorno
 
 **Metroidvania Forge Assets** — Michael Games

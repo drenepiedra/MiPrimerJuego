@@ -65,11 +65,12 @@ func _physics_process(delta: float) -> void:
 	global_position.y = clampf(global_position.y, 62.0, 658.0)
 
 	if _attack_timer <= 0.0:
+		sprite.flip_h = false
 		if input.length() > 0.1:
 			_set_facing_from(input)
-			_play_anim("walk_" + _facing)
+			_play_anim(_move_anim("walk"))
 		else:
-			_play_anim("idle_" + _facing)
+			_play_anim(_move_anim("idle"))
 
 	if is_instance_valid(target) and not target.alive:
 		target = null
@@ -110,7 +111,12 @@ func _set_facing_from(vec: Vector2) -> void:
 		_facing = "up"
 	else:
 		_facing = "down"
-	sprite.flip_h = _facing == "side" and _side_sign < 0.0
+
+
+func _move_anim(prefix: String) -> String:
+	if _facing == "side":
+		return prefix + ("_right" if _side_sign > 0.0 else "_left")
+	return prefix + "_" + _facing
 
 
 func _facing_vector() -> Vector2:
@@ -145,11 +151,16 @@ func _attack_with(chosen: String) -> void:
 	if _attack_cd > 0.0:
 		return
 	_attack_cd = cd
-	_attack_timer = 0.2
+	_attack_timer = 0.25
 
 	var aim := _aim_vector()
 	_set_facing_from(aim)
-	_play_anim("attack_" + _facing, true)
+	if _facing == "side":
+		sprite.flip_h = _side_sign < 0.0
+		_play_anim("attack_side", true)
+	else:
+		sprite.flip_h = false
+		_play_anim("attack_" + _facing, true)
 	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
 	if chosen == "sword":

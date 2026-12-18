@@ -65,7 +65,7 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 - `shop.tscn` / `shop.gd`: tienda de mejoras.
 - `pickup.tscn` / `pickup.gd`: monedas y pociones.
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos.
-- `player.tscn` / `player.gd`: movimiento cenital, armas, mejoras y vida.
+- `player.tscn` / `player.gd`: caballero blanco cenital (4 direcciones y espadazo de 3 frames), armas, mejoras y vida.
 - `enemy.tscn` / `enemy.gd`: enemigos 2D (goblins, slimes, magos) y 6 jefes.
 - `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
 - `game_state.gd` (autoload **GameState**): partida guardada y acciones de input.

@@ -70,6 +70,23 @@ func _initialize() -> void:
 	_add(beast, "dead", "res://assets/enemies/beast/dead.png", 96, 96, 6.0, false)
 	_save(beast, "res://assets/generated/beast_frames.tres")
 
+	# Caballero blanco (hoja de referencia del usuario): 4 direcciones + espadazo de 3 frames.
+	# Hoja empaquetada en cuadricula de 5 columnas x 4 filas, celdas de 76x48.
+	var knight := SpriteFrames.new()
+	var kp := "res://assets/characters/hero_knight/hero_knight.png"
+	_add_grid(knight, "idle_down", kp, 76, 48, 5, 2.0, true, [0])
+	_add_grid(knight, "walk_down", kp, 76, 48, 5, 10.0, true, [0, 1, 2, 3])
+	_add_grid(knight, "idle_up", kp, 76, 48, 5, 2.0, true, [4])
+	_add_grid(knight, "walk_up", kp, 76, 48, 5, 10.0, true, [4, 5, 6, 7])
+	_add_grid(knight, "idle_right", kp, 76, 48, 5, 2.0, true, [8])
+	_add_grid(knight, "walk_right", kp, 76, 48, 5, 10.0, true, [8, 9, 10, 11])
+	_add_grid(knight, "idle_left", kp, 76, 48, 5, 2.0, true, [12])
+	_add_grid(knight, "walk_left", kp, 76, 48, 5, 10.0, true, [12, 13, 14, 15])
+	_add_grid(knight, "attack_side", kp, 76, 48, 5, 12.0, false, [16, 17, 18])
+	_add_grid(knight, "attack_down", kp, 76, 48, 5, 12.0, false, [16, 17, 18])
+	_add_grid(knight, "attack_up", kp, 76, 48, 5, 12.0, false, [16, 17, 18])
+	_save(knight, "res://assets/generated/hero_knight_frames.tres")
+
 	print("SPRITE FRAMES OK")
 	quit(0)
 
@@ -98,6 +115,26 @@ func _add_indices(frames: SpriteFrames, animation: String, path: String, frame_w
 		var atlas := AtlasTexture.new()
 		atlas.atlas = texture
 		atlas.region = Rect2(int(i) * frame_w, 0, frame_w, frame_h)
+		frames.add_frame(animation, atlas)
+	print("  %s: %d frames" % [animation, indices.size()])
+
+
+# Igual que _add_indices pero para hojas empaquetadas en cuadricula (cols columnas).
+func _add_grid(frames: SpriteFrames, animation: String, path: String, frame_w: int, frame_h: int, cols: int, fps: float, loop: bool, indices: Array) -> void:
+	var texture := load(path) as Texture2D
+	if texture == null:
+		push_error("No se pudo cargar " + path)
+		return
+	frames.add_animation(animation)
+	frames.set_animation_speed(animation, fps)
+	frames.set_animation_loop(animation, loop)
+	for i in indices:
+		var idx := int(i)
+		var col := idx % cols
+		var row := int(idx / cols)
+		var atlas := AtlasTexture.new()
+		atlas.atlas = texture
+		atlas.region = Rect2(col * frame_w, row * frame_h, frame_w, frame_h)
 		frames.add_frame(animation, atlas)
 	print("  %s: %d frames" % [animation, indices.size()])
 

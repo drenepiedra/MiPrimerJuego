@@ -17,7 +17,7 @@ func _ready() -> void:
 	player.target = enemy
 	await get_tree().create_timer(0.2).timeout
 	player._attack()
-	await get_tree().create_timer(0.06).timeout
+	await get_tree().create_timer(0.14).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("C:/Users/My Pc/AppData/Local/Temp/opencode/godot-combat.png")
 	print("CAPTURA combate")
