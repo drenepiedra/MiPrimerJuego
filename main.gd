@@ -18,7 +18,7 @@ const THEME := preload("res://assets/ui/pixel_theme.tres")
 
 const BOSS_EVERY := 5
 const MAX_FLOOR_ENEMIES := 9
-const BOSS_ORDER := ["cranial", "goblin_king", "knight", "bee", "archmage", "specter"]
+const BOSS_ORDER := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"]
 const PLAY_RECT := Rect2(48, 48, 1184, 624)
 const SPAWN := Vector2(640, 600)
 const MERCHANT_POS := Vector2(165, 585)
@@ -425,6 +425,8 @@ func _build_floor() -> void:
 		pickup.queue_free()
 	for proj in get_tree().get_nodes_in_group("projectiles"):
 		proj.queue_free()
+	for hz in get_tree().get_nodes_in_group("hazards"):
+		hz.queue_free()
 	if _door_tween:
 		_door_tween.kill()
 	_door_blocker.collision_layer = 1
@@ -455,9 +457,7 @@ func _spawn_wave(boss_floor: bool) -> void:
 		boss_enemy.health_changed.connect(hud.update_boss)
 		hud.set_boss("%s · PISO %d" % [boss_enemy.display_name, floor_number], boss_enemy.max_health)
 		hud.set_objective("Derrota a %s" % boss_enemy.display_name, Color(0.95, 0.9, 0.75))
-		var minion := _boss_minion(boss_key)
-		_spawn_enemy(minion, Vector2(500, 210))
-		_spawn_enemy(minion, Vector2(780, 210))
+		# Los jefes se enfrentan en solitario, sin esbirros.
 		Audio.play_sfx("boss")
 		return
 
@@ -587,6 +587,11 @@ func _on_enemy_died(reward: int, pos: Vector2, was_boss: bool) -> void:
 		_spawn_pickup("potion", 40, pos)
 		boss_enemy = null
 		hud.hide_boss()
+		for hz in get_tree().get_nodes_in_group("hazards"):
+			hz.queue_free()
+		for proj in get_tree().get_nodes_in_group("projectiles"):
+			if not proj.friendly:
+				proj.queue_free()
 		hud.show_message("¡GUARDIÁN DERROTADO!", Color(0.5, 1.0, 0.6), 1.5)
 	else:
 		if randf() < 0.7:

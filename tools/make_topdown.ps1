@@ -301,4 +301,28 @@ function Save-Orb($file) {
 }
 Save-Orb (Join-Path $projDir 'orb.png')
 
+# Orbes de colores para los ataques de los nuevos jefes.
+function Save-OrbColor($file, $r1, $g1, $b1, $r2, $g2, $b2, $r3, $g3, $b3, $r4, $g4, $b4) {
+    $bmp = New-Object System.Drawing.Bitmap 12, 12
+    $cLight = C $r1 $g1 $b1; $cMain = C $r2 $g2 $b2; $cDark = C $r3 $g3 $b3; $cCore = C $r4 $g4 $b4
+    for ($y = 0; $y -lt 12; $y++) {
+        for ($x = 0; $x -lt 12; $x++) {
+            $d = [math]::Abs($x - 5.5) + [math]::Abs($y - 5.5)
+            $c = $null
+            if ($d -le 1.6) { $c = $cCore }
+            elseif ($d -le 3.2) { $c = $cLight }
+            elseif ($d -le 4.6) { $c = $cMain }
+            elseif ($d -le 5.6) { $c = $cDark }
+            if ($null -ne $c) { $bmp.SetPixel($x, $y, $c) }
+        }
+    }
+    $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    Write-Output ("OK " + $file)
+}
+Save-OrbColor (Join-Path $projDir 'orb_violet.png') 220 186 255 156 86 255 72 28 140 255 255 255
+Save-OrbColor (Join-Path $projDir 'orb_green.png') 178 255 158 62 226 96 16 104 40 242 255 242
+Save-OrbColor (Join-Path $projDir 'orb_blue.png') 184 236 255 76 164 255 26 64 144 255 255 255
+Save-OrbColor (Join-Path $projDir 'orb_fire.png') 255 220 130 255 122 32 140 34 10 255 252 225
+
 Write-Output 'TOPDOWN ASSETS OK'

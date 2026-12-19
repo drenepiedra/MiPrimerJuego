@@ -46,14 +46,26 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 1. Cada piso es una arena cerrada con muros, columnas y una puerta arriba.
 2. Los enemigos te persiguen en todas las direcciones; los **magos** atacan a distancia.
 3. Al morir todos, la puerta de arriba se abre y hay que subir hasta ella.
-4. Cada **5 pisos** aparece un guardián distinto:
-   - Piso 5: **Cranial Beast** (aplastamiento + orbes mágicos)
-   - Piso 10: **Rey Goblin** (embestida)
-   - Piso 15: **Caballero Oscuro** (espada)
-   - Piso 20: **Reina Abeja** (picado)
-   - Piso 25: **Archimago** (orbes en abanico)
-   - Piso 30: **Espectro** (teletransporte + golpe)
-   - Y se repiten con más vida como **II, III...**
+4. Cada **5 pisos** aparece un guardián distinto y se enfrenta **en solitario**
+   (sin esbirros). Cada uno tiene su propia hoja de sprites (reposo, caminar,
+   ataque, recibir daño y morir) y ataques con efectos visuales propios:
+   - Piso 5: **Espectro Arcano**: abre portales violetas, desaparece y sale por
+     otro punto del terreno disparando un abanico de energía arcana; también
+     lanza voleas dirigidas.
+   - Piso 10: **Bestia Voraz**: muerde con embestidas y golpea el suelo para
+     abrir grietas de fuego que erupcionan y escupen bolas de fuego caóticas
+     (de trayectoria ondulante) por todos lados.
+   - Piso 15: **Luna Maldita**: desata oleadas de charcos tóxicos por toda la
+     arena (anillo alrededor del jugador, uno bajo sus pies y otros aleatorios);
+     primero avisan con un círculo y luego dañan al pisarlos.
+   - Piso 20: **Esqueleto Espectral**: persigue para atacar cuerpo a cuerpo,
+     hace giros de guadaña en 360° y embestidas giratorias con tajos rojos.
+   - Piso 25: **Ángel Celestial**: vuela por toda la arena batiendo las alas y
+     desata una lluvia de **espadas de luz** doradas: cada una marca un pasillo
+     antes de tajar (difícil de esquivar, pero se puede).
+   - Piso 30: **Gólem Cristalino**: golpea el suelo y provoca una gran erupción
+     de cristales alrededor del jugador; se mueve más rápido y cubre más área.
+   - Y se repiten con más vida y variantes más duras como **II, III...**
 5. Los enemigos sueltan **monedas** y, a veces, **pociones** de vida.
 6. Si caes, pierdes 5 monedas y reinicias el piso con la vida llena.
 7. **Guardado automático** al empezar cada piso (gema verde junto al inicio).
@@ -64,9 +76,10 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 - `main.tscn` / `main.gd`: escena principal; la arena, muros y puerta se construyen en código.
 - `shop.tscn` / `shop.gd`: tienda de mejoras.
 - `pickup.tscn` / `pickup.gd`: monedas y pociones.
-- `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos.
+- `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
+- `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
 - `player.tscn` / `player.gd`: caballero blanco cenital (4 direcciones y espadazo de 3 frames), armas, mejoras y vida.
-- `enemy.tscn` / `enemy.gd`: enemigos 2D (goblins, slimes, magos) y 6 jefes.
+- `enemy.tscn` / `enemy.gd`: enemigos 2D (goblins, slimes, magos) y los 6 jefes con sus patrones de ataque.
 - `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
 - `game_state.gd` (autoload **GameState**): partida guardada y acciones de input.
 - `audio_manager.gd` (autoload **Audio**): música, efectos y volúmenes.
@@ -77,6 +90,7 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 
 ```powershell
 godot --headless --path . res://tests/smoke.tscn
+godot --headless --path . res://tests/boss_check.tscn
 godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
 ```
@@ -85,6 +99,7 @@ Capturas (sin `--headless`):
 
 ```powershell
 godot --path . res://tests/verify_fix.tscn
+godot --path . res://tests/boss_shot.tscn
 godot --path . res://tests/menu_shot.tscn
 godot --path . res://tests/shop_shot.tscn
 ```
@@ -102,7 +117,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_dark_env.ps1
 # Parche de ruinas con musgo (se genera con Godot)
 godot --headless --path . --script res://tools/make_ruin_patch.gd
 
-# Hojas de sprites -> assets/generated/*.tres (incluye hero_top, mage, goblin, beast)
+# Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
+# goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,
+# boss_esqueleto, boss_angel y boss_golem)
 godot --headless --path . --script res://tools/build_sprite_frames.gd
 
 # Música y efectos -> assets/audio/*.wav

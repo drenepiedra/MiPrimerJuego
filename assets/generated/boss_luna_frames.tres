@@ -1,0 +1,108 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/luna/luna.png" id="1_iox4q"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6d0d"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(1080, 150, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j3qol"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(540, 300, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_geyfo"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(1080, 300, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7rrhe"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(1620, 150, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brg7q"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(0, 300, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oq7no"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(0, 0, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bq3b3"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(540, 0, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58br4"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(1080, 0, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3n58n"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(1620, 0, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_umqne"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(0, 150, 540, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7h8o"]
+atlas = ExtResource("1_iox4q")
+region = Rect2(540, 150, 540, 150)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6d0d")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j3qol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_geyfo")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7rrhe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brg7q")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq7no")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bq3b3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_58br4")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3n58n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_umqne")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7h8o")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]

@@ -87,6 +87,66 @@ func _initialize() -> void:
 	_add_grid(knight, "attack_up", kp, 76, 48, 5, 12.0, false, [16, 17, 18])
 	_save(knight, "res://assets/generated/hero_knight_frames.tres")
 
+	# Seis jefes nuevos (hoja de referencia de monstruos pixel art).
+	# Cada jefe tiene su propia hoja empaquetada con celdas propias.
+	var espectro := SpriteFrames.new()
+	var ep := "res://assets/enemies/espectro/espectro.png"
+	_add_grid(espectro, "idle", ep, 368, 150, 5, 6.0, true, [0, 1, 2, 3])
+	_add_grid(espectro, "walk", ep, 368, 150, 5, 8.0, true, [4, 5, 6])
+	_add_grid(espectro, "portal", ep, 368, 150, 5, 1.0, false, [7])
+	_add_grid(espectro, "attack", ep, 368, 150, 5, 1.0, false, [8])
+	_add_grid(espectro, "hit", ep, 368, 150, 5, 12.0, false, [9, 10])
+	_add_grid(espectro, "dead", ep, 368, 150, 5, 8.0, false, [11, 12, 13])
+	_save(espectro, "res://assets/generated/boss_espectro_frames.tres")
+
+	var bestia := SpriteFrames.new()
+	var bp := "res://assets/enemies/bestia/bestia.png"
+	_add_grid(bestia, "idle", bp, 276, 150, 4, 4.0, true, [0])
+	_add_grid(bestia, "walk", bp, 276, 150, 4, 5.0, true, [0, 1])
+	_add_grid(bestia, "attack", bp, 276, 150, 4, 1.0, false, [2])
+	_add_grid(bestia, "hit", bp, 276, 150, 4, 8.0, false, [4])
+	_add_grid(bestia, "dead", bp, 276, 150, 4, 6.0, false, [5, 6])
+	_save(bestia, "res://assets/generated/boss_bestia_frames.tres")
+
+	var luna := SpriteFrames.new()
+	var lp := "res://assets/enemies/luna/luna.png"
+	_add_grid(luna, "idle", lp, 540, 150, 4, 6.0, true, [0, 1, 2])
+	_add_grid(luna, "walk", lp, 540, 150, 4, 8.0, true, [3, 4, 5])
+	_add_grid(luna, "attack", lp, 540, 150, 4, 1.0, false, [6])
+	_add_grid(luna, "hit", lp, 540, 150, 4, 10.0, false, [7, 8])
+	_add_grid(luna, "dead", lp, 540, 150, 4, 6.0, false, [9, 10])
+	_save(luna, "res://assets/generated/boss_luna_frames.tres")
+
+	var esqueleto := SpriteFrames.new()
+	var sqp := "res://assets/enemies/esqueleto/esqueleto.png"
+	_add_grid(esqueleto, "idle", sqp, 232, 150, 4, 6.0, true, [0, 1, 2])
+	_add_grid(esqueleto, "walk", sqp, 232, 150, 4, 9.0, true, [3, 4])
+	_add_grid(esqueleto, "attack", sqp, 232, 150, 4, 8.0, false, [5, 6, 7])
+	_add_grid(esqueleto, "spin", sqp, 232, 150, 4, 15.0, true, [5, 6, 7, 6])
+	_add_grid(esqueleto, "hit", sqp, 232, 150, 4, 12.0, false, [8, 9])
+	_add_grid(esqueleto, "dead", sqp, 232, 150, 4, 6.0, false, [10, 11])
+	_save(esqueleto, "res://assets/generated/boss_esqueleto_frames.tres")
+
+	var angel := SpriteFrames.new()
+	var ap := "res://assets/enemies/angel/angel.png"
+	_add_grid(angel, "idle", ap, 320, 150, 5, 8.0, true, [0, 1, 2, 3])
+	_add_grid(angel, "fly", ap, 320, 150, 5, 10.0, true, [0, 1, 2, 3, 4, 5])
+	_add_grid(angel, "walk", ap, 320, 150, 5, 8.0, true, [4, 5])
+	_add_grid(angel, "cast", ap, 320, 150, 5, 1.0, false, [5])
+	_add_grid(angel, "attack", ap, 320, 150, 5, 2.0, false, [6])
+	_add_grid(angel, "hit", ap, 320, 150, 5, 8.0, false, [7])
+	_add_grid(angel, "dead", ap, 320, 150, 5, 6.0, false, [8, 9])
+	_save(angel, "res://assets/generated/boss_angel_frames.tres")
+
+	var golem := SpriteFrames.new()
+	var gp := "res://assets/enemies/golem/golem.png"
+	_add_grid(golem, "idle", gp, 586, 150, 4, 6.0, true, [0, 1, 2])
+	_add_grid(golem, "walk", gp, 586, 150, 4, 8.0, true, [3, 4])
+	_add_grid(golem, "attack", gp, 586, 150, 4, 3.5, false, [5, 6])
+	_add_grid(golem, "hit", gp, 586, 150, 4, 10.0, false, [7, 8])
+	_add_grid(golem, "dead", gp, 586, 150, 4, 6.0, false, [9, 10])
+	_save(golem, "res://assets/generated/boss_golem_frames.tres")
+
 	print("SPRITE FRAMES OK")
 	quit(0)
 

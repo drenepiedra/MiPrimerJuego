@@ -7,7 +7,8 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
 **Legacy Fantasy Bundle** — Anokolisa
 - Fuente: https://store.godotengine.org/asset/anokolisa/free-pixel-art-asset-pack-sidescroller-fantasy-16x16-forest-sprites/
 - Licencia: Apache 2.0
-- Usado: guerrero (jefe Caballero Oscuro) y abeja (jefa Reina Abeja). El héroe
+- Usado: guerrero y abeja (arte de los antiguos jefes Caballero Oscuro y Reina
+  Abeja, hoy reemplazados y conservados por si se reutilizan). El héroe
   cenital (pícaro encapuchado), el mago, el slime, el goblin, el Cranial Beast,
   el entorno oscuro, la moneda/poción y los proyectiles se generan
   proceduralmente con los scripts de `tools/`.
@@ -30,13 +31,29 @@ lienzo 76×48 y empaquetar) y se guarda en
   y efectos de luz del tema oscuro se generan proceduralmente con
   `tools/make_dark_env.ps1` y `tools/make_ruin_patch.gd`.
 
-## Boss
+## Jefes (hoja de monstruos pixel art)
+
+Hoja de sprites proporcionada por el usuario como referencia: seis jefes
+(Espectro Arcano, Bestia Voraz, Luna Maldita, Esqueleto Espectral, Ángel
+Celestial y Gólem Cristalino), cada uno con sus animaciones de reposo, caminar,
+atacar, recibir daño y morir. Se procesó con la skill **Codixel** (separar
+componentes, quitar fondo negro, alinear cada jefe por su ancla, lienzo
+transparente de 150 px de alto y empaquetar en cuadrícula) y se guarda en
+`assets/enemies/<jefe>/<jefe>.png` (los recursos de animación se generan con
+`tools/build_sprite_frames.gd`). Los efectos de ataque (portales, grietas de
+fuego, charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
+proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1`.
+
+## Boss (arte anterior)
 
 **Admurin's Freebies** — Admurin
 - Fuente: https://store.godotengine.org/asset/admurin/admurins-freebies/
 - Licencia: Apache 2.0
 - Usado: Gollux (boss). Actualmente el arte del golem no se usa en el juego;
-  se conserva por si se reutiliza.
+  se conserva por si se reutiliza. Los jefes antiguos (Cranial Beast, Rey
+  Goblin, Caballero Oscuro, Reina Abeja, Archimago y Espectro) fueron
+  reemplazados por los seis jefes nuevos; sus recursos siguen en el proyecto
+  por si se reutilizan.
 
 ## Notas
 

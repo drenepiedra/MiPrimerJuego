@@ -4,6 +4,14 @@ signal died(reward: int, pos: Vector2, was_boss: bool)
 signal health_changed(current: int, maximum: int)
 
 const PROJECTILE := preload("res://projectile.tscn")
+const HAZARD := preload("res://hazard.tscn")
+const GLOW_TEX := preload("res://assets/environment/glow.png")
+const ROCKS := [Rect2(250, 230, 84, 84), Rect2(946, 230, 84, 84), Rect2(250, 470, 84, 84), Rect2(946, 470, 84, 84)]
+const FIRE_COL := Color(1.0, 0.45, 0.14)
+const TOXIC_COL := Color(0.32, 1.0, 0.45)
+const HOLY_COL := Color(1.0, 0.85, 0.45)
+const CRYSTAL_COL := Color(1.0, 0.42, 0.88)
+const VIOLET_COL := Color(0.68, 0.42, 1.0)
 const FRAMES := {
 	"boar": preload("res://assets/generated/boar_frames.tres"),
 	"slime": preload("res://assets/generated/slime_frames.tres"),
@@ -12,38 +20,45 @@ const FRAMES := {
 	"goblin": preload("res://assets/generated/goblin_frames.tres"),
 	"beast": preload("res://assets/generated/beast_frames.tres"),
 	"hero": preload("res://assets/generated/hero_frames.tres"),
+	"boss_espectro": preload("res://assets/generated/boss_espectro_frames.tres"),
+	"boss_bestia": preload("res://assets/generated/boss_bestia_frames.tres"),
+	"boss_luna": preload("res://assets/generated/boss_luna_frames.tres"),
+	"boss_esqueleto": preload("res://assets/generated/boss_esqueleto_frames.tres"),
+	"boss_angel": preload("res://assets/generated/boss_angel_frames.tres"),
+	"boss_golem": preload("res://assets/generated/boss_golem_frames.tres"),
 }
 
+const BOSS_ORDER_NEW := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"]
 const BOSS_DEFS := {
-	"cranial": {
-		"name": "CRANIAL BEAST", "frames": "beast", "scale": 1.55, "shape": Vector2(86, 72),
-		"hp": 230, "speed": 85.0, "damage": 22, "reward": 42, "hit_radius": 50.0,
+	"espectro": {
+		"name": "ESPECTRO ARCANO", "frames": "boss_espectro", "scale": 0.95, "shape": Vector2(44, 50),
+		"hp": 230, "speed": 86.0, "damage": 16, "reward": 42, "hit_radius": 34.0,
+		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
+	},
+	"bestia": {
+		"name": "BESTIA VORAZ", "frames": "boss_bestia", "scale": 0.72, "shape": Vector2(120, 66),
+		"hp": 260, "speed": 104.0, "damage": 24, "reward": 45, "hit_radius": 54.0,
 		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
-	"goblin_king": {
-		"name": "REY GOBLIN", "frames": "goblin", "scale": 2.6, "shape": Vector2(86, 66),
-		"hp": 250, "speed": 100.0, "damage": 22, "reward": 35, "hit_radius": 44.0,
-		"tint": Color(1.0, 1.0, 1.0), "flying": false, "art_left": true,
+	"luna": {
+		"name": "LUNA MALDITA", "frames": "boss_luna", "scale": 0.95, "shape": Vector2(42, 48),
+		"hp": 240, "speed": 90.0, "damage": 18, "reward": 48, "hit_radius": 36.0,
+		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
 	},
-	"knight": {
-		"name": "CABALLERO OSCURO", "frames": "hero", "scale": 1.8, "shape": Vector2(46, 46),
-		"hp": 300, "speed": 95.0, "damage": 26, "reward": 45, "hit_radius": 34.0,
-		"tint": Color(0.62, 0.4, 0.85), "flying": false, "art_left": false,
+	"esqueleto": {
+		"name": "ESQUELETO ESPECTRAL", "frames": "boss_esqueleto", "scale": 0.92, "shape": Vector2(40, 50),
+		"hp": 280, "speed": 124.0, "damage": 20, "reward": 48, "hit_radius": 36.0,
+		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
-	"bee": {
-		"name": "REINA ABEJA", "frames": "bee", "scale": 1.9, "shape": Vector2(54, 54),
-		"hp": 190, "speed": 140.0, "damage": 18, "reward": 38, "hit_radius": 32.0,
-		"tint": Color(1.0, 0.86, 0.4), "flying": true, "art_left": true,
+	"angel": {
+		"name": "ÁNGEL CELESTIAL", "frames": "boss_angel", "scale": 0.92, "shape": Vector2(48, 48),
+		"hp": 300, "speed": 148.0, "damage": 18, "reward": 52, "hit_radius": 38.0,
+		"tint": Color(1, 1, 1), "flying": true, "art_left": true,
 	},
-	"archmage": {
-		"name": "ARCHIMAGO", "frames": "mage", "scale": 2.4, "shape": Vector2(56, 56),
-		"hp": 280, "speed": 78.0, "damage": 18, "reward": 50, "hit_radius": 34.0,
-		"tint": Color(0.72, 0.6, 1.0), "flying": false, "art_left": true,
-	},
-	"specter": {
-		"name": "ESPECTRO", "frames": "mage", "scale": 2.0, "shape": Vector2(52, 52),
-		"hp": 260, "speed": 92.0, "damage": 22, "reward": 48, "hit_radius": 32.0,
-		"tint": Color(0.5, 1.0, 1.0, 0.8), "flying": true, "art_left": true,
+	"golem": {
+		"name": "GÓLEM CRISTALINO", "frames": "boss_golem", "scale": 0.95, "shape": Vector2(50, 54),
+		"hp": 330, "speed": 84.0, "damage": 26, "reward": 55, "hit_radius": 40.0,
+		"tint": Color(1, 1, 1), "flying": false, "art_left": false,
 	},
 }
 
@@ -77,6 +92,18 @@ var _btimer := 0.0
 var _dash_dir := Vector2.LEFT
 var _dash_target := Vector2.ZERO
 var _did_hit := false
+var _hits_done := 0
+var boss_tier := 0
+var _extra_cd := 0.0
+var _fx_timer := 0.0
+var _cast_wave := 0
+var _cast_total := 0.0
+var _flames: Array[Vector2] = []
+var _wander_t := 0.0
+var _wander_target := Vector2.ZERO
+var _boss_invuln := false
+var _aura: Sprite2D = null
+var _aura_alpha := 0.4
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -105,16 +132,30 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 	_bstate = "chase"
 	_btimer = 0.0
 	_did_hit = false
+	_hits_done = 0
+	boss_tier = 0
+	_extra_cd = 0.0
+	_fx_timer = 0.0
+	_cast_wave = 0
+	_cast_total = 0.0
+	_flames.clear()
+	_wander_t = 0.0
+	_wander_target = global_position
+	_boss_invuln = false
 	_anim_lock = 0.0
 	_knockback = Vector2.ZERO
 	_art_faces_left = true
 	_strafe = 1.0 if randf() > 0.5 else -1.0
 	_attack_cd = randf_range(0.5, 1.2)
+	sprite.visible = true
+	if _aura != null:
+		_aura.visible = false
 
 	if kind == "boss":
 		is_boss = true
 		boss_kind = boss_variant
-		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["cranial"])
+		boss_tier = tier
+		var def: Dictionary = BOSS_DEFS.get(boss_kind, BOSS_DEFS["espectro"])
 		display_name = def["name"] + _tier_suffix(tier)
 		sprite.sprite_frames = FRAMES[def["frames"]]
 		sprite.scale = Vector2(def["scale"], def["scale"])
@@ -130,18 +171,20 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 		hit_radius = def["hit_radius"]
 		_damage_y = -70.0
 		hp_bg.position = Vector2(-20, -58)
-		is_ranged = boss_kind == "archmage" or boss_kind == "specter"
+		is_ranged = false
+		sprite.play("idle")
+		_attack_cd = randf_range(0.7, 1.3)
 		match boss_kind:
-			"cranial":
-				sprite.play("idle")
-			"goblin_king":
-				sprite.play("idle")
-			"knight":
-				sprite.play("idle")
-			"bee":
-				sprite.play("fly")
-			"archmage", "specter":
-				sprite.play("idle")
+			"espectro":
+				_extra_cd = 1.8
+				_ensure_aura(Color(0.62, 0.36, 1.0, 0.42), 1.45)
+			"bestia":
+				_extra_cd = 0.8
+			"luna":
+				_ensure_aura(Color(0.4, 1.0, 0.45, 0.36), 1.4)
+			"angel":
+				_ensure_aura(Color(1.0, 0.86, 0.5, 0.45), 2.0)
+				_wander_target = global_position + Vector2(0, 140)
 	else:
 		sprite.sprite_frames = FRAMES[kind]
 		match kind:
@@ -218,8 +261,12 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 	_time += delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_extra_cd = maxf(0.0, _extra_cd - delta)
+	_fx_timer = maxf(0.0, _fx_timer - delta)
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 	_btimer = maxf(0.0, _btimer - delta)
+	if _aura != null and _aura.visible:
+		_aura.modulate.a = _aura_alpha * (0.78 + 0.22 * sin(_time * 4.5))
 
 	var to := Vector2.ZERO
 	var dist := 0.0
@@ -273,17 +320,93 @@ func _mage_update(dir: Vector2, dist: float) -> Vector2:
 	return move
 
 
-func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1) -> void:
+func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1, style := "", spd := 300.0, orb_scale := 1.6, wobble := 0.0, origin := Vector2.INF) -> void:
+	var base: Vector2 = global_position if origin == Vector2.INF else origin
 	var p = PROJECTILE.instantiate()
 	p.friendly = false
 	p.damage = damage if dmg < 0 else dmg
-	p.velocity = dir.rotated(deg_to_rad(spread_deg)) * 300.0
-	p.position = global_position + dir * 24.0
+	p.style = style
+	p.orb_scale = orb_scale
+	p.wobble = wobble
+	if style != "":
+		p.lifetime = 4.2
+	p.velocity = dir.rotated(deg_to_rad(spread_deg)) * spd
+	p.position = base + dir * 24.0 + Vector2(0, -8)
 	get_parent().add_child(p)
+
+
+func _safe_pos(pos: Vector2) -> Vector2:
+	var p := pos.clamp(Vector2(95, 105), Vector2(1185, 645))
+	for r in ROCKS:
+		var rr: Rect2 = r.grow(58.0)
+		if rr.has_point(p):
+			var cx: float = r.position.x + r.size.x * 0.5
+			var cy: float = r.position.y + r.size.y * 0.5
+			if absf(p.x - cx) * rr.size.y > absf(p.y - cy) * rr.size.x:
+				p.x = rr.position.x - 2.0 if p.x < cx else rr.end.x + 2.0
+			else:
+				p.y = rr.position.y - 2.0 if p.y < cy else rr.end.y + 2.0
+			p = p.clamp(Vector2(95, 105), Vector2(1185, 645))
+	return p
+
+
+func _in_rocks(pos: Vector2, margin: float) -> bool:
+	for r in ROCKS:
+		if r.grow(margin).has_point(pos):
+			return true
+	return false
+
+
+func _spawn_hazard(pos: Vector2, mode: String, radius: float, delay: float, duration: float, tick: float, dmg: int, color: Color, variant := "crystal", angle := 0.0, length := 180.0, width := 40.0, spin_dir := 1.0) -> void:
+	var h = HAZARD.instantiate()
+	h.mode = mode
+	h.variant = variant
+	h.radius = radius
+	h.delay = delay
+	h.duration = duration
+	h.tick = tick
+	h.damage = dmg
+	h.color = color
+	h.angle = angle
+	h.length = length
+	h.width = width
+	h.spin_dir = spin_dir
+	h.position = _safe_pos(pos)
+	get_parent().add_child(h)
+
+
+func _ensure_aura(col: Color, sc: float) -> void:
+	if _aura == null:
+		_aura = Sprite2D.new()
+		_aura.texture = GLOW_TEX
+		_aura.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_aura.z_index = -1
+		_aura.position = Vector2(0, -10)
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_aura.material = mat
+		add_child(_aura)
+		move_child(_aura, 0)
+	_aura.visible = true
+	_aura.modulate = col
+	_aura.scale = Vector2(sc, sc)
+	_aura_alpha = col.a
 
 
 func _boss_update(delta: float, dir: Vector2, dist: float) -> Vector2:
 	match boss_kind:
+		"espectro":
+			return _boss_espectro(dir, dist)
+		"bestia":
+			return _boss_bestia(delta, dir, dist)
+		"luna":
+			return _boss_luna(delta, dir, dist)
+		"esqueleto":
+			return _boss_esqueleto(delta, dir, dist)
+		"angel":
+			return _boss_angel(delta, dir, dist)
+		"golem":
+			return _boss_golem(delta, dir, dist)
 		"cranial":
 			return _cranial_beast(dir, dist)
 		"goblin_king":
@@ -297,6 +420,446 @@ func _boss_update(delta: float, dir: Vector2, dist: float) -> Vector2:
 		"specter":
 			return _specter(delta, dir, dist)
 	return Vector2.ZERO
+
+
+# ---------------------------------------------------------------- JEFES NUEVOS
+# Espectro Arcano: abre portales para desaparecer y salir por otro lado del
+# terreno, y dispara abanicos de energía arcana desde el portal.
+func _boss_espectro(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"portal_in":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_espectro_vanish()
+			return Vector2.ZERO
+		"vanished":
+			if _btimer <= 0.0:
+				_espectro_appear(dir)
+			return Vector2.ZERO
+		"burst":
+			_face_towards(dir)
+			if not _did_hit and _btimer <= 0.28 and is_instance_valid(_player):
+				_did_hit = true
+				var aim: Vector2 = (_player.global_position + Vector2(0, -8) - global_position).normalized()
+				if aim.length() < 0.1:
+					aim = dir
+				var n := 5 + boss_tier * 2
+				var total_deg := 56.0 + boss_tier * 10.0
+				for i in n:
+					var ang: float = -total_deg * 0.5 + total_deg * float(i) / float(maxi(n - 1, 1))
+					_shoot(aim, ang, 13 + boss_tier * 2, "violet", 265.0, 2.0)
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+		"volley":
+			_face_towards(dir)
+			if not _did_hit and _btimer <= 0.2 and is_instance_valid(_player):
+				_did_hit = true
+				var aim2: Vector2 = (_player.global_position + Vector2(0, -8) - global_position).normalized()
+				if aim2.length() < 0.1:
+					aim2 = dir
+				var shots: Array = [0, 15, -15]
+				if boss_tier >= 2:
+					shots = [-26, -9, 9, 26]
+				for a in shots:
+					_shoot(aim2, float(a), 12 + boss_tier * 2, "violet", 280.0, 2.0)
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+		"chase":
+			_face_towards(dir)
+			if _extra_cd <= 0.0 and is_instance_valid(_player):
+				_bstate = "portal_in"
+				_btimer = 0.42
+				_extra_cd = 4.4 - boss_tier * 0.5
+				_play_locked("portal", 0.42)
+				_spawn_hazard(global_position, "portal", 82.0, 0.0, 1.1, 0.0, 0, VIOLET_COL)
+				return Vector2.ZERO
+			var move := Vector2.ZERO
+			if dist < 235.0:
+				move = -dir * speed
+			elif dist > 380.0:
+				move = dir * speed
+			else:
+				move = dir.orthogonal() * speed * 0.65 * _strafe
+			if _attack_cd <= 0.0 and dist < 560.0 and is_instance_valid(_player):
+				_bstate = "volley"
+				_btimer = 0.48
+				_did_hit = false
+				_attack_cd = 1.8
+				_play_locked("attack", 0.48)
+				return Vector2.ZERO
+			return move
+	return Vector2.ZERO
+
+
+func _espectro_vanish() -> void:
+	var exit_pos := global_position
+	for attempt in 28:
+		if not is_instance_valid(_player):
+			break
+		var a := randf_range(0.0, TAU)
+		var d := randf_range(310.0, 440.0)
+		var cand: Vector2 = _player.global_position + Vector2(cos(a), sin(a)) * d
+		if cand.x < 115.0 or cand.x > 1165.0 or cand.y < 120.0 or cand.y > 620.0:
+			continue
+		if _in_rocks(cand, 52.0):
+			continue
+		exit_pos = cand
+		break
+	if exit_pos == global_position:
+		exit_pos = Vector2(randf_range(160.0, 1120.0), randf_range(150.0, 590.0))
+	global_position = _safe_pos(exit_pos).clamp(Vector2(110, 115), Vector2(1170, 625))
+	sprite.visible = false
+	if _aura != null:
+		_aura.visible = false
+	_boss_invuln = true
+	_bstate = "vanished"
+	_btimer = 0.34
+	_spawn_hazard(global_position, "portal", 86.0, 0.0, 1.15, 0.0, 0, VIOLET_COL)
+
+
+func _espectro_appear(dir: Vector2) -> void:
+	sprite.visible = true
+	sprite.modulate = _base_tint
+	if _aura != null:
+		_aura.visible = true
+	_boss_invuln = false
+	_bstate = "burst"
+	_btimer = 0.56
+	_did_hit = false
+	_attack_cd = maxf(_attack_cd, 0.8)
+	_face_towards(dir)
+	_play_locked("attack", 0.56)
+
+
+# Bestia Voraz: muerde a la carrera y golpea el suelo abriendo grietas que
+# escupen llamaradas y bolas de fuego en todas direcciones.
+func _boss_bestia(delta: float, dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and is_instance_valid(_player):
+				_bstate = "slam_windup"
+				_btimer = 0.36
+				_attack_cd = 2.9
+				_did_hit = false
+				_play_locked("attack", 0.36)
+				return Vector2.ZERO
+			if _extra_cd <= 0.0 and dist < 340.0 and dist > 85.0 and is_instance_valid(_player):
+				_bstate = "lunge_windup"
+				_btimer = 0.26
+				_extra_cd = 1.9
+				_dash_dir = dir
+				_did_hit = false
+				_play_locked("attack", 0.54)
+				return Vector2.ZERO
+			return dir * speed
+		"slam_windup":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_bstate = "fissure"
+				_btimer = 0.62
+				_did_hit = false
+				_play_locked("attack", 0.2)
+				_bestia_open_fissures(dir)
+			return Vector2.ZERO
+		"fissure":
+			if _btimer <= 0.0:
+				if not _did_hit:
+					_did_hit = true
+					_bestia_spit_fireballs()
+					_btimer = 0.26
+				else:
+					_bstate = "recover"
+					_btimer = 0.42
+			return Vector2.ZERO
+		"lunge_windup":
+			_face_towards(_dash_dir)
+			if _btimer <= 0.0:
+				_bstate = "lunge"
+				_btimer = 0.3
+			return Vector2.ZERO
+		"lunge":
+			_face_towards(_dash_dir)
+			if not _did_hit and is_instance_valid(_player):
+				if global_position.distance_to(_player.global_position) < 112.0:
+					_player.take_damage(damage, global_position)
+					_did_hit = true
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.46
+			return _dash_dir * speed * 4.4
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
+
+
+func _bestia_open_fissures(dir: Vector2) -> void:
+	_flames.clear()
+	var target: Vector2 = _safe_pos(_player.global_position) if is_instance_valid(_player) else _safe_pos(global_position + dir * 150.0)
+	_flames.append(target)
+	_spawn_hazard(target, "eruption", 94.0, 0.62, 0.0, 0.0, damage, FIRE_COL, "fire")
+	var perp := dir.orthogonal()
+	if perp.length() < 0.1:
+		perp = Vector2(1, 0)
+	var p1 := _safe_pos(global_position + perp * 122.0 + dir * 30.0)
+	var p2 := _safe_pos(global_position - perp * 122.0 + dir * 30.0)
+	_flames.append(p1)
+	_flames.append(p2)
+	_spawn_hazard(p1, "eruption", 84.0, 0.64, 0.0, 0.0, int(damage * 0.75), FIRE_COL, "fire")
+	_spawn_hazard(p2, "eruption", 84.0, 0.64, 0.0, 0.0, int(damage * 0.75), FIRE_COL, "fire")
+	var extra_n := 1 + boss_tier
+	for i in extra_n:
+		var a := randf_range(0.0, TAU)
+		var p := _safe_pos(target + Vector2(cos(a), sin(a)) * randf_range(115.0, 180.0))
+		_flames.append(p)
+		_spawn_hazard(p, "eruption", 76.0, 0.66 + 0.05 * float(i), 0.0, 0.0, int(damage * 0.65), FIRE_COL, "fire")
+
+
+func _bestia_spit_fireballs() -> void:
+	for k in _flames.size():
+		var origin: Vector2 = _flames[k]
+		var count := 5 if k == 0 else 4
+		if boss_tier >= 2:
+			count += 1
+		if k >= 5:
+			count = 3
+		var off := randf_range(0.0, TAU)
+		for j in count:
+			var ang: float = off + TAU * float(j) / float(count) + randf_range(-0.24, 0.24)
+			var spd := randf_range(185.0, 245.0)
+			var wob := randf_range(16.0, 34.0) * (1.0 if randf() > 0.5 else -1.0)
+			_shoot(Vector2.RIGHT.rotated(ang), 0.0, 10 + boss_tier * 2, "fire", spd, 1.9, wob, origin + Vector2(0, -6))
+
+
+# Luna Maldita: desata oleadas de charcos tóxicos por toda la arena; cada
+# oleada rodea al jugador y deja un charco bajo sus pies.
+func _boss_luna(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	if _bstate == "cast":
+		var waves := 3 + (1 if boss_tier >= 2 else 0)
+		if _cast_wave < waves and _btimer <= _cast_total - float(_cast_wave) * 0.36:
+			_luna_wave(_cast_wave)
+			_cast_wave += 1
+		if _btimer <= 0.0:
+			_bstate = "chase"
+		return Vector2.ZERO
+	var move := Vector2.ZERO
+	if dist < 180.0:
+		move = -dir * speed
+	elif dist > 330.0:
+		move = dir * speed
+	else:
+		move = dir.orthogonal() * speed * 0.7 * _strafe
+	if _attack_cd <= 0.0 and dist < 580.0 and is_instance_valid(_player):
+		_bstate = "cast"
+		_cast_wave = 0
+		_cast_total = 1.44 + (0.36 if boss_tier >= 2 else 0.0)
+		_btimer = _cast_total
+		_attack_cd = 3.1 + (0.4 if boss_tier >= 2 else 0.0)
+		_play_locked("attack", _cast_total)
+		return Vector2.ZERO
+	return move
+
+
+func _luna_wave(_wave_idx: int) -> void:
+	if not is_instance_valid(_player):
+		return
+	var center: Vector2 = _safe_pos(_player.global_position)
+	var dmg := 8 + boss_tier * 2
+	var off := randf_range(0.0, TAU)
+	var count := 5 + (1 if boss_tier >= 2 else 0)
+	for i in count:
+		var a: float = off + TAU * float(i) / float(count)
+		var p := _safe_pos(center + Vector2(cos(a), sin(a) * 0.82) * 170.0)
+		_spawn_hazard(p, "vortex", 48.0, 0.8, 1.5, 0.45, dmg, TOXIC_COL)
+	# Charco central bajo los pies del jugador.
+	_spawn_hazard(center, "vortex", 56.0, 0.84, 1.45, 0.45, dmg, TOXIC_COL)
+	# Charcos aleatorios por la arena.
+	var rand_n := 3 + boss_tier
+	for i in rand_n:
+		var p := _safe_pos(Vector2(randf_range(120.0, 1160.0), randf_range(130.0, 620.0)))
+		if p.distance_to(center) < 120.0:
+			continue
+		_spawn_hazard(p, "vortex", randf_range(42.0, 54.0), randf_range(0.72, 1.0), 1.4, 0.45, int(dmg * 0.75), TOXIC_COL)
+
+
+# Esqueleto Espectral: persigue para atacar cuerpo a cuerpo, gira su guadaña
+# en 360° y hace embestidas giratorias con tajos amplios.
+func _boss_esqueleto(delta: float, dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < 250.0 and is_instance_valid(_player):
+				if dist < 150.0:
+					_bstate = "spin_windup"
+					_btimer = 0.3
+					_attack_cd = 1.55 - boss_tier * 0.12
+					_did_hit = false
+					_play_locked("spin", 0.92)
+					return Vector2.ZERO
+				else:
+					_bstate = "dash_windup"
+					_btimer = 0.32
+					_attack_cd = 1.7 - boss_tier * 0.12
+					_dash_dir = dir
+					_did_hit = false
+					_play_locked("spin", 0.72)
+					return Vector2.ZERO
+			return dir * speed
+		"spin_windup":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_bstate = "spin"
+				_btimer = 0.62
+				_fx_timer = 0.0
+			return Vector2.ZERO
+		"spin":
+			if not _did_hit and is_instance_valid(_player):
+				if global_position.distance_to(_player.global_position) < 150.0:
+					_player.take_damage(damage, global_position)
+					_did_hit = true
+			if _fx_timer <= 0.0:
+				_fx_timer = 0.1
+				_spawn_hazard(global_position, "slash", 150.0, 0.0, 0.28, 0.0, 0, Color(1.0, 0.26, 0.22), "", 0.0, 0.0, 0.0, _strafe)
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.32
+			return dir * speed * 0.45
+		"dash_windup":
+			_face_towards(_dash_dir)
+			if _btimer <= 0.0:
+				_bstate = "dash"
+				_btimer = 0.36
+				_fx_timer = 0.0
+			return Vector2.ZERO
+		"dash":
+			_face_towards(_dash_dir)
+			if not _did_hit and is_instance_valid(_player):
+				if global_position.distance_to(_player.global_position) < 118.0:
+					_player.take_damage(damage, global_position)
+					_did_hit = true
+			if _fx_timer <= 0.0:
+				_fx_timer = 0.07
+				_spawn_hazard(global_position, "slash", 112.0, 0.0, 0.24, 0.0, 0, Color(1.0, 0.3, 0.24), "", 0.0, 0.0, 0.0, _strafe)
+			if _btimer <= 0.0:
+				_spawn_hazard(global_position, "slash", 140.0, 0.0, 0.3, 0.0, 0, Color(1.0, 0.38, 0.3), "", 0.0, 0.0, 0.0, _strafe)
+				_bstate = "recover"
+				_btimer = 0.3
+			return _dash_dir * speed * 5.2
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
+
+
+# Ángel Celestial: vuela por toda la arena batiendo las alas y desata una
+# lluvia de espadas de luz que marcan pasillos antes de tajar.
+func _boss_angel(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_wander_t -= delta
+	var to_wp: Vector2 = _wander_target - global_position
+	if _wander_t <= 0.0 or to_wp.length() < 34.0:
+		_angel_pick_waypoint()
+		to_wp = _wander_target - global_position
+	var move := Vector2.ZERO
+	if to_wp.length() > 4.0:
+		move = to_wp.normalized() * speed
+	if _bstate == "cast":
+		_fx_timer -= delta
+		if _fx_timer <= 0.0 and float(_hits_done) < _cast_total:
+			_fx_timer = 0.115
+			_angel_sword()
+			_hits_done += 1
+		move *= 1.15
+		if _btimer <= 0.0:
+			_bstate = "chase"
+			_attack_cd = 1.25
+		_face_towards(move if move.length() > 0.1 else dir)
+		return move
+	if _attack_cd <= 0.0:
+		_bstate = "cast"
+		_hits_done = 0
+		_cast_total = float(10 + boss_tier * 4)
+		_btimer = 0.2 + _cast_total * 0.115
+		_fx_timer = 0.1
+	_face_towards(move if move.length() > 0.1 else dir)
+	return move
+
+
+func _angel_pick_waypoint() -> void:
+	_wander_t = randf_range(0.9, 1.5)
+	var center := Vector2(640, 380)
+	if is_instance_valid(_player):
+		center = _player.global_position
+	for attempt in 14:
+		var a := randf_range(0.0, TAU)
+		var r := randf_range(190.0, 370.0)
+		var p: Vector2 = center + Vector2(cos(a), sin(a) * 0.8) * r
+		if p.x < 120.0 or p.x > 1160.0 or p.y < 125.0 or p.y > 610.0:
+			continue
+		if _in_rocks(p, 44.0):
+			continue
+		_wander_target = p
+		return
+	_wander_target = Vector2(randf_range(160.0, 1120.0), randf_range(140.0, 590.0))
+
+
+func _angel_sword() -> void:
+	var pl_pos := global_position
+	if is_instance_valid(_player):
+		pl_pos = _player.global_position
+	var idx := _hits_done
+	var p := Vector2.ZERO
+	var ang := randf_range(0.0, TAU)
+	if idx % 2 == 0:
+		# Espada cerca de la posición futura del jugador.
+		var lead := Vector2.ZERO
+		if is_instance_valid(_player):
+			lead = _player.velocity * randf_range(0.1, 0.3)
+		p = _safe_pos(pl_pos + lead + Vector2(randf_range(-42.0, 42.0), randf_range(-42.0, 42.0)))
+		if idx % 4 == 0:
+			var to_p: Vector2 = pl_pos - p
+			if to_p.length() > 1.0:
+				ang = to_p.angle() + randf_range(-0.3, 0.3)
+	else:
+		p = _safe_pos(Vector2(randf_range(125.0, 1155.0), randf_range(130.0, 615.0)))
+		if idx % 4 == 1:
+			var from_b: Vector2 = p - global_position
+			ang = from_b.angle() + randf_range(-0.35, 0.35)
+	_spawn_hazard(p, "sword", 0.0, 0.8, 0.0, 0.0, 16 + boss_tier * 3, HOLY_COL, "", ang, 210.0, 40.0)
+
+
+# Gólem Cristalino: golpea el suelo y provoca una gran erupción de cristales
+# alrededor del jugador (más área y más rápido).
+func _boss_golem(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	if _bstate == "slam":
+		if not _did_hit and _btimer <= 0.36 and is_instance_valid(_player):
+			_did_hit = true
+			var target: Vector2 = _safe_pos(_player.global_position)
+			_spawn_hazard(target, "eruption", 116.0, 0.85, 0.0, 0.0, damage, CRYSTAL_COL, "crystal")
+			var off_a := randf_range(0.0, TAU)
+			var base_n := 4
+			for i in base_n + boss_tier * 2:
+				var a: float = off_a + TAU * float(i) / float(base_n)
+				var dd := 132.0 if i < base_n else randf_range(150.0, 205.0)
+				var p := _safe_pos(target + Vector2(cos(a), sin(a) * 0.85) * dd)
+				_spawn_hazard(p, "eruption", 88.0, 0.98 + 0.04 * float(i), 0.0, 0.0, int(damage * 0.7), CRYSTAL_COL, "crystal")
+		if _btimer <= 0.0:
+			_bstate = "chase"
+		return Vector2.ZERO
+	if _attack_cd <= 0.0 and dist < 480.0 and is_instance_valid(_player):
+		_bstate = "slam"
+		_btimer = 0.72
+		_did_hit = false
+		_attack_cd = 2.9
+		_play_locked("attack", 0.68)
+		return Vector2.ZERO
+	return dir * speed
 
 
 func _cranial_beast(dir: Vector2, dist: float) -> Vector2:
@@ -471,6 +1034,13 @@ func _update_anim() -> void:
 				_play_anim("fly")
 			"archmage", "specter":
 				_play_anim("walk")
+			"angel":
+				_play_anim("fly")
+			_:
+				if velocity.length() > 24.0:
+					_play_anim("walk")
+				else:
+					_play_anim("idle")
 		return
 	match kind:
 		"boar":
@@ -494,7 +1064,7 @@ func _play_locked(anim_name: String, duration: float) -> void:
 
 
 func take_damage(amount: int, dir: Vector2) -> void:
-	if not alive:
+	if not alive or _boss_invuln:
 		return
 	health = maxi(0, health - amount)
 	_update_hp_bar()
@@ -518,6 +1088,10 @@ func take_damage(amount: int, dir: Vector2) -> void:
 
 func _die() -> void:
 	alive = false
+	_boss_invuln = false
+	sprite.visible = true
+	if _aura != null:
+		_aura.visible = false
 	collision_layer = 0
 	collision_mask = 0
 	velocity = Vector2.ZERO
@@ -527,7 +1101,14 @@ func _die() -> void:
 	var magic := kind == "mage" or (is_boss and boss_kind == "archmage")
 	var goblin_dies := kind == "goblin"
 	var beast_dies := is_boss and boss_kind == "cranial"
-	if melts or magic:
+	var new_boss_dies := is_boss and boss_kind in BOSS_ORDER_NEW
+	if new_boss_dies:
+		sprite.play("dead")
+		await get_tree().create_timer(0.95).timeout
+		var fade_tween := create_tween()
+		fade_tween.tween_property(sprite, "modulate:a", 0.0, 0.3)
+		await fade_tween.finished
+	elif melts or magic:
 		sprite.play("dead")
 		await get_tree().create_timer(0.8).timeout
 	elif beast_dies:

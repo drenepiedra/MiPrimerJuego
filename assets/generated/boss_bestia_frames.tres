@@ -1,0 +1,80 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/bestia/bestia.png" id="1_ddtv0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8uad"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(552, 0, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5hiq0"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(276, 150, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xvd27"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(552, 150, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmole"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(0, 150, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dldld"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(0, 0, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7igga"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(0, 0, 276, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qv0uh"]
+atlas = ExtResource("1_ddtv0")
+region = Rect2(276, 0, 276, 150)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8uad")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5hiq0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xvd27")
+}],
+"loop": 0,
+"name": &"dead",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xmole")
+}],
+"loop": 0,
+"name": &"hit",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dldld")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7igga")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qv0uh")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]

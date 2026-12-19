@@ -84,16 +84,21 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	# Jefes
-	var expected := {5: "cranial", 10: "goblin_king", 15: "knight", 20: "bee", 25: "archmage", 30: "specter"}
+	var expected := {5: "espectro", 10: "bestia", 15: "luna", 20: "esqueleto", 25: "angel", 30: "golem"}
 	for floor_num in expected.keys():
 		main.floor_number = floor_num
 		main._build_floor()
 		await get_tree().process_frame
 		var b = main.boss_enemy
-		print("TEST boss piso %d: %s (%s) vida %d" % [floor_num, b.boss_kind, b.display_name, b.max_health])
+		var living_bosses := 0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.alive:
+				living_bosses += 1
+		print("TEST boss piso %d: %s (%s) vida %d enemigos %d" % [floor_num, b.boss_kind, b.display_name, b.max_health, living_bosses])
 		assert(b != null)
 		assert(b.boss_kind == expected[floor_num])
 		assert(b.is_boss)
+		assert(living_bosses == 1)
 
 	# Puerta arriba
 	main.floor_number = 1
