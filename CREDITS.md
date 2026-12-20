@@ -7,11 +7,11 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
 **Legacy Fantasy Bundle** — Anokolisa
 - Fuente: https://store.godotengine.org/asset/anokolisa/free-pixel-art-asset-pack-sidescroller-fantasy-16x16-forest-sprites/
 - Licencia: Apache 2.0
-- Usado: guerrero y abeja (arte de los antiguos jefes Caballero Oscuro y Reina
-  Abeja, hoy reemplazados y conservados por si se reutilizan). El héroe
-  cenital (pícaro encapuchado), el mago, el slime, el goblin, el Cranial Beast,
-  el entorno oscuro, la moneda/poción y los proyectiles se generan
-  proceduralmente con los scripts de `tools/`.
+- Usado: arte de los antiguos jefes Caballero Oscuro y Reina Abeja y de los
+  antiguos enemigos normales (slime, goblin y mago), hoy reemplazados y
+  conservados por si se reutilizan. El héroe cenital (pícaro encapuchado), el
+  Cranial Beast, el entorno oscuro, la moneda/poción y los proyectiles se
+  generan proceduralmente con los scripts de `tools/`.
 
 ## Personaje jugador (caballero blanco)
 
@@ -30,6 +30,17 @@ lienzo 76×48 y empaquetar) y se guarda en
 - Usado: fuente Alagard. Las texturas de suelo, muros, ruinas, puerta, antorchas
   y efectos de luz del tema oscuro se generan proceduralmente con
   `tools/make_dark_env.ps1` y `tools/make_ruin_patch.gd`.
+
+## Enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío)
+
+Arte original dibujado en código con el núcleo de la skill **Codixel**
+(`core/pixel.js`): render vectorial sombreado a 3x con paletas de hue-shift,
+reducción a pixel art nativo de 64×64, contorno selectivo y animaciones
+cuadro a cuadro (reposo, caminar/volar, ataque, daño y muerte). El generador es
+`tools/build_normal_enemies.js` y las hojas quedan en
+`assets/enemies/<nombre>/<nombre>.png`; los recursos de animación se crean con
+`tools/build_sprite_frames.gd`. Reemplazan a los antiguos slime, goblin y mago
+(arte anterior conservado en el proyecto por si se reutiliza).
 
 ## Jefes (hoja de monstruos pixel art)
 

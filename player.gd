@@ -6,7 +6,7 @@ signal target_changed(enemy)
 signal weapon_changed(weapon: String)
 
 const SPEED := 250.0
-const ATTACK_RANGE := 88.0
+const ATTACK_RANGE := 58.0
 const ATTACK_DAMAGE := 30
 const ATTACK_COOLDOWN := 0.35
 const SHURIKEN_DAMAGE := 20
@@ -37,6 +37,7 @@ var _knockback := Vector2.ZERO
 var _facing := "down"
 var _side_sign := 1.0
 var _current_anim := ""
+var _using_pad := false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -80,12 +81,34 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dead:
 		return
+	# --- Mando: A atacar, B shuriken, X cambiar arma, LB/RB fijar objetivo ---
+	if event is InputEventJoypadButton:
+		_using_pad = true
+		if event.pressed:
+			match event.button_index:
+				JOY_BUTTON_A:
+					_attack()
+				JOY_BUTTON_B:
+					_attack_with("shuriken")
+				JOY_BUTTON_X:
+					switch_weapon()
+				JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+					_lock_nearest()
+		return
+	if event is InputEventJoypadMotion:
+		_using_pad = true
+		return
+	# --- Teclado y raton ---
 	if event is InputEventKey and event.pressed and not event.echo:
+		_using_pad = false
 		if event.keycode == KEY_E:
 			_lock_nearest()
 		elif event.keycode == KEY_Q:
 			switch_weapon()
+	elif event is InputEventMouseMotion:
+		_using_pad = false
 	elif event is InputEventMouseButton and event.pressed:
+		_using_pad = false
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_attack()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
@@ -133,6 +156,14 @@ func _aim_vector() -> Vector2:
 	var aim := Vector2.ZERO
 	if is_instance_valid(target) and target.alive:
 		aim = target.global_position - global_position
+	elif _using_pad:
+		# Mando: apunta con el stick derecho, si no con el movimiento, si no con la mirada.
+		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+		if stick.length() > 0.35:
+			aim = stick
+		else:
+			var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+			aim = move * 60.0 if move.length() > 0.25 else _facing_vector()
 	else:
 		aim = get_global_mouse_position() - global_position
 	if aim.length_squared() < 1.0:
@@ -170,14 +201,21 @@ func _attack_with(chosen: String) -> void:
 
 
 func _hit_enemies(aim: Vector2) -> void:
+	# Hitbox fiel al arco de la espada: alcance corto al frente y cono de ~110°.
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not enemy.alive:
 			continue
 		var to: Vector2 = enemy.global_position - global_position
-		if to.length() > attack_range + float(enemy.hit_radius):
+		var dist := to.length()
+		var body: float = float(enemy.hurt_radius)
+		if dist > attack_range + body:
 			continue
-		if absf(rad_to_deg(aim.angle_to(to))) <= 72.0:
-			enemy.take_damage(attack_damage, to.normalized())
+		if dist > 0.01:
+			var ang := absf(rad_to_deg(aim.angle_to(to)))
+			var cone := 55.0 + rad_to_deg(atan2(body, maxf(dist, 1.0)))
+			if ang > cone:
+				continue
+		enemy.take_damage(attack_damage, to.normalized() if dist > 0.01 else aim)
 
 
 func _throw_shuriken(aim: Vector2) -> void:
@@ -253,7 +291,7 @@ func revive(pos: Vector2) -> void:
 	_invuln = 1.0
 	_attack_timer = 0.0
 	collision_layer = 1
-	collision_mask = 1
+	collision_mask = 4
 	modulate = Color.WHITE
 	_play_anim("idle_down", true)
 	health_changed.emit(health, max_health)

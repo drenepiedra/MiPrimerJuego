@@ -248,8 +248,9 @@ func _collider(rect: Rect2) -> StaticBody2D:
 	shape.size = rect.size
 	cs.shape = shape
 	body.add_child(cs)
-	body.collision_layer = 1
-	body.collision_mask = 1
+	# Capa 3 (valor 4): solo el mundo. Jugador y enemigos no chocan entre si.
+	body.collision_layer = 4
+	body.collision_mask = 4
 	world.add_child(body)
 	return body
 
@@ -429,7 +430,7 @@ func _build_floor() -> void:
 		hz.queue_free()
 	if _door_tween:
 		_door_tween.kill()
-	_door_blocker.collision_layer = 1
+	_door_blocker.collision_layer = 4
 	_door_panel.position = Vector2(640, 28)
 	_door_panel.modulate = Color.WHITE
 	_door_glow.visible = false
@@ -465,10 +466,12 @@ func _spawn_wave(boss_floor: bool) -> void:
 	for i in count:
 		var kind := "goblin"
 		var roll := randf()
-		if roll < 0.38:
+		if roll < 0.3:
 			kind = "slime"
-		elif roll < 0.72:
+		elif roll < 0.62:
 			kind = "goblin"
+		elif roll < 0.82:
+			kind = "bat"
 		else:
 			kind = "mage"
 		_spawn_enemy(kind, _random_spawn_pos())
@@ -540,11 +543,15 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var open_pressed := false
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
-		if not shop_open:
-			_try_open_shop()
-			if shop_open:
-				get_viewport().set_input_as_handled()
+		open_pressed = true
+	elif event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_Y or event.button_index == JOY_BUTTON_START):
+		open_pressed = true
+	if open_pressed and not shop_open:
+		_try_open_shop()
+		if shop_open:
+			get_viewport().set_input_as_handled()
 
 
 func _try_open_shop() -> void:

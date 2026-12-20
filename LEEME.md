@@ -13,7 +13,7 @@ guardián y sube por la puerta del fondo para pasar de piso.
 
 ## Controles
 
-- **WASD** o **flechas**: moverte en las 8 direcciones.
+- **WASD** o **flechas** (teclado) o **stick izquierdo / cruceta** (mando): moverte en las 8 direcciones.
 - **Clic izquierdo**: atacar con el arma activa (mira hacia el ratón o al objetivo fijado).
 - **Clic derecho**: lanzar shuriken directamente.
 - **Q**: cambiar entre **espada** y **shuriken**.
@@ -21,11 +21,45 @@ guardián y sube por la puerta del fondo para pasar de piso.
 - **T**: abrir la tienda junto al mercader.
 - **Subir a la puerta del fondo** cuando se abra para pasar de piso.
 
+### Mando (gamepad)
+
+Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation genérico):
+
+- **Stick izquierdo / D-pad**: moverte.
+- **A**: atacar con el arma activa (como clic izquierdo).
+- **B**: lanzar shuriken (como clic derecho).
+- **X**: cambiar de arma (como Q).
+- **Y** o **Start**: abrir la tienda cerca del mercader (como T).
+- **LB / RB**: fijar el objetivo más cercano (como E).
+- **Stick derecho**: apuntar (si no lo mueves, se apunta hacia donde caminas o miras).
+- **Menús y tienda**: D-pad/stick para moverte, **A** para aceptar o comprar, **B** para cancelar o cerrar.
+
 ## Armas
 
-- **Espada**: golpe cuerpo a cuerpo en un arco, más daño.
+- **Espada**: golpe cuerpo a cuerpo en un arco corto al frente, más daño. El
+  alcance coincide con el arco visual del espadazo (unos 58 px + el cuerpo del
+  enemigo); el upgrade **Espada larga** lo aumenta.
 - **Shuriken**: proyectil a distancia, gira y atraviesa el aire; ideal para magos.
 - El arma activa se guarda en la partida.
+
+## Enemigos normales
+
+Los enemigos normales se rediseñaron con pixel art propio (skill **Codixel**)
+para ir acorde con la mazmorra oscura y los jefes:
+
+- **Cieno ácido**: slime violeta con núcleo tóxico; persigue y se abalanza a
+  saltos sobre el jugador.
+- **Trasgo cuchillero**: goblin encapuchado con daga; zigzaguea al acercarse y
+  corta en arco.
+- **Cultista arcano**: mago con máscara de hueso y bastón; dispara un abanico de
+  tres orbes y se teletransporta por un portal si te le acercas demasiado.
+- **Murciélago sombrío**: vuela alrededor del jugador batiendo las alas y se
+  lanza en picado.
+
+Los enemigos **no bloquean ni empujan** al jugador: las colisiones físicas son
+solo contra muros y columnas, y el daño por contacto/ataque depende de la
+distancia. Los golpes de espada tampoco los empujan; solo los aturden un
+instante.
 
 ## Tienda y mejoras
 
@@ -79,7 +113,7 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
 - `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
 - `player.tscn` / `player.gd`: caballero blanco cenital (4 direcciones y espadazo de 3 frames), armas, mejoras y vida.
-- `enemy.tscn` / `enemy.gd`: enemigos 2D (goblins, slimes, magos) y los 6 jefes con sus patrones de ataque.
+- `enemy.tscn` / `enemy.gd`: enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío) y los 6 jefes con sus patrones de ataque.
 - `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
 - `game_state.gd` (autoload **GameState**): partida guardada y acciones de input.
 - `audio_manager.gd` (autoload **Audio**): música, efectos y volúmenes.
@@ -91,6 +125,9 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 ```powershell
 godot --headless --path . res://tests/smoke.tscn
 godot --headless --path . res://tests/boss_check.tscn
+godot --headless --path . res://tests/enemy_check.tscn
+godot --headless --path . res://tests/pad_check.tscn
+godot --headless --path . res://tests/combat_check.tscn
 godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
 ```
@@ -100,6 +137,7 @@ Capturas (sin `--headless`):
 ```powershell
 godot --path . res://tests/verify_fix.tscn
 godot --path . res://tests/boss_shot.tscn
+godot --path . res://tests/enemy_shot.tscn
 godot --path . res://tests/menu_shot.tscn
 godot --path . res://tests/shop_shot.tscn
 ```
@@ -107,7 +145,11 @@ godot --path . res://tests/shop_shot.tscn
 ## Regenerar assets
 
 ```powershell
-# Heroe cenital, mago, shuriken y orbes
+# Enemigos normales (cieno, trasgo, cultista y murciélago) -> assets/enemies/<nombre>/<nombre>.png
+# Usa el nucleo de la skill Codixel (core/pixel.js)
+node tools/build_normal_enemies.js
+
+# Heroe cenital y orbes de colores (los antiguos magos/slime ya no se usan)
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_topdown.ps1
 
 # Entorno oscuro: suelo, muros, ruinas, puerta de rejas, antorchas, glow,

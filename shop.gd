@@ -20,6 +20,7 @@ var _main = null
 var _rows := {}
 var _coins_label: Label
 var _health_label: Label
+var _close_btn: Button
 
 
 func _ready() -> void:
@@ -33,6 +34,7 @@ func open(player, main) -> void:
 	_main = main
 	get_tree().paused = true
 	_refresh()
+	call_deferred("_focus_first")
 
 
 func close() -> void:
@@ -40,11 +42,29 @@ func close() -> void:
 	queue_free()
 
 
+func _focus_first() -> void:
+	if not is_inside_tree():
+		return
+	for item in ITEMS:
+		var row = _rows.get(item["id"])
+		if row != null and not row["button"].disabled:
+			row["button"].grab_focus()
+			return
+	if _close_btn != null:
+		_close_btn.grab_focus()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	var close_pressed := false
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_T or event.keycode == KEY_ESCAPE:
-			close()
-			get_viewport().set_input_as_handled()
+			close_pressed = true
+	elif event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_B or event.button_index == JOY_BUTTON_Y or event.button_index == JOY_BUTTON_START:
+			close_pressed = true
+	if close_pressed:
+		close()
+		get_viewport().set_input_as_handled()
 
 
 func _build_ui() -> void:
@@ -83,18 +103,19 @@ func _build_ui() -> void:
 	header.add_child(_coins_label)
 	_health_label = _label("", 16, Color(1.0, 0.6, 0.62))
 	header.add_child(_health_label)
-	var close_btn := _button("CERRAR (T)", Vector2(150, 40), 16)
+	var close_btn := _button("CERRAR (T / B)", Vector2(170, 40), 16)
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
+	_close_btn = close_btn
 
-	column.add_child(_label("Elige una mejora. Se guarda la partida al comprar.", 13, Color(0.72, 0.78, 0.82)))
+	column.add_child(_label("Elige una mejora con el mando (A comprar) o el ratón. Se guarda la partida al comprar.", 13, Color(0.72, 0.78, 0.82)))
 	column.add_child(_spacer(4))
 
 	for item in ITEMS:
 		_add_row(column, item)
 
 	column.add_child(_spacer(2))
-	column.add_child(_label("Esc / T para cerrar", 12, Color(0.58, 0.64, 0.72)))
+	column.add_child(_label("Esc / T / B para cerrar", 12, Color(0.58, 0.64, 0.72)))
 
 
 func _add_row(column: VBoxContainer, item: Dictionary) -> void:
@@ -171,6 +192,10 @@ func _buy(item: Dictionary) -> void:
 	Audio.play_sfx("save", 1.1)
 	_main._save_checkpoint()
 	_refresh()
+	# Si el boton enfocado quedo deshabilitado, pasa el foco a otro disponible.
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner == null or (focus_owner is BaseButton and focus_owner.disabled):
+		_focus_first()
 
 
 func _label(text: String, font_size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:

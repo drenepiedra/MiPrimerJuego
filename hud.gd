@@ -57,7 +57,7 @@ func set_weapon(weapon: String) -> void:
 	if weapon_label == null:
 		return
 	var name := "ESPADA" if weapon == "sword" else "SHURIKEN"
-	weapon_label.text = "ARMA: %s   [Q]" % name
+	weapon_label.text = "ARMA: %s   [Q/X]" % name
 
 
 func set_boss(title: String, max_hp: int) -> void:

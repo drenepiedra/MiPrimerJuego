@@ -21,12 +21,15 @@ func _initialize() -> void:
 	_add(boar, "hit", "res://assets/enemies/boar/hit.png", 48, 32, 14.0, false)
 	_save(boar, "res://assets/generated/boar_frames.tres")
 
-	# Slime: rebote al caminar, aplastado al recibir golpe y charco al morir.
+	# Enemigos normales nuevos (arte propio con la skill Codixel).
+	# Hoja empaquetada en cuadricula de 4 columnas, celdas de 64x64.
 	var slime := SpriteFrames.new()
-	_add(slime, "idle", "res://assets/enemies/slime/idle.png", 48, 32, 6.0, true)
-	_add(slime, "walk", "res://assets/enemies/slime/idle.png", 48, 32, 11.0, true)
-	_add(slime, "hit", "res://assets/enemies/slime/hit.png", 48, 32, 14.0, false)
-	_add(slime, "dead", "res://assets/enemies/slime/dead.png", 48, 32, 10.0, false)
+	var sp := "res://assets/enemies/slime/slime.png"
+	_add_grid(slime, "idle", sp, 64, 64, 4, 6.0, true, [0, 1, 2, 3])
+	_add_grid(slime, "walk", sp, 64, 64, 4, 10.0, true, [4, 5, 6, 7])
+	_add_grid(slime, "attack", sp, 64, 64, 4, 12.0, false, [8, 9, 10])
+	_add_grid(slime, "hit", sp, 64, 64, 4, 14.0, false, [11, 12])
+	_add_grid(slime, "dead", sp, 64, 64, 4, 8.0, false, [13, 14, 15, 16])
 	_save(slime, "res://assets/generated/slime_frames.tres")
 
 	var bee := SpriteFrames.new()
@@ -49,19 +52,30 @@ func _initialize() -> void:
 	_save(hero_top, "res://assets/generated/hero_top_frames.tres")
 
 	var mage := SpriteFrames.new()
-	_add(mage, "idle", "res://assets/enemies/mage/idle.png", 48, 48, 6.0, true)
-	_add(mage, "walk", "res://assets/enemies/mage/idle.png", 48, 48, 10.0, true)
-	_add(mage, "attack", "res://assets/enemies/mage/attack.png", 48, 48, 10.0, false)
-	_add(mage, "hit", "res://assets/enemies/mage/hit.png", 48, 48, 12.0, false)
-	_add(mage, "dead", "res://assets/enemies/mage/dead.png", 48, 48, 8.0, false)
+	var mp := "res://assets/enemies/mage/mage.png"
+	_add_grid(mage, "idle", mp, 64, 64, 4, 6.0, true, [0, 1, 2, 3])
+	_add_grid(mage, "walk", mp, 64, 64, 4, 9.0, true, [4, 5, 6, 7])
+	_add_grid(mage, "attack", mp, 64, 64, 4, 10.0, false, [8, 9, 10])
+	_add_grid(mage, "hit", mp, 64, 64, 4, 14.0, false, [11, 12])
+	_add_grid(mage, "dead", mp, 64, 64, 4, 8.0, false, [13, 14, 15])
 	_save(mage, "res://assets/generated/mage_frames.tres")
 
 	var goblin := SpriteFrames.new()
-	_add(goblin, "idle", "res://assets/enemies/goblin/idle.png", 48, 48, 6.0, true)
-	_add(goblin, "walk", "res://assets/enemies/goblin/idle.png", 48, 48, 10.0, true)
-	_add(goblin, "hit", "res://assets/enemies/goblin/hit.png", 48, 48, 12.0, false)
-	_add(goblin, "dead", "res://assets/enemies/goblin/dead.png", 48, 48, 8.0, false)
+	var gp2 := "res://assets/enemies/goblin/goblin.png"
+	_add_grid(goblin, "idle", gp2, 64, 64, 5, 6.0, true, [0, 1, 2, 3])
+	_add_grid(goblin, "walk", gp2, 64, 64, 5, 13.0, true, [4, 5, 6, 7, 8, 9])
+	_add_grid(goblin, "attack", gp2, 64, 64, 5, 13.0, false, [10, 11, 12])
+	_add_grid(goblin, "hit", gp2, 64, 64, 5, 14.0, false, [13, 14])
+	_add_grid(goblin, "dead", gp2, 64, 64, 5, 8.0, false, [15, 16, 17])
 	_save(goblin, "res://assets/generated/goblin_frames.tres")
+
+	var bat := SpriteFrames.new()
+	var bp2 := "res://assets/enemies/bat/bat.png"
+	_add_grid(bat, "fly", bp2, 64, 64, 4, 15.0, true, [0, 1, 2, 3, 4, 5])
+	_add_grid(bat, "attack", bp2, 64, 64, 4, 12.0, false, [6, 7])
+	_add_grid(bat, "hit", bp2, 64, 64, 4, 14.0, false, [8, 9])
+	_add_grid(bat, "dead", bp2, 64, 64, 4, 8.0, false, [10, 11, 12])
+	_save(bat, "res://assets/generated/bat_frames.tres")
 
 	var beast := SpriteFrames.new()
 	_add(beast, "idle", "res://assets/enemies/beast/idle.png", 96, 96, 4.0, true)

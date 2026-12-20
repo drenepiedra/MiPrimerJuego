@@ -8,7 +8,7 @@ size = Vector2(32, 40)
 [node name="Enemy" type="CharacterBody2D" groups=["enemies"]]
 z_index = 1
 collision_layer = 2
-collision_mask = 1
+collision_mask = 4
 script = ExtResource("1_enemy")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

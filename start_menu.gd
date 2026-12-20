@@ -136,9 +136,12 @@ func _build_ui() -> void:
 
 	column.add_child(_spacer(8))
 
-	var footer := _label("Creado con Godot  ·  WASD mover  ·  Clic atacar  ·  Q arma  ·  T tienda",
-		14, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_CENTER)
+	var footer := _label("WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Clic der./B shuriken  ·  Q/X arma",
+		12, Color(0.62, 0.68, 0.76), HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(footer)
+	var footer_pad := _label("Mando: Y tienda  ·  LB/RB fijar objetivo  ·  Stick derecho apuntar  ·  Tienda: A comprar, B cerrar",
+		12, Color(0.55, 0.68, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	column.add_child(footer_pad)
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Nueva partida"
@@ -192,6 +195,7 @@ func _on_play() -> void:
 func _on_new() -> void:
 	if GameState.has_save():
 		_confirm.popup_centered()
+		_confirm.get_ok_button().call_deferred("grab_focus")
 	else:
 		_start_new()
 

@@ -18,6 +18,7 @@ const FRAMES := {
 	"bee": preload("res://assets/generated/bee_frames.tres"),
 	"mage": preload("res://assets/generated/mage_frames.tres"),
 	"goblin": preload("res://assets/generated/goblin_frames.tres"),
+	"bat": preload("res://assets/generated/bat_frames.tres"),
 	"beast": preload("res://assets/generated/beast_frames.tres"),
 	"hero": preload("res://assets/generated/hero_frames.tres"),
 	"boss_espectro": preload("res://assets/generated/boss_espectro_frames.tres"),
@@ -74,6 +75,7 @@ var is_boss := false
 var is_ranged := false
 var flying := false
 var hit_radius := 22.0
+var hurt_radius := 14.0
 var alive := true
 
 var _player = null
@@ -169,6 +171,21 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 		damage = int(def["damage"]) + tier * 4
 		reward = int(def["reward"]) + floor_num * 2
 		hit_radius = def["hit_radius"]
+		match boss_kind:
+			"espectro":
+				hurt_radius = 30.0
+			"bestia":
+				hurt_radius = 56.0
+			"luna":
+				hurt_radius = 30.0
+			"esqueleto":
+				hurt_radius = 34.0
+			"angel":
+				hurt_radius = 40.0
+			"golem":
+				hurt_radius = 36.0
+			_:
+				hurt_radius = hit_radius * 0.65
 		_damage_y = -70.0
 		hp_bg.position = Vector2(-20, -58)
 		is_ranged = false
@@ -198,43 +215,59 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				sprite.scale = Vector2(1.5, 1.5)
 				sprite.play("idle")
 			"slime":
-				max_health = 70
-				speed = 58.0 + floor_num * 1.5
+				max_health = 82
+				speed = 80.0 + floor_num * 1.6
 				damage = 12
 				reward = 2
-				hit_radius = 22.0
-				_set_shape(Vector2(36, 30))
-				sprite.scale = Vector2(1.8, 1.8)
+				hit_radius = 17.0
+				hurt_radius = 15.0
+				_set_shape(Vector2(38, 24))
+				sprite.scale = Vector2(1.08, 1.08)
 				sprite.play("idle")
 			"goblin":
-				max_health = 60
-				speed = 95.0 + floor_num * 2.0
-				damage = 12
+				max_health = 68
+				speed = 112.0 + floor_num * 2.2
+				damage = 14
 				reward = 2
-				hit_radius = 22.0
-				_set_shape(Vector2(34, 30))
-				sprite.scale = Vector2(1.4, 1.4)
+				hit_radius = 15.0
+				hurt_radius = 13.0
+				_set_shape(Vector2(26, 30))
+				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("idle")
+			"bat":
+				max_health = 46
+				speed = 150.0 + floor_num * 2.5
+				damage = 11
+				reward = 2
+				hit_radius = 16.0
+				hurt_radius = 14.0
+				flying = true
+				_set_shape(Vector2(28, 20))
+				sprite.scale = Vector2(1.0, 1.0)
+				sprite.play("fly")
 			"bee":
 				max_health = 35
 				speed = 120.0 + floor_num * 2.0
 				damage = 12
 				reward = 2
 				hit_radius = 16.0
+				hurt_radius = 12.0
 				flying = true
 				_set_shape(Vector2(28, 28))
 				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("fly")
 			"mage":
-				max_health = 55
-				speed = 60.0 + floor_num * 1.0
+				max_health = 62
+				speed = 78.0 + floor_num * 1.2
 				damage = 12
 				reward = 3
-				hit_radius = 20.0
+				hit_radius = 15.0
+				hurt_radius = 13.0
 				is_ranged = true
-				_set_shape(Vector2(32, 34))
-				sprite.scale = Vector2(1.2, 1.2)
+				_set_shape(Vector2(24, 32))
+				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("idle")
+		hp_bg.position = Vector2(-20, -40)
 	health = max_health
 	_update_hp_bar()
 
@@ -280,10 +313,18 @@ func _physics_process(delta: float) -> void:
 	var move := Vector2.ZERO
 	if is_boss:
 		move = _boss_update(delta, dir, dist)
-	elif kind == "mage":
-		move = _mage_update(dir, dist)
 	else:
-		move = _normal_update(dir, dist)
+		match kind:
+			"slime":
+				move = _slime_update(dir, dist)
+			"goblin":
+				move = _goblin_update(dir, dist)
+			"mage":
+				move = _mage_update(dir, dist)
+			"bat":
+				move = _bat_update(dir, dist)
+			_:
+				move = _normal_update(dir, dist)
 
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
@@ -304,20 +345,193 @@ func _normal_update(dir: Vector2, dist: float) -> Vector2:
 	return Vector2.ZERO
 
 
+# ---------------------------------------------------------------- ENEMIGOS NORMALES
+# Cieno acido: persigue a saltos y se abalanza sobre el jugador.
+func _slime_update(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < 155.0 and is_instance_valid(_player):
+				_bstate = "windup"
+				_btimer = 0.36
+				_did_hit = false
+				_dash_target = _player.global_position
+				_attack_cd = 1.8 + randf_range(0.0, 0.4)
+				_play_locked("attack", 0.36)
+				return Vector2.ZERO
+			if dist > 34.0:
+				return dir * speed
+			if _attack_cd <= 0.0 and is_instance_valid(_player):
+				_attack_cd = 1.15
+				_player.take_damage(damage, global_position)
+			return Vector2.ZERO
+		"windup":
+			if _btimer <= 0.0:
+				_bstate = "leap"
+				_btimer = 0.34
+				var aim: Vector2 = _dash_target - global_position
+				_dash_dir = aim.normalized() if aim.length() > 1.0 else dir
+				_did_hit = false
+				_play_locked("attack", 0.34)
+			return Vector2.ZERO
+		"leap":
+			if not _did_hit and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 36.0:
+				_player.take_damage(damage, global_position)
+				_did_hit = true
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.28
+			return _dash_dir * speed * 3.3
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
+
+
+# Trasgo cuchillero: zigzaguea, se acerca y corta en arco con su daga.
+func _goblin_update(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < 100.0 and is_instance_valid(_player):
+				_bstate = "windup"
+				_btimer = 0.24
+				_did_hit = false
+				_dash_dir = dir
+				_attack_cd = 1.35 + randf_range(0.0, 0.3)
+				_play_locked("attack", 0.24 + 0.2)
+				return Vector2.ZERO
+			if dist > 38.0:
+				var wob := sin(_time * 6.0 + float(get_instance_id() % 17)) * 0.38
+				return (dir + dir.orthogonal() * wob).normalized() * speed
+			return Vector2.ZERO
+		"windup":
+			_face_towards(_dash_dir)
+			if _btimer <= 0.0:
+				_bstate = "slash"
+				_btimer = 0.2
+				_did_hit = false
+			return Vector2.ZERO
+		"slash":
+			_face_towards(_dash_dir)
+			if not _did_hit and is_instance_valid(_player):
+				var to_p: Vector2 = _player.global_position - global_position
+				if to_p.length() < 78.0 and absf(rad_to_deg(_dash_dir.angle_to(to_p))) <= 68.0:
+					_player.take_damage(damage, global_position)
+					_did_hit = true
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.2
+			return _dash_dir * speed * 1.7
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return Vector2.ZERO
+	return Vector2.ZERO
+
+
+# Cultista arcano: mantiene distancia, dispara dos orbes en abanico y se
+# teletransporta por un portal si el jugador se le acerca demasiado.
 func _mage_update(dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	if _bstate == "cast":
+		if not _did_hit and _btimer <= 0.22 and is_instance_valid(_player):
+			_did_hit = true
+			var aim: Vector2 = (_player.global_position - global_position).normalized()
+			if aim.length() < 0.1:
+				aim = dir
+			_shoot(aim, 0.0, damage, "violet", 250.0, 1.25)
+			_shoot(aim, 11.0, damage, "violet", 250.0, 1.25)
+			_shoot(aim, -11.0, damage, "violet", 250.0, 1.25)
+		if _btimer <= 0.0:
+			_bstate = "chase"
+		return Vector2.ZERO
+	if dist < 108.0 and _extra_cd <= 0.0 and is_instance_valid(_player):
+		_magic_blink()
+		return Vector2.ZERO
 	var move := Vector2.ZERO
-	if dist < 150.0:
+	if dist < 160.0:
 		move = -dir * speed
-	elif dist > 300.0:
+	elif dist > 320.0:
 		move = dir * speed
 	else:
-		move = dir.orthogonal() * speed * 0.45 * _strafe
-	_face_towards(dir)
-	if dist > 0.01 and dist < 480.0 and _attack_cd <= 0.0:
-		_attack_cd = 1.8
-		_shoot(dir)
-		_play_locked("attack", 0.4)
+		move = dir.orthogonal() * speed * 0.55 * _strafe
+	if dist > 0.01 and dist < 520.0 and _attack_cd <= 0.0:
+		_bstate = "cast"
+		_btimer = 0.46
+		_did_hit = false
+		_attack_cd = 1.6
+		_play_locked("attack", 0.46)
+		return Vector2.ZERO
 	return move
+
+
+func _magic_blink() -> void:
+	_extra_cd = 2.8
+	var portal_col := Color(0.68, 0.42, 1.0)
+	_spawn_hazard(global_position, "portal", 26.0, 0.0, 0.45, 0.0, 0, portal_col)
+	for attempt in 14:
+		if not is_instance_valid(_player):
+			break
+		var a := randf_range(0.0, TAU)
+		var cand: Vector2 = _player.global_position + Vector2(cos(a), sin(a)) * randf_range(185.0, 245.0)
+		if cand.x < 90.0 or cand.x > 1190.0 or cand.y < 100.0 or cand.y > 630.0:
+			continue
+		if _in_rocks(cand, 42.0):
+			continue
+		global_position = cand
+		break
+	_spawn_hazard(global_position, "portal", 26.0, 0.0, 0.45, 0.0, 0, portal_col)
+
+
+# Murcielago sombrio: revolotea alrededor del jugador y se lanza en picado.
+func _bat_update(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < 270.0 and is_instance_valid(_player):
+				_bstate = "windup"
+				_btimer = 0.34
+				_dash_target = _player.global_position
+				_dash_dir = dir
+				_did_hit = false
+				_attack_cd = 1.9 + randf_range(0.0, 0.4)
+				_play_locked("attack", 0.34 + 0.32)
+				return Vector2.ZERO
+			if global_position.x < 95.0 or global_position.x > 1185.0 or global_position.y < 105.0 or global_position.y > 625.0:
+				_strafe = -_strafe
+			elif randf() < 0.006:
+				_strafe = -_strafe
+			var tangent := dir.orthogonal() * _strafe
+			var radial := 0.0
+			if dist > 225.0:
+				radial = 1.0
+			elif dist < 130.0:
+				radial = -1.0
+			return (tangent + dir * radial).normalized() * speed
+		"windup":
+			if _btimer <= 0.0:
+				_bstate = "dive"
+				_btimer = 0.32
+			return Vector2.ZERO
+		"dive":
+			var to_t: Vector2 = _dash_target - global_position
+			if not _did_hit and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 34.0:
+				_player.take_damage(damage, global_position)
+				_did_hit = true
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.3
+			_face_towards(to_t if to_t.length() > 1.0 else _dash_dir)
+			if to_t.length() < 16.0:
+				return Vector2.ZERO
+			return to_t.normalized() * speed * 3.1
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+			return -dir * speed * 0.55
+	return dir * speed
 
 
 func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1, style := "", spd := 300.0, orb_scale := 1.6, wobble := 0.0, origin := Vector2.INF) -> void:
@@ -1045,12 +1259,10 @@ func _update_anim() -> void:
 	match kind:
 		"boar":
 			_play_anim("run")
-		"slime", "goblin":
-			_play_anim("walk")
-		"bee":
+		"slime", "goblin", "mage":
+			_play_anim("walk" if velocity.length() > 14.0 else "idle")
+		"bat", "bee":
 			_play_anim("fly")
-		"mage":
-			_play_anim("walk")
 
 
 func _play_anim(anim_name: String) -> void:
@@ -1071,7 +1283,7 @@ func take_damage(amount: int, dir: Vector2) -> void:
 	_flash()
 	_show_damage(amount)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
-	_knockback = dir * (110.0 if is_boss else 220.0)
+	_knockback = dir * 110.0 if is_boss else Vector2.ZERO
 	if is_boss:
 		match boss_kind:
 			"knight":
@@ -1080,8 +1292,8 @@ func take_damage(amount: int, dir: Vector2) -> void:
 				_play_locked("hit", 0.2)
 	else:
 		match kind:
-			"boar", "bee", "slime", "mage", "goblin":
-				_play_locked("hit", 0.2)
+			"boar", "bee", "slime", "mage", "goblin", "bat":
+				_play_locked("hit", 0.18)
 	if health <= 0:
 		_die()
 
@@ -1100,6 +1312,7 @@ func _die() -> void:
 	var melts := kind == "slime"
 	var magic := kind == "mage" or (is_boss and boss_kind == "archmage")
 	var goblin_dies := kind == "goblin"
+	var bat_dies := kind == "bat"
 	var beast_dies := is_boss and boss_kind == "cranial"
 	var new_boss_dies := is_boss and boss_kind in BOSS_ORDER_NEW
 	if new_boss_dies:
@@ -1108,15 +1321,18 @@ func _die() -> void:
 		var fade_tween := create_tween()
 		fade_tween.tween_property(sprite, "modulate:a", 0.0, 0.3)
 		await fade_tween.finished
-	elif melts or magic:
+	elif melts:
 		sprite.play("dead")
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.75).timeout
+	elif magic:
+		sprite.play("dead")
+		await get_tree().create_timer(0.62).timeout
 	elif beast_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.9).timeout
-	elif goblin_dies:
+	elif goblin_dies or bat_dies:
 		sprite.play("dead")
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(0.55).timeout
 	elif is_boss and boss_kind == "knight":
 		sprite.play("dead")
 		var tween := create_tween()
