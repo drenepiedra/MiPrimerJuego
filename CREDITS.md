@@ -53,9 +53,11 @@ atacar, recibir daño y morir. Se procesó con la skill **Codixel** (separar
 componentes, quitar fondo negro, alinear cada jefe por su ancla, lienzo
 transparente de 150 px de alto y empaquetar en cuadrícula) y se guarda en
 `assets/enemies/<jefe>/<jefe>.png` (los recursos de animación se generan con
-`tools/build_sprite_frames.gd`). Los efectos de ataque (portales, grietas de
-fuego, charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
+`tools/build_sprite_frames.gd`). Los efectos de ataque (portales,
+charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
 proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1`.
+El fuego de la Bestia (bolas, estallido, llamaradas y grietas de lava) es pixel
+art animado generado con `tools/make_beast_fire.gd`.
 
 ## Boss (arte anterior)
 
