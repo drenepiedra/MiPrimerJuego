@@ -6,7 +6,6 @@ signal health_changed(current: int, maximum: int)
 const PROJECTILE := preload("res://projectile.tscn")
 const HAZARD := preload("res://hazard.tscn")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
-const ROCKS := [Rect2(250, 230, 84, 84), Rect2(946, 230, 84, 84), Rect2(250, 470, 84, 84), Rect2(946, 470, 84, 84)]
 const FIRE_COL := Color(1.0, 0.45, 0.14)
 const TOXIC_COL := Color(0.32, 1.0, 0.45)
 const HOLY_COL := Color(1.0, 0.85, 0.45)
@@ -29,6 +28,7 @@ const FRAMES := {
 	"boss_golem": preload("res://assets/generated/boss_golem_frames.tres"),
 }
 
+const FEET_Y := 24.0  # pies de los enemigos terrestres en su celda de 64x64
 const BOSS_ORDER_NEW := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"]
 const BOSS_DEFS := {
 	"espectro": {
@@ -75,6 +75,9 @@ var is_boss := false
 var is_ranged := false
 var flying := false
 var hit_radius := 22.0
+var _detour_point := Vector2.ZERO
+var _detour_t := 0.0
+var obstacles: Array[Rect2] = []  # cajas del piso; las asigna main.gd
 var hurt_radius := 14.0
 var alive := true
 
@@ -221,7 +224,7 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				reward = 2
 				hit_radius = 17.0
 				hurt_radius = 15.0
-				_set_shape(Vector2(38, 24))
+				_set_shape(Vector2(38, 24), FEET_Y)
 				sprite.scale = Vector2(1.08, 1.08)
 				sprite.play("idle")
 			"goblin":
@@ -231,7 +234,7 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				reward = 2
 				hit_radius = 15.0
 				hurt_radius = 13.0
-				_set_shape(Vector2(26, 30))
+				_set_shape(Vector2(26, 30), FEET_Y)
 				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("idle")
 			"bat":
@@ -264,7 +267,7 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				hit_radius = 15.0
 				hurt_radius = 13.0
 				is_ranged = true
-				_set_shape(Vector2(24, 32))
+				_set_shape(Vector2(24, 32), FEET_Y)
 				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("idle")
 		hp_bg.position = Vector2(-20, -40)
@@ -281,10 +284,12 @@ func _tier_suffix(tier: int) -> String:
 	return " " + str(tier + 1)
 
 
-func _set_shape(size: Vector2) -> void:
+# feet_y: altura de los pies; la caja de colision termina justo ahi.
+func _set_shape(size: Vector2, feet_y := size.y * 0.5) -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = size
 	collision.shape = shape
+	collision.position.y = feet_y - size.y * 0.5
 
 
 func _physics_process(delta: float) -> void:
@@ -326,12 +331,43 @@ func _physics_process(delta: float) -> void:
 			_:
 				move = _normal_update(dir, dist)
 
+	_detour_t = maxf(0.0, _detour_t - delta)
+	if _detour_t > 0.0 and _bstate == "chase" and move != Vector2.ZERO:
+		var to_corner := _detour_point - global_position
+		if to_corner.length() < 3.0:
+			_detour_t = 0.0
+		else:
+			move = to_corner.normalized() * move.length()
+
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
+	if _detour_t <= 0.0 and _bstate == "chase" and get_slide_collision_count() > 0:
+		if get_real_velocity().length() < move.length() * 0.35:
+			_start_detour()
 	global_position.x = clampf(global_position.x, 62.0, 1218.0)
 	global_position.y = clampf(global_position.y, 62.0, 658.0)
 	_update_anim()
+
+
+# Si una caja le corta el paso, rodea por la esquina mas cercana.
+func _start_detour() -> void:
+	var half: Vector2 = collision.shape.size * 0.5
+	var center := collision.global_position
+	for r in obstacles:
+		var around := Rect2(r.position - half, r.size + half * 2.0)
+		if not around.grow(3.0).has_point(center):
+			continue
+		around = around.grow(4.0)
+		var end := around.end
+		var corner := center
+		if center.x > r.position.x - half.x + 1.0 and center.x < r.end.x + half.x - 1.0:
+			corner.x = around.position.x if center.x < r.get_center().x else end.x
+		else:
+			corner.y = around.position.y if center.y < r.get_center().y else end.y
+		_detour_point = corner - collision.position
+		_detour_t = 2.0
+		return
 
 
 func _normal_update(dir: Vector2, dist: float) -> Vector2:
@@ -478,7 +514,7 @@ func _magic_blink() -> void:
 		var cand: Vector2 = _player.global_position + Vector2(cos(a), sin(a)) * randf_range(185.0, 245.0)
 		if cand.x < 90.0 or cand.x > 1190.0 or cand.y < 100.0 or cand.y > 630.0:
 			continue
-		if _in_rocks(cand, 42.0):
+		if _in_crates(cand, 42.0):
 			continue
 		global_position = cand
 		break
@@ -551,7 +587,7 @@ func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1, style := "", spd := 300.
 
 func _safe_pos(pos: Vector2) -> Vector2:
 	var p := pos.clamp(Vector2(95, 105), Vector2(1185, 645))
-	for r in ROCKS:
+	for r in obstacles:
 		var rr: Rect2 = r.grow(58.0)
 		if rr.has_point(p):
 			var cx: float = r.position.x + r.size.x * 0.5
@@ -564,8 +600,8 @@ func _safe_pos(pos: Vector2) -> Vector2:
 	return p
 
 
-func _in_rocks(pos: Vector2, margin: float) -> bool:
-	for r in ROCKS:
+func _in_crates(pos: Vector2, margin: float) -> bool:
+	for r in obstacles:
 		if r.grow(margin).has_point(pos):
 			return true
 	return false
@@ -717,7 +753,7 @@ func _espectro_vanish() -> void:
 		var cand: Vector2 = _player.global_position + Vector2(cos(a), sin(a)) * d
 		if cand.x < 115.0 or cand.x > 1165.0 or cand.y < 120.0 or cand.y > 620.0:
 			continue
-		if _in_rocks(cand, 52.0):
+		if _in_crates(cand, 52.0):
 			continue
 		exit_pos = cand
 		break
@@ -1015,7 +1051,7 @@ func _angel_pick_waypoint() -> void:
 		var p: Vector2 = center + Vector2(cos(a), sin(a) * 0.8) * r
 		if p.x < 120.0 or p.x > 1160.0 or p.y < 125.0 or p.y > 610.0:
 			continue
-		if _in_rocks(p, 44.0):
+		if _in_crates(p, 44.0):
 			continue
 		_wander_target = p
 		return

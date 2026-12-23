@@ -8,6 +8,7 @@ func _ready() -> void:
 	_watchdog()
 	var main = load("res://main.tscn").instantiate()
 	add_child(main)
+	main._clear_crates()  # sin cajas al azar: la prueba usa posiciones fijas
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var player = get_tree().get_first_node_in_group("player")

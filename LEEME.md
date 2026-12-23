@@ -57,7 +57,7 @@ para ir acorde con la mazmorra oscura y los jefes:
   lanza en picado.
 
 Los enemigos **no bloquean ni empujan** al jugador: las colisiones físicas son
-solo contra muros y columnas, y el daño por contacto/ataque depende de la
+solo contra muros y cajas, y el daño por contacto/ataque depende de la
 distancia. Los golpes de espada tampoco los empujan; solo los aturden un
 instante.
 
@@ -77,7 +77,9 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 
 ## Bucle de juego
 
-1. Cada piso es una arena cerrada con muros, columnas y una puerta arriba.
+1. Cada piso es una arena cerrada con muros, cajas y una puerta arriba. Las
+   **cajas** salen en sitios distintos en cada piso (y al reintentarlo), sin
+   tapar la puerta, la tienda ni el punto de inicio.
 2. Los enemigos te persiguen en todas las direcciones; los **magos** atacan a distancia.
 3. Al morir todos, la puerta de arriba se abre y hay que subir hasta ella.
 4. Cada **5 pisos** aparece un guardián distinto y se enfrenta **en solitario**
@@ -128,6 +130,7 @@ godot --headless --path . res://tests/boss_check.tscn
 godot --headless --path . res://tests/enemy_check.tscn
 godot --headless --path . res://tests/pad_check.tscn
 godot --headless --path . res://tests/combat_check.tscn
+godot --headless --path . res://tests/crate_check.tscn
 godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
 ```
@@ -158,6 +161,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_dark_env.ps1
 
 # Parche de ruinas con musgo (se genera con Godot)
 godot --headless --path . --script res://tools/make_ruin_patch.gd
+
+# Cajas de mazmorra (3 variantes de 60x60) -> assets/environment/crates.png
+godot --headless --path . --script res://tools/make_crates.gd
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
 # goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,

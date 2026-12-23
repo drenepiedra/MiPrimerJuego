@@ -5,7 +5,7 @@ const PICKUP_SCENE := preload("res://pickup.tscn")
 const SHOP_SCENE := preload("res://shop.tscn")
 const FLOOR_TEX := preload("res://assets/environment/floor_dark.png")
 const WALL_TEX := preload("res://assets/environment/wall_dark.png")
-const RUIN_TEX := preload("res://assets/environment/ruin_texture.png")
+const CRATES_TEX := preload("res://assets/environment/crates.png")
 const RUIN_PATCH_TEX := preload("res://assets/environment/ruin_patch.png")
 const GRATE_TEX := preload("res://assets/environment/grate_door.png")
 const BRAZIER_TEX := preload("res://assets/environment/brazier.png")
@@ -23,6 +23,19 @@ const PLAY_RECT := Rect2(48, 48, 1184, 624)
 const SPAWN := Vector2(640, 600)
 const MERCHANT_POS := Vector2(165, 585)
 const SAVE_POS := Vector2(88, 640)
+# Cajas: cada una mide lo mismo que su dibujo, y la colision usa ese tamano.
+const CRATE_SIZE := 60.0
+const CRATE_VARIANTS := 3
+# A los lados deja 132 px hasta el muro: el jefe mas ancho (120) y su rodeo.
+const CRATE_AREA := Rect2(180, 165, 920, 420)
+# Hueco minimo entre grupos: cabe hasta el jefe mas ancho (120 px).
+const CRATE_GAP := 124.0
+const MIN_CRATE_GROUPS := 4
+const MAX_CRATE_GROUPS := 6
+# Zonas siempre despejadas: puerta y jefe, inicio del jugador, y tienda.
+const CRATE_FREE_ZONES := [
+	Rect2(540, 48, 200, 230), Rect2(520, 500, 240, 172), Rect2(48, 440, 240, 232),
+]
 const FLOOR_TINTS := [
 	Color(1.0, 1.0, 1.0),
 	Color(0.95, 0.92, 1.0),
@@ -53,6 +66,7 @@ var _merchant: Node2D
 var _target_marker: Node2D
 var _door_beam: Sprite2D
 var _obstacles: Array[Rect2] = []
+var _crates: Node2D
 var _door_tween: Tween
 var _save_tween: Tween
 
@@ -108,9 +122,9 @@ func _build_arena() -> void:
 	_wall(Rect2(0, 0, 48, 720))
 	_wall(Rect2(1232, 0, 48, 720))
 
-	# Obstaculos / columnas de ruina
-	for r in [Rect2(250, 230, 84, 84), Rect2(946, 230, 84, 84), Rect2(250, 470, 84, 84), Rect2(946, 470, 84, 84)]:
-		_obstacle(r)
+	# Las cajas se colocan al azar en cada piso (ver _place_crates)
+	_crates = Node2D.new()
+	world.add_child(_crates)
 
 	_door_blocker = _collider(Rect2(580, 0, 120, 48))
 	_build_door()
@@ -141,18 +155,6 @@ func _wall(rect: Rect2) -> void:
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.add_child(edge)
 	_collider(rect)
-
-
-func _obstacle(rect: Rect2) -> void:
-	_texture_rect(rect, RUIN_TEX, Color(0.9, 0.96, 0.9))
-	var top := ColorRect.new()
-	top.color = Color(0.36, 0.58, 0.4)
-	top.position = Vector2(rect.position.x, rect.position.y)
-	top.size = Vector2(rect.size.x, 5.0)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(top)
-	_collider(rect)
-	_obstacles.append(rect.grow(44.0))
 
 
 func _add_glow(pos: Vector2, color: Color, glow_scale: float, z: int = 1) -> Sprite2D:
@@ -240,7 +242,7 @@ func _texture_rect(rect: Rect2, tex: Texture2D, tint: Color) -> void:
 	world.add_child(t)
 
 
-func _collider(rect: Rect2) -> StaticBody2D:
+func _collider(rect: Rect2, parent: Node = world) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = rect.position + rect.size * 0.5
 	var cs := CollisionShape2D.new()
@@ -251,7 +253,7 @@ func _collider(rect: Rect2) -> StaticBody2D:
 	# Capa 3 (valor 4): solo el mundo. Jugador y enemigos no chocan entre si.
 	body.collision_layer = 4
 	body.collision_mask = 4
-	world.add_child(body)
+	parent.add_child(body)
 	return body
 
 
@@ -414,6 +416,100 @@ func _build_target_marker() -> void:
 	_target_marker.add_child(arrow)
 
 
+# ------------------------------------------------------------------ CAJAS
+func _clear_crates() -> void:
+	_obstacles.clear()
+	for node in _crates.get_children():
+		_crates.remove_child(node)
+		node.queue_free()
+
+
+func _place_crates() -> void:
+	_clear_crates()
+	for rect in _random_crate_layout():
+		_add_crate_group(rect)
+
+
+# Reparte grupos de 1 o 2 cajas sin tapar zonas clave ni cerrar el paso.
+func _random_crate_layout() -> Array[Rect2]:
+	var best: Array[Rect2] = []
+	var wanted := randi_range(MIN_CRATE_GROUPS, MAX_CRATE_GROUPS)
+	for layout_try in 20:
+		var layout: Array[Rect2] = []
+		for attempt in 80:
+			if layout.size() >= wanted:
+				break
+			var cells: Vector2 = [Vector2(1, 1), Vector2(2, 1), Vector2(1, 2)].pick_random()
+			var size := cells * CRATE_SIZE
+			var limit := CRATE_AREA.end - size
+			var pos := Vector2(
+				randf_range(CRATE_AREA.position.x, limit.x),
+				randf_range(CRATE_AREA.position.y, limit.y)).round()
+			var rect := Rect2(pos, size)
+			if _crate_fits(rect, layout):
+				layout.append(rect)
+		if layout.size() > best.size():
+			best = layout
+		if best.size() >= wanted:
+			break
+	return best
+
+
+func _crate_fits(rect: Rect2, layout: Array[Rect2]) -> bool:
+	for zone in CRATE_FREE_ZONES:
+		if rect.intersects(zone):
+			return false
+	for other in layout:
+		if rect.intersects(other.grow(CRATE_GAP)):
+			return false
+	return true
+
+
+func _add_crate_group(rect: Rect2) -> void:
+	var shadow := ColorRect.new()
+	shadow.color = Color(0.02, 0.01, 0.04, 0.5)
+	shadow.position = rect.position + Vector2(-3, 8)
+	shadow.size = rect.size + Vector2(6, -2)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crates.add_child(shadow)
+	for row in int(rect.size.y / CRATE_SIZE):
+		for col in int(rect.size.x / CRATE_SIZE):
+			var crate := Sprite2D.new()
+			crate.texture = CRATES_TEX
+			crate.region_enabled = true
+			crate.region_rect = Rect2(randi() % CRATE_VARIANTS * CRATE_SIZE, 0, CRATE_SIZE, CRATE_SIZE)
+			crate.centered = false
+			crate.position = rect.position + Vector2(col, row) * CRATE_SIZE
+			crate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_crates.add_child(crate)
+	# Un solo cuerpo por grupo: sin juntas en las que engancharse.
+	_collider(rect, _crates)
+	_obstacles.append(rect)
+
+
+# Saca un punto de dentro de las cajas (para que los drops se puedan recoger).
+func _outside_crates(pos: Vector2) -> Vector2:
+	for r in _obstacles:
+		var area := r.grow(10.0)
+		if not area.has_point(pos):
+			continue
+		var left := pos.x - area.position.x
+		var right := area.end.x - pos.x
+		var up := pos.y - area.position.y
+		var down := area.end.y - pos.y
+		var nearest: float = min(left, right, up, down)
+		if nearest == left:
+			pos.x = area.position.x
+		elif nearest == right:
+			pos.x = area.end.x
+		elif nearest == up:
+			pos.y = area.position.y
+		else:
+			pos.y = area.end.y
+		break
+	return pos
+
+
 # ------------------------------------------------------------------ PISOS
 func _build_floor() -> void:
 	door_open = false
@@ -439,6 +535,7 @@ func _build_floor() -> void:
 	if _floor_rect:
 		_floor_rect.modulate = FLOOR_TINTS[(floor_number - 1) % FLOOR_TINTS.size()]
 	player.reset_for_floor(SPAWN)
+	_place_crates()
 	var boss_floor := floor_number % BOSS_EVERY == 0
 	hud.set_floor(floor_number, boss_floor)
 	hud.set_health(player.health, player.max_health)
@@ -489,7 +586,7 @@ func _random_spawn_pos() -> Vector2:
 			continue
 		var blocked := false
 		for r in _obstacles:
-			if r.has_point(pos):
+			if r.grow(44.0).has_point(pos):
 				blocked = true
 				break
 		if blocked:
@@ -524,6 +621,7 @@ func _spawn_enemy(kind: String, pos: Vector2, boss_variant := "cranial", tier :=
 	var enemy = ENEMY_SCENE.instantiate()
 	world.add_child(enemy)
 	enemy.global_position = pos
+	enemy.obstacles = _obstacles
 	enemy.setup(kind, floor_number, boss_variant, tier)
 	enemy.died.connect(_on_enemy_died)
 	return enemy
@@ -615,7 +713,7 @@ func _spawn_pickup(pickup_kind: String, amount: int, pos: Vector2) -> void:
 	var pickup = PICKUP_SCENE.instantiate()
 	pickup.kind = pickup_kind
 	pickup.amount = amount
-	pickup.position = pos
+	pickup.position = _outside_crates(pos)
 	world.add_child(pickup)
 	pickup.collected.connect(_on_pickup_collected)
 
