@@ -13,6 +13,7 @@ const ATTACK_COOLDOWN := 0.35
 const SHURIKEN_DAMAGE := 20
 const SHURIKEN_COOLDOWN := 0.5
 const SHURIKEN_SPEED := 720.0
+const THROW_WINDUP := 0.07  # lo que dura el primer fotograma de lanzar: el shuriken sale al estirar el brazo
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
 const POTION_HEAL := 40
@@ -23,6 +24,8 @@ const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguien
 const GHOST_FADE := 0.4
 const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
 const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
+const KNIGHT_FRAMES := preload("res://assets/generated/hero_knight_frames.tres")
+const THROW_FRAMES := preload("res://assets/generated/hero_knight_throw_frames.tres")
 const PROJECTILE := preload("res://projectile.tscn")
 const Powers := preload("res://powers.gd")
 const GHOST_SHADER := preload("res://dash_ghost.gdshader")
@@ -47,6 +50,8 @@ var weapon := "sword"
 
 var _attack_cd := 0.0
 var _attack_timer := 0.0
+var _throw_timer := 0.0
+var _throw_aim := Vector2.ZERO
 var _invuln := 0.0
 var _knockback := Vector2.ZERO
 var _dash_timer := 0.0
@@ -94,6 +99,11 @@ func _physics_process(delta: float) -> void:
 	if dashing and global_position.distance_to(_last_ghost_pos) >= GHOST_SPACING:
 		_spawn_ghost()
 
+	if _throw_timer > 0.0:
+		_throw_timer -= delta
+		if _throw_timer <= 0.0:
+			_throw_shuriken(_throw_aim)
+
 	if _attack_timer <= 0.0:
 		sprite.flip_h = false
 		if dashing:
@@ -113,7 +123,7 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dead:
 		return
-	# --- Mando: A atacar, B shuriken, X cambiar arma, LB/RB fijar objetivo,
+	# --- Mando: A atacar, B lanzar (con los shuriken en mano), X cambiar arma, LB/RB fijar objetivo,
 	#     RT usar poder, LT elegir poder, R3 pocion, L3 dash ---
 	if event is InputEventJoypadButton:
 		_using_pad = true
@@ -122,7 +132,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				JOY_BUTTON_A:
 					_attack()
 				JOY_BUTTON_B:
-					_attack_with("shuriken")
+					_throw_if_equipped()
 				JOY_BUTTON_X:
 					switch_weapon()
 				JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
@@ -159,7 +169,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_attack()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			_attack_with("shuriken")
+			_throw_if_equipped()
 
 
 # Los gatillos son ejes: solo cuenta el momento en que se aprietan.
@@ -258,33 +268,31 @@ func _aim_vector() -> Vector2:
 	return aim.normalized()
 
 
+# Clic derecho y B solo lanzan: con la espada en mano no hacen nada.
+func _throw_if_equipped() -> void:
+	if weapon == "shuriken":
+		_attack()
+
+
+# Cada arma hace lo suyo: la espada da el tajo y los shuriken se lanzan.
 func _attack() -> void:
-	_attack_with(weapon)
-
-
-func _attack_with(chosen: String) -> void:
-	if dead:
+	if dead or _attack_cd > 0.0:
 		return
-	var cd := attack_cooldown if chosen == "sword" else shuriken_cooldown
-	if _attack_cd > 0.0:
-		return
-	_attack_cd = cd
+	var with_sword := weapon == "sword"
+	_attack_cd = attack_cooldown if with_sword else shuriken_cooldown
 	_attack_timer = 0.25
 
 	var aim := _aim_vector()
 	_set_facing_from(aim)
-	if _facing == "side":
-		sprite.flip_h = _side_sign < 0.0
-		_play_anim("attack_side", true)
-	else:
-		sprite.flip_h = false
-		_play_anim("attack_" + _facing, true)
+	sprite.flip_h = _facing == "side" and _side_sign < 0.0
+	_play_anim(("attack_" if with_sword else "throw_") + _facing, true)
 	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
-	if chosen == "sword":
+	if with_sword:
 		_hit_enemies(aim)
 	else:
-		_throw_shuriken(aim)
+		_throw_aim = aim
+		_throw_timer = THROW_WINDUP
 
 
 func _hit_enemies(aim: Vector2) -> void:
@@ -318,6 +326,7 @@ func _play_anim(anim_name: String, force := false) -> void:
 	if not force and _current_anim == anim_name:
 		return
 	_current_anim = anim_name
+	sprite.sprite_frames = THROW_FRAMES if THROW_FRAMES.has_animation(anim_name) else KNIGHT_FRAMES
 	sprite.play(anim_name)
 
 
@@ -411,6 +420,7 @@ func revive(pos: Vector2) -> void:
 	_knockback = Vector2.ZERO
 	_invuln = 1.0
 	_attack_timer = 0.0
+	_throw_timer = 0.0
 	_dash_timer = 0.0
 	collision_layer = 1
 	collision_mask = 4
@@ -427,6 +437,7 @@ func reset_for_floor(pos: Vector2) -> void:
 	target_changed.emit(null)
 	_attack_timer = 0.0
 	_attack_cd = 0.0
+	_throw_timer = 0.0
 	_dash_timer = 0.0
 	_dash_cd = 0.0
 	_side_sign = 1.0

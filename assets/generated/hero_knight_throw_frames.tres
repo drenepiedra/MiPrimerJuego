@@ -1,0 +1,84 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/hero_knight/hero_knight_throw.png" id="1_lm81a"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ero4m"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(0, 48, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rf6bp"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(76, 48, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4g4r"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(152, 48, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yt5qh"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(0, 0, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73aao"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(76, 0, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hltx6"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(152, 0, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6h1xo"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(0, 96, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iy1fv"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(76, 96, 76, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h5udh"]
+atlas = ExtResource("1_lm81a")
+region = Rect2(152, 96, 76, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ero4m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rf6bp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4g4r")
+}],
+"loop": 0,
+"name": &"throw_down",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yt5qh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73aao")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hltx6")
+}],
+"loop": 0,
+"name": &"throw_side",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6h1xo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iy1fv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h5udh")
+}],
+"loop": 0,
+"name": &"throw_up",
+"speed": 14.0
+}]
