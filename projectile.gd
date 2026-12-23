@@ -8,7 +8,14 @@ const ORB := preload("res://assets/projectiles/orb.png")
 const ORB_VIOLET := preload("res://assets/projectiles/orb_violet.png")
 const ORB_GREEN := preload("res://assets/projectiles/orb_green.png")
 const ORB_BLUE := preload("res://assets/projectiles/orb_blue.png")
-const ORB_FIRE := preload("res://assets/projectiles/orb_fire.png")
+# Fuego de la Bestia: hojas creadas con tools/make_beast_fire.gd.
+const FIREBALL := preload("res://assets/projectiles/fireball.png")
+const FIREBALL_FRAMES := 8
+const FIREBALL_FPS := 16.0
+const FIREBALL_OFFSET := Vector2(-11, 0)  # centra la cabeza, no la cola
+const FIRE_BURST := preload("res://assets/projectiles/fireball_burst.png")
+const FIRE_BURST_FRAMES := 7
+const FIRE_BURST_TIME := 0.32
 const GLOW := preload("res://assets/environment/glow.png")
 const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
@@ -26,6 +33,9 @@ var _blocked := false
 var _base_dir := Vector2.RIGHT
 var _base_speed := 0.0
 var _wobble_phase := 0.0
+var _glow: Sprite2D
+var _glow_scale := 1.0
+var _embers: CPUParticles2D
 
 @onready var sprite: Sprite2D = $Sprite
 
@@ -59,8 +69,8 @@ func _ready() -> void:
 				sprite.texture = ORB_BLUE
 				glow_color = Color(0.4, 0.72, 1.0, 0.95)
 			"fire":
-				sprite.texture = ORB_FIRE
-				glow_color = Color(1.0, 0.5, 0.16, 0.95)
+				_setup_fireball()
+				glow_color = Color(1.0, 0.42, 0.12, 0.6)
 		glow_scale = maxf(1.25, orb_scale * 0.95)
 
 	var gl := Sprite2D.new()
@@ -74,6 +84,60 @@ func _ready() -> void:
 	gl.material = mat
 	add_child(gl)
 	move_child(gl, 0)
+	_glow = gl
+	_glow_scale = glow_scale
+
+
+func _setup_fireball() -> void:
+	sprite.texture = FIREBALL
+	sprite.hframes = FIREBALL_FRAMES
+	sprite.offset = FIREBALL_OFFSET
+	sprite.rotation = velocity.angle()
+	_age = randf()  # que no ardan todas a la vez
+	# Rastro de brasas que se queda flotando por donde pasa.
+	_embers = CPUParticles2D.new()
+	_embers.local_coords = false
+	_embers.amount = 9
+	_embers.lifetime = 0.5
+	_embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	_embers.emission_sphere_radius = 7.0
+	_embers.direction = Vector2.UP
+	_embers.spread = 40.0
+	_embers.gravity = Vector2(0, -40)
+	_embers.initial_velocity_min = 8.0
+	_embers.initial_velocity_max = 30.0
+	_embers.scale_amount_min = 2.0
+	_embers.scale_amount_max = 3.5
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.8, 0.3))
+	ramp.set_color(1, Color(0.6, 0.1, 0.08, 0.0))
+	ramp.add_point(0.5, Color(0.94, 0.36, 0.1, 0.9))
+	_embers.color_ramp = ramp
+	add_child(_embers)
+	move_child(_embers, 0)
+
+
+func _animate_fireball() -> void:
+	sprite.frame = int(_age * FIREBALL_FPS) % FIREBALL_FRAMES
+	sprite.rotation = velocity.angle()
+	_glow.scale = Vector2.ONE * _glow_scale * (1.0 + 0.1 * sin(_age * 23.0))
+
+
+# Fin del disparo: las bolas de fuego estallan, el resto desaparece.
+func _finish() -> void:
+	if style != "fire":
+		queue_free()
+		return
+	_blocked = true
+	_embers.emitting = false
+	sprite.texture = FIRE_BURST
+	sprite.hframes = FIRE_BURST_FRAMES
+	sprite.frame = 0
+	sprite.offset = Vector2.ZERO
+	var tween := create_tween().set_parallel()
+	tween.tween_property(sprite, "frame", FIRE_BURST_FRAMES - 1, FIRE_BURST_TIME)
+	tween.tween_property(_glow, "modulate:a", 0.0, FIRE_BURST_TIME)
+	tween.finished.connect(queue_free)
 
 
 func _process(delta: float) -> void:
@@ -84,6 +148,8 @@ func _process(delta: float) -> void:
 		# Trayectoria ondulante/errática para las bolas de fuego.
 		var ang := deg_to_rad(wobble) * sin(_age * 5.2 + _wobble_phase)
 		velocity = _base_dir.rotated(ang) * _base_speed
+	if style == "fire":
+		_animate_fireball()
 	var from := position
 	position += velocity * delta
 	lifetime -= delta
@@ -93,7 +159,7 @@ func _process(delta: float) -> void:
 
 	# Fuera de la arena
 	if position.x < 40.0 or position.x > 1240.0 or position.y < 40.0 or position.y > 688.0:
-		queue_free()
+		_finish()
 		return
 
 	if _hit_crate(from):
@@ -112,11 +178,11 @@ func _process(delta: float) -> void:
 		if is_instance_valid(pl) and not pl.dead:
 			if position.distance_to(pl.global_position) < 22.0:
 				pl.take_damage(damage, position)
-				queue_free()
+				_finish()
 				return
 
 	if lifetime <= 0.0:
-		queue_free()
+		_finish()
 
 
 # Mira todo el tramo recorrido, para que ni los disparos rapidos se cuelen.
@@ -131,6 +197,9 @@ func _hit_crate(from: Vector2) -> bool:
 	_blocked = true
 	global_position = hit["position"]
 	Audio.play_sfx("hit", 1.7)
+	if style == "fire":
+		_finish()
+		return true
 	# Destello corto contra la madera antes de desaparecer.
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "scale", scale * 1.6, 0.12)

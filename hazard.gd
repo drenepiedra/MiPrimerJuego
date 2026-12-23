@@ -10,6 +10,17 @@ extends Node2D
 #  - "slash": efecto visual de tajos/giros de guadaña (Esqueleto Espectral).
 
 const GLOW_TEX := preload("res://assets/environment/glow.png")
+# Fuego de la Bestia: hojas creadas con tools/make_beast_fire.gd.
+const FLAME_TEX := preload("res://assets/environment/fire_eruption.png")
+const FLAME_CELL := Vector2(112, 112)
+const FLAME_COLS := 7
+const FLAME_FRAMES := 14
+const FLAME_GROUND := 88.0
+const FLAME_TIME := 0.62
+const CRACK_TEX := preload("res://assets/environment/lava_crack.png")
+const CRACK_CELL := Vector2(104, 62)
+const CRACK_FRAMES := 8
+const CRACK_RADIUS := 49.0
 
 var mode := "vortex"
 var variant := "crystal"
@@ -57,6 +68,8 @@ func _ready() -> void:
 			_glow.modulate = Color(color.r, color.g, color.b, 0.45)
 			if variant == "crystal":
 				_build_spikes()
+			else:
+				texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		"portal":
 			_glow.position = Vector2(0, 6)
 			_glow.scale = Vector2.ONE * (radius / 22.0)
@@ -90,7 +103,7 @@ func _process(delta: float) -> void:
 	_phase += delta
 	match mode:
 		"eruption":
-			var total := delay + 0.5
+			var total := delay + (0.5 if variant == "crystal" else FLAME_TIME)
 			if _age < delay:
 				_glow.modulate.a = 0.22 + 0.22 * (0.5 + 0.5 * sin(_age * 20.0))
 			else:
@@ -264,60 +277,22 @@ func _draw_crystal_eruption() -> void:
 # ---------------------------------------------------------------- ERUPCIÓN DE FUEGO
 func _draw_fire_eruption() -> void:
 	var t := _age - delay
-	if t < 0.0:
-		var prog := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
-		var pulse := 0.5 + 0.5 * sin(_age * 24.0)
-		draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.58))
-		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.42, 0.12, 0.14 + 0.1 * prog))
-		draw_circle(Vector2.ZERO, radius * prog, Color(1.0, 0.5, 0.15, 0.18))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1.0, 0.62, 0.22, 0.8 + 0.2 * pulse), 4.0, true)
-		draw_arc(Vector2.ZERO, radius * (0.25 + 0.7 * prog), 0.0, TAU, 36, Color(1.0, 0.85, 0.45, 0.75), 2.0, true)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		# Grietas del suelo.
-		for i in 5:
-			var ang := float(i) * TAU / 5.0 + 0.4
-			var dirv := Vector2(cos(ang), sin(ang) * 0.6)
-			var p0 := dirv * radius * 0.15
-			var p1 := dirv * radius * 0.55 + dirv.orthogonal() * 8.0
-			var p2 := dirv * radius * (0.82 + 0.1 * prog)
-			draw_line(p0, p1, Color(0.1, 0.05, 0.04, 0.85), 4.0, true)
-			draw_line(p1, p2, Color(1.0, 0.55, 0.2, 0.85), 2.5, true)
-		return
-	var fade := clampf(1.0 - (t - 0.26) / 0.24, 0.0, 1.0)
-	var rise := clampf(t / 0.1, 0.0, 1.0)
-	if fade <= 0.0 or rise <= 0.05:
-		return
-	# Onda de choque y suelo agrietado.
-	draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.58))
-	draw_circle(Vector2.ZERO, radius * (0.6 + 0.4 * rise), Color(1.0, 0.5, 0.15, 0.32 * fade))
-	draw_arc(Vector2.ZERO, radius * (0.82 + 0.2 * rise), 0.0, TAU, 48, Color(1.0, 0.7, 0.3, 0.9 * fade), 4.0, true)
+	var mirror := -1.0 if _seed % 2 == 0 else 1.0
+	# Grieta de lava: se abre durante el aviso y se enfría tras la llamarada.
+	var open := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
+	var crack := mini(int(open * CRACK_FRAMES), CRACK_FRAMES - 1)
+	var heat := 1.0 + 0.18 * sin(_age * 24.0)
+	var fade := clampf((FLAME_TIME - t) / 0.3, 0.0, 1.0)
+	var sc := radius / CRACK_RADIUS
+	draw_set_transform(Vector2(0, 10), 0.0, Vector2(sc * mirror, sc))
+	draw_texture_rect_region(CRACK_TEX, Rect2(-CRACK_CELL * 0.5, CRACK_CELL),
+		Rect2(Vector2(crack * CRACK_CELL.x, 0), CRACK_CELL), Color(heat, heat, heat, fade))
+	if t >= 0.0:
+		var frame := mini(int(t / FLAME_TIME * FLAME_FRAMES), FLAME_FRAMES - 1)
+		var cell := Vector2(frame % FLAME_COLS, floorf(float(frame) / FLAME_COLS))
+		draw_texture_rect_region(FLAME_TEX, Rect2(Vector2(-FLAME_CELL.x * 0.5, -FLAME_GROUND), FLAME_CELL),
+			Rect2(cell * FLAME_CELL, FLAME_CELL))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Lenguas de fuego (triángulos encadenados).
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _seed
-	for i in 7:
-		var bx := rng.randf_range(-radius * 0.55, radius * 0.55)
-		var by := rng.randf_range(-radius * 0.14, radius * 0.2)
-		var fh := rng.randf_range(radius * 0.55, radius * 1.05) * rise
-		var fw := rng.randf_range(radius * 0.12, radius * 0.2)
-		var sway := sin(_phase * 17.0 + float(i) * 1.7) * fw * 0.45
-		var tip := Vector2(bx + sway, by - fh)
-		# Llama exterior naranja-roja.
-		var o_col := Color(1.0, 0.38, 0.08, 0.92 * fade)
-		draw_colored_polygon(PackedVector2Array([Vector2(bx - fw, by), Vector2(bx + sway * 0.4 - fw * 0.28, by - fh * 0.55), tip]), o_col)
-		draw_colored_polygon(PackedVector2Array([Vector2(bx + fw, by), tip, Vector2(bx + sway * 0.4 + fw * 0.28, by - fh * 0.55)]), o_col)
-		draw_colored_polygon(PackedVector2Array([Vector2(bx - fw, by), Vector2(bx + fw, by), tip]), o_col)
-		# Núcleo amarillo.
-		var m_col := Color(1.0, 0.82, 0.28, 0.95 * fade)
-		draw_colored_polygon(PackedVector2Array([Vector2(bx - fw * 0.58, by - fh * 0.06), Vector2(bx + sway * 0.55, by - fh * 0.8), Vector2(bx + fw * 0.58, by - fh * 0.06)]), m_col)
-		# Brillo blanco.
-		draw_colored_polygon(PackedVector2Array([Vector2(bx - fw * 0.25, by - fh * 0.08), Vector2(bx + sway * 0.65, by - fh * 0.48), Vector2(bx + fw * 0.25, by - fh * 0.08)]), Color(1.0, 1.0, 0.86, 0.95 * fade))
-	# Chispas ascendentes.
-	for i in 10:
-		var ang := rng.randf_range(0.0, TAU)
-		var rd := rng.randf_range(radius * 0.3, radius * 1.1) * (0.6 + 0.4 * rise)
-		var sp := Vector2(cos(ang), sin(ang) * 0.75) * rd + Vector2(0, -t * 40.0)
-		draw_circle(sp, rng.randf_range(1.8, 3.4), Color(1.0, 0.85, 0.4, 0.9 * fade))
 
 
 # ---------------------------------------------------------------- PORTAL
