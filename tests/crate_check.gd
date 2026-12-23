@@ -102,6 +102,40 @@ func _ready() -> void:
 	main._clear_crates()
 	main._add_crate_group(crate)
 
+	# 4c) Las cajas paran los disparos del jugador y de los enemigos.
+	const SHOT := preload("res://projectile.tscn")
+	for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		for friendly in [true, false]:
+			for covered in [true, false]:
+				main._clear_crates()
+				if covered:
+					main._add_crate_group(crate)
+				var goal: Vector2 = mid + dir * 75.0
+				var victim = player
+				if friendly:
+					player.global_position = Vector2(640, 600)
+					victim = main._spawn_enemy("goblin", goal)
+					victim.set_physics_process(false)
+				else:
+					player.global_position = goal
+					player._invuln = 0.0
+					player.health = player.max_health
+				var before: int = victim.health
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+				var shot = SHOT.instantiate()
+				shot.friendly = friendly
+				shot.velocity = dir * (720.0 if friendly else 300.0)
+				shot.position = mid - dir * 90.0
+				main.world.add_child(shot)
+				await get_tree().create_timer(0.35 if friendly else 0.7).timeout
+				assert((victim.health == before) == covered)
+				assert(not is_instance_valid(shot))
+				await _clear_enemies()
+	print("CAJA para los disparos por los cuatro lados")
+	main._clear_crates()
+	main._add_crate_group(crate)
+
 	# 5) Un drop que cae sobre la caja sale a un lado.
 	main._spawn_pickup("coin", 1, mid)
 	var coin = get_tree().get_nodes_in_group("pickups")[-1]
