@@ -16,8 +16,16 @@ const SHURIKEN_SPEED := 720.0
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
 const POTION_HEAL := 40
+const DASH_SPEED := 950.0
+const DASH_TIME := 0.17
+const DASH_COOLDOWN := 0.6
+const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguiente
+const GHOST_FADE := 0.4
+const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
+const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
 const PROJECTILE := preload("res://projectile.tscn")
 const Powers := preload("res://powers.gd")
+const GHOST_SHADER := preload("res://dash_ghost.gdshader")
 
 var speed := SPEED
 var attack_range := ATTACK_RANGE
@@ -41,6 +49,11 @@ var _attack_cd := 0.0
 var _attack_timer := 0.0
 var _invuln := 0.0
 var _knockback := Vector2.ZERO
+var _dash_timer := 0.0
+var _dash_cd := 0.0
+var _dash_dir := Vector2.ZERO
+var _last_ghost_pos := Vector2.ZERO
+var _ghost_material := ShaderMaterial.new()
 var _facing := "down"
 var _side_sign := 1.0
 var _current_anim := ""
@@ -56,6 +69,7 @@ func _ready() -> void:
 	health = max_health
 	powers = Powers.new()
 	add_child(powers)
+	_ghost_material.shader = GHOST_SHADER
 	_play_anim("idle_down", true)
 	health_changed.emit(health, max_health)
 
@@ -66,18 +80,26 @@ func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	_dash_cd = maxf(0.0, _dash_cd - delta)
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = input * speed + _knockback
+	var dashing := _dash_timer > 0.0
+	_dash_timer = maxf(0.0, _dash_timer - delta)
+	velocity = (_dash_dir * DASH_SPEED if dashing else input * speed) + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
 
 	global_position.x = clampf(global_position.x, 62.0, 1218.0)
 	global_position.y = clampf(global_position.y, 62.0, 658.0)
+	if dashing and global_position.distance_to(_last_ghost_pos) >= GHOST_SPACING:
+		_spawn_ghost()
 
 	if _attack_timer <= 0.0:
 		sprite.flip_h = false
-		if input.length() > 0.1:
+		if dashing:
+			_set_facing_from(_dash_dir)
+			_play_anim(_move_anim("walk"))
+		elif input.length() > 0.1:
 			_set_facing_from(input)
 			_play_anim(_move_anim("walk"))
 		else:
@@ -92,7 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dead:
 		return
 	# --- Mando: A atacar, B shuriken, X cambiar arma, LB/RB fijar objetivo,
-	#     RT usar poder, LT elegir poder, R3 pocion ---
+	#     RT usar poder, LT elegir poder, R3 pocion, L3 dash ---
 	if event is InputEventJoypadButton:
 		_using_pad = true
 		if event.pressed:
@@ -107,6 +129,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_lock_nearest()
 				JOY_BUTTON_RIGHT_STICK:
 					use_potion()
+				JOY_BUTTON_LEFT_STICK:
+					dash()
 		return
 	if event is InputEventJoypadMotion:
 		_using_pad = true
@@ -124,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			switch_weapon()
 		elif event.keycode == KEY_R:
 			use_potion()
+		elif event.keycode == KEY_SHIFT:
+			dash()
 		elif event.keycode >= KEY_1 and event.keycode < KEY_1 + Powers.Catalog.POWERS.size():
 			powers.cast_index(event.keycode - KEY_1)
 	elif event is InputEventMouseMotion:
@@ -143,6 +169,37 @@ func _trigger_pressed(event: InputEventJoypadMotion, axis: JoyAxis) -> bool:
 	var was_down: bool = _triggers_down.get(axis, false)
 	_triggers_down[axis] = event.axis_value > 0.5
 	return _triggers_down[axis] and not was_down
+
+
+# Impulso corto hacia donde camina (o hacia donde mira, si esta quieto).
+func dash() -> void:
+	if dead or _dash_cd > 0.0:
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_dash_dir = input.normalized() if input.length() > 0.1 else _facing_vector()
+	_dash_timer = DASH_TIME
+	_dash_cd = DASH_COOLDOWN
+	Audio.play_sfx("jump", randf_range(1.2, 1.35))
+	_spawn_ghost()
+
+
+# Copia del dibujo actual que se queda en el sitio y se desvanece.
+func _spawn_ghost() -> void:
+	_last_ghost_pos = global_position
+	var ghost := Sprite2D.new()
+	ghost.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	ghost.texture_filter = sprite.texture_filter
+	ghost.flip_h = sprite.flip_h
+	ghost.scale = sprite.scale
+	ghost.z_index = z_index - 1
+	ghost.material = _ghost_material
+	ghost.modulate = GHOST_START
+	ghost.add_to_group("dash_ghosts")
+	get_parent().add_child(ghost)
+	ghost.global_position = sprite.global_position
+	var tween := ghost.create_tween()
+	tween.tween_property(ghost, "modulate", GHOST_END, GHOST_FADE)
+	tween.tween_callback(ghost.queue_free)
 
 
 func switch_weapon() -> void:
@@ -354,6 +411,7 @@ func revive(pos: Vector2) -> void:
 	_knockback = Vector2.ZERO
 	_invuln = 1.0
 	_attack_timer = 0.0
+	_dash_timer = 0.0
 	collision_layer = 1
 	collision_mask = 4
 	modulate = Color.WHITE
@@ -369,6 +427,8 @@ func reset_for_floor(pos: Vector2) -> void:
 	target_changed.emit(null)
 	_attack_timer = 0.0
 	_attack_cd = 0.0
+	_dash_timer = 0.0
+	_dash_cd = 0.0
 	_side_sign = 1.0
 	_facing = "down"
 	sprite.flip_h = false

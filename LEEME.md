@@ -14,6 +14,8 @@ guardián y sube por la puerta del fondo para pasar de piso.
 ## Controles
 
 - **WASD** o **flechas** (teclado) o **stick izquierdo / cruceta** (mando): moverte en las 8 direcciones.
+- **Shift**: dash (impulso rápido) hacia donde caminas, dejando una estela que se
+  desvanece. Si estás quieto, sale hacia donde miras. Se recarga en 0,6 s.
 - **Clic izquierdo**: atacar con el arma activa (mira hacia el ratón o al objetivo fijado).
 - **Clic derecho**: lanzar shuriken directamente.
 - **Q**: cambiar entre **espada** y **shuriken**.
@@ -35,6 +37,7 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 - **Y** o **Start**: abrir la tienda (como T).
 - **RT**: usar el poder elegido. **LT**: pasar al siguiente poder.
 - **R3** (pulsar el stick derecho): beber una poción.
+- **L3** (pulsar el stick izquierdo): dash (como Shift).
 - **LB / RB**: fijar el objetivo más cercano (como E).
 - **Stick derecho**: apuntar (si no lo mueves, se apunta hacia donde caminas o miras).
 - **Menús y tienda**: D-pad/stick para moverte, **A** para aceptar o comprar, **B** para cancelar o cerrar.
@@ -141,6 +144,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
 - `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
 - `player.tscn` / `player.gd`: caballero blanco cenital (4 direcciones y espadazo de 3 frames), armas, mejoras y vida.
+- `dash_ghost.gdshader`: color de la estela del dash.
 - `enemy.tscn` / `enemy.gd`: enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío) y los 6 jefes con sus patrones de ataque.
 - `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
 - `game_state.gd` (autoload **GameState**): partida guardada y acciones de input.
@@ -160,6 +164,7 @@ godot --headless --path . res://tests/crate_check.tscn
 godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
 godot --headless --path . res://tests/powers_check.tscn
+godot --headless --path . res://tests/dash_check.tscn
 ```
 
 Capturas (sin `--headless`):
