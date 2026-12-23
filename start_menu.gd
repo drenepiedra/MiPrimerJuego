@@ -139,7 +139,7 @@ func _build_ui() -> void:
 	var footer := _label("WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Clic der./B shuriken  ·  Q/X arma",
 		12, Color(0.62, 0.68, 0.76), HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(footer)
-	var footer_pad := _label("Mando: Y tienda  ·  LB/RB fijar objetivo  ·  Stick derecho apuntar  ·  Tienda: A comprar, B cerrar",
+	var footer_pad := _label("T/Y tienda  ·  1-4 poderes (mando: LT elegir, RT usar)  ·  R/R3 poción  ·  E o LB/RB fijar objetivo",
 		12, Color(0.55, 0.68, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(footer_pad)
 

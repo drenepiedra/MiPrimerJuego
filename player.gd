@@ -4,6 +4,7 @@ signal health_changed(current: int, maximum: int)
 signal died
 signal target_changed(enemy)
 signal weapon_changed(weapon: String)
+signal phoenix_used
 
 const SPEED := 250.0
 const ATTACK_RANGE := 58.0
@@ -14,7 +15,9 @@ const SHURIKEN_COOLDOWN := 0.5
 const SHURIKEN_SPEED := 720.0
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
+const POTION_HEAL := 40
 const PROJECTILE := preload("res://projectile.tscn")
+const Powers := preload("res://powers.gd")
 
 var speed := SPEED
 var attack_range := ATTACK_RANGE
@@ -24,7 +27,11 @@ var shuriken_damage := SHURIKEN_DAMAGE
 var shuriken_cooldown := SHURIKEN_COOLDOWN
 var max_health := MAX_HEALTH
 var health := MAX_HEALTH
+var damage_taken := 1.0
+var magnet_range := 0.0
 var upgrade_levels := {}
+var items := {}
+var powers: Powers
 
 var dead := false
 var target = null
@@ -38,6 +45,7 @@ var _facing := "down"
 var _side_sign := 1.0
 var _current_anim := ""
 var _using_pad := false
+var _triggers_down := {}
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -46,6 +54,8 @@ var _using_pad := false
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
+	powers = Powers.new()
+	add_child(powers)
 	_play_anim("idle_down", true)
 	health_changed.emit(health, max_health)
 
@@ -81,7 +91,8 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dead:
 		return
-	# --- Mando: A atacar, B shuriken, X cambiar arma, LB/RB fijar objetivo ---
+	# --- Mando: A atacar, B shuriken, X cambiar arma, LB/RB fijar objetivo,
+	#     RT usar poder, LT elegir poder, R3 pocion ---
 	if event is InputEventJoypadButton:
 		_using_pad = true
 		if event.pressed:
@@ -94,9 +105,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					switch_weapon()
 				JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
 					_lock_nearest()
+				JOY_BUTTON_RIGHT_STICK:
+					use_potion()
 		return
 	if event is InputEventJoypadMotion:
 		_using_pad = true
+		if _trigger_pressed(event, JOY_AXIS_TRIGGER_RIGHT):
+			powers.cast_selected()
+		elif _trigger_pressed(event, JOY_AXIS_TRIGGER_LEFT):
+			powers.select_next()
 		return
 	# --- Teclado y raton ---
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -105,6 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_lock_nearest()
 		elif event.keycode == KEY_Q:
 			switch_weapon()
+		elif event.keycode == KEY_R:
+			use_potion()
+		elif event.keycode >= KEY_1 and event.keycode < KEY_1 + Powers.Catalog.POWERS.size():
+			powers.cast_index(event.keycode - KEY_1)
 	elif event is InputEventMouseMotion:
 		_using_pad = false
 	elif event is InputEventMouseButton and event.pressed:
@@ -113,6 +134,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_attack()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_attack_with("shuriken")
+
+
+# Los gatillos son ejes: solo cuenta el momento en que se aprietan.
+func _trigger_pressed(event: InputEventJoypadMotion, axis: JoyAxis) -> bool:
+	if event.axis != axis:
+		return false
+	var was_down: bool = _triggers_down.get(axis, false)
+	_triggers_down[axis] = event.axis_value > 0.5
+	return _triggers_down[axis] and not was_down
 
 
 func switch_weapon() -> void:
@@ -249,9 +279,12 @@ func _lock_nearest() -> void:
 
 
 func take_damage(amount: int, from_pos: Vector2) -> void:
-	if dead or _invuln > 0.0:
+	if dead or _invuln > 0.0 or powers.shield_left > 0.0:
 		return
-	health = maxi(0, health - amount)
+	health = maxi(0, health - maxi(1, roundi(amount * damage_taken)))
+	if health <= 0 and item_count("phoenix") > 0:
+		_rise_from_ashes()
+		return
 	_invuln = INVULN_TIME
 	_knockback = (global_position - from_pos).normalized() * 260.0
 	health_changed.emit(health, max_health)
@@ -259,6 +292,37 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	_flash()
 	if health <= 0:
 		die()
+
+
+func _rise_from_ashes() -> void:
+	items["phoenix"] = item_count("phoenix") - 1
+	health = maxi(1, int(max_health * 0.5))
+	_invuln = 2.0
+	health_changed.emit(health, max_health)
+	phoenix_used.emit()
+
+
+func item_count(id: String) -> int:
+	return int(items.get(id, 0))
+
+
+func add_item(id: String) -> void:
+	items[id] = item_count(id) + 1
+
+
+func load_items(data) -> void:
+	items = {}
+	if data is Dictionary:
+		for id in data:
+			items[id] = maxi(0, int(data[id]))
+
+
+func use_potion() -> void:
+	if dead or item_count("potion") == 0 or health >= max_health:
+		return
+	items["potion"] = item_count("potion") - 1
+	heal(POTION_HEAL)
+	Audio.play_sfx("save", 1.15)
 
 
 func heal(amount: int) -> void:
@@ -327,6 +391,10 @@ func apply_upgrades(levels: Dictionary) -> void:
 	attack_cooldown = maxf(0.14, ATTACK_COOLDOWN * pow(0.85, fury))
 	shuriken_damage = int(round(attack_damage * 0.65)) + 8 * shu
 	shuriken_cooldown = maxf(0.2, SHURIKEN_COOLDOWN * pow(0.85, fury))
+
+	damage_taken = 1.0 - 0.08 * int(upgrade_levels.get("armor", 0))
+	var magnet := int(upgrade_levels.get("magnet", 0))
+	magnet_range = 60.0 + 70.0 * magnet if magnet > 0 else 0.0
 
 	var new_max := MAX_HEALTH + 20 * vit
 	var gained := new_max - max_health

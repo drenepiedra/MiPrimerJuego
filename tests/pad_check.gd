@@ -81,8 +81,7 @@ func _ready() -> void:
 	print("PAD LB objetivo: ", player.target != null)
 	assert(player.target == enemy)
 
-	# 7) Y abre la tienda cerca del mercader y B la cierra.
-	player.global_position = main._merchant.global_position + Vector2(30, 0)
+	# 7) Y abre la tienda en cualquier sitio y B la cierra.
 	await get_tree().process_frame
 	await _joy_button(JOY_BUTTON_Y, true)
 	await get_tree().process_frame
@@ -101,6 +100,22 @@ func _ready() -> void:
 	await get_tree().process_frame
 	print("PAD B cierra tienda: abierta=", main.shop_open)
 	assert(not main.shop_open)
+
+	# 8) LT elige poder, RT lo usa una sola vez por pulsacion y R3 bebe pocion.
+	player.apply_upgrades({"nova": 1, "shield": 1})
+	_joy_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await get_tree().process_frame
+	assert(player.powers.selected == 2)
+	_joy_axis(JOY_AXIS_TRIGGER_RIGHT, 0.8)
+	_joy_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await get_tree().process_frame
+	print("PAD RT escudo: ", player.powers.shield_left)
+	assert(player.powers.shield_left > 0.0)
+	player.add_item("potion")
+	player.health = 30
+	await _joy_button(JOY_BUTTON_RIGHT_STICK, true)
+	print("PAD R3 pocion: vida=", player.health)
+	assert(player.health == 70)
 
 	print("PAD CHECK OK")
 	get_tree().quit()

@@ -121,7 +121,7 @@ offset_bottom = 716.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.66, 0.75, 1)
 theme_override_font_sizes/font_size = 12
-text = "WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Clic der./B shuriken  ·  Q/X arma  ·  E o LB/RB fijar objetivo  ·  T/Y tienda  ·  Sube a la puerta"
+text = "WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Clic der./B shuriken  ·  Q/X arma  ·  E o LB/RB fijar objetivo  ·  1-4 o LT/RT poderes  ·  R/R3 poción  ·  T/Y tienda"
 
 [node name="SaveLabel" type="Label" parent="HUD/Root"]
 visible = false
