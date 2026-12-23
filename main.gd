@@ -2,6 +2,7 @@ extends Node2D
 
 const ENEMY_SCENE := preload("res://enemy.tscn")
 const PICKUP_SCENE := preload("res://pickup.tscn")
+const Projectile := preload("res://projectile.gd")
 const SHOP_SCENE := preload("res://shop.tscn")
 const FLOOR_TEX := preload("res://assets/environment/floor_dark.png")
 const WALL_TEX := preload("res://assets/environment/wall_dark.png")
@@ -409,7 +410,8 @@ func _add_crate_group(rect: Rect2) -> void:
 			crate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			_crates.add_child(crate)
 	# Un solo cuerpo por grupo: sin juntas en las que engancharse.
-	_collider(rect, _crates)
+	var body := _collider(rect, _crates)
+	body.collision_layer |= Projectile.CRATE_LAYER
 	_obstacles.append(rect)
 
 

@@ -9,6 +9,7 @@ const ORB_GREEN := preload("res://assets/projectiles/orb_green.png")
 const ORB_BLUE := preload("res://assets/projectiles/orb_blue.png")
 const ORB_FIRE := preload("res://assets/projectiles/orb_fire.png")
 const GLOW := preload("res://assets/environment/glow.png")
+const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
 var friendly := true
 var damage := 10
@@ -20,6 +21,7 @@ var orb_scale := 1.6
 var wobble := 0.0
 
 var _age := 0.0
+var _blocked := false
 var _base_dir := Vector2.RIGHT
 var _base_speed := 0.0
 var _wobble_phase := 0.0
@@ -67,11 +69,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _blocked:
+		return
 	_age += delta
 	if not friendly and wobble > 0.0:
 		# Trayectoria ondulante/errática para las bolas de fuego.
 		var ang := deg_to_rad(wobble) * sin(_age * 5.2 + _wobble_phase)
 		velocity = _base_dir.rotated(ang) * _base_speed
+	var from := position
 	position += velocity * delta
 	lifetime -= delta
 	if friendly:
@@ -81,6 +86,9 @@ func _process(delta: float) -> void:
 	# Fuera de la arena
 	if position.x < 40.0 or position.x > 1240.0 or position.y < 40.0 or position.y > 688.0:
 		queue_free()
+		return
+
+	if _hit_crate(from):
 		return
 
 	if friendly:
@@ -101,3 +109,23 @@ func _process(delta: float) -> void:
 
 	if lifetime <= 0.0:
 		queue_free()
+
+
+# Mira todo el tramo recorrido, para que ni los disparos rapidos se cuelen.
+func _hit_crate(from: Vector2) -> bool:
+	var parent: Node2D = get_parent()
+	var query := PhysicsRayQueryParameters2D.create(
+		parent.to_global(from), global_position, CRATE_LAYER)
+	query.hit_from_inside = true
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	_blocked = true
+	global_position = hit["position"]
+	Audio.play_sfx("hit", 1.7)
+	# Destello corto contra la madera antes de desaparecer.
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "scale", scale * 1.6, 0.12)
+	tween.tween_property(self, "modulate:a", 0.0, 0.12)
+	tween.finished.connect(queue_free)
+	return true

@@ -45,6 +45,8 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
   alcance coincide con el arco visual del espadazo (unos 58 px + el cuerpo del
   enemigo); el upgrade **Espada larga** lo aumenta.
 - **Shuriken**: proyectil a distancia, gira y atraviesa el aire; ideal para magos.
+- Las **cajas** paran todos los disparos, los tuyos y los de los enemigos:
+  ponte detrás de una para cubrirte.
 - El arma activa se guarda en la partida.
 
 ## Enemigos normales
