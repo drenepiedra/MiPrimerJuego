@@ -106,6 +106,7 @@ var _wander_target := Vector2.ZERO
 var _boss_invuln := false
 var _aura: Sprite2D = null
 var _aura_alpha := 0.4
+var _frozen := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -289,6 +290,11 @@ func _set_shape(size: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not alive:
+		return
+	if _frozen > 0.0:
+		_frozen -= delta
+		if _frozen <= 0.0:
+			_thaw()
 		return
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
@@ -1298,8 +1304,26 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		_die()
 
 
+# Hielo del jugador: quieto y azul. A los jefes les dura la mitad.
+func freeze(seconds: float) -> void:
+	if not alive or _boss_invuln:
+		return
+	_frozen = seconds * (0.5 if is_boss else 1.0)
+	velocity = Vector2.ZERO
+	modulate = Color(0.45, 0.85, 1.6)
+	sprite.speed_scale = 0.0
+
+
+func _thaw() -> void:
+	_frozen = 0.0
+	modulate = Color.WHITE
+	sprite.speed_scale = 1.0
+
+
 func _die() -> void:
 	alive = false
+	if _frozen > 0.0:
+		_thaw()
 	_boss_invuln = false
 	sprite.visible = true
 	if _aura != null:

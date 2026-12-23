@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ActionBar := preload("res://action_bar.gd")
+
 var _message_token := 0
 
 @onready var floor_label: Label = $Root/FloorLabel
@@ -30,6 +32,13 @@ func _ready() -> void:
 		fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		$Root.add_child(fade)
+
+
+func add_action_bar(main, player) -> void:
+	var bar := ActionBar.new()
+	$Root.add_child(bar)
+	$Root.move_child(bar, fade.get_index())  # el fundido a negro tapa los botones
+	bar.setup(main, player)
 
 
 func set_floor(number: int, boss_floor: bool) -> void:

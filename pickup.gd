@@ -43,6 +43,8 @@ func _process(delta: float) -> void:
 	if kind == "potion" and _player.health >= _player.max_health:
 		return
 	var to: Vector2 = global_position - _player.global_position
+	if kind == "coin" and to.length() < _player.magnet_range:
+		global_position = global_position.move_toward(_player.global_position, 420.0 * delta)
 	if absf(to.x) < 30.0 and absf(to.y) < 34.0:
 		collected.emit(kind, amount)
 		queue_free()

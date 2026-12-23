@@ -12,7 +12,8 @@ func _ready() -> void:
 		"floor": 3,
 		"coins": 12,
 		"health": 110,
-		"upgrades": {"vitality": 1, "damage": 1},
+		"upgrades": {"vitality": 1, "damage": 1, "bolt": 2},
+		"items": {"potion": 3},
 	})
 	GameState.start_mode = "continue"
 
@@ -26,7 +27,8 @@ func _ready() -> void:
 		main.floor_number, main.coins, player.health, player.max_health, player.attack_damage
 	])
 	var ok: bool = main.floor_number == 3 and main.coins == 12 \
-		and player.health == 110 and player.max_health == 120 and player.attack_damage == 40
+		and player.health == 110 and player.max_health == 120 and player.attack_damage == 40 \
+		and player.powers.level("bolt") == 2 and player.item_count("potion") == 3
 
 	GameState.delete_save()
 	print("SAVE TEST ", "OK" if ok else "FAIL")

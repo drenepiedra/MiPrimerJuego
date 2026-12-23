@@ -18,7 +18,10 @@ guardián y sube por la puerta del fondo para pasar de piso.
 - **Clic derecho**: lanzar shuriken directamente.
 - **Q**: cambiar entre **espada** y **shuriken**.
 - **E**: fijar al enemigo más cercano (el shuriken y el ataque apuntan a él).
-- **T**: abrir la tienda junto al mercader.
+- **T**: abrir la tienda (en cualquier momento; el juego se pausa).
+- **1, 2, 3, 4**: usar los poderes comprados.
+- **R**: beber una poción de la mochila.
+- Todo eso también se puede pulsar con el ratón en los **botones redondos** de la derecha.
 - **Subir a la puerta del fondo** cuando se abra para pasar de piso.
 
 ### Mando (gamepad)
@@ -29,7 +32,9 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 - **A**: atacar con el arma activa (como clic izquierdo).
 - **B**: lanzar shuriken (como clic derecho).
 - **X**: cambiar de arma (como Q).
-- **Y** o **Start**: abrir la tienda cerca del mercader (como T).
+- **Y** o **Start**: abrir la tienda (como T).
+- **RT**: usar el poder elegido. **LT**: pasar al siguiente poder.
+- **R3** (pulsar el stick derecho): beber una poción.
 - **LB / RB**: fijar el objetivo más cercano (como E).
 - **Stick derecho**: apuntar (si no lo mueves, se apunta hacia donde caminas o miras).
 - **Menús y tienda**: D-pad/stick para moverte, **A** para aceptar o comprar, **B** para cancelar o cerrar.
@@ -61,9 +66,21 @@ solo contra muros y columnas, y el daño por contacto/ataque depende de la
 distancia. Los golpes de espada tampoco los empujan; solo los aturden un
 instante.
 
-## Tienda y mejoras
+## Tienda, poderes y mejoras
 
-Junto al inicio de cada piso hay un mercader. Pulsa **T** cerca de él:
+La tienda no ocupa sitio en la arena: se abre con la **bolsa** de la columna de
+botones redondos de la derecha, con **T** o con **Y**. Cada artículo es un icono
+con su precio. Gris: no te alcanza. Dorado: ya está al máximo. Pulsar en la
+columna un poder u objeto que no tienes abre la tienda en ese artículo.
+
+**Poderes** (3 niveles; cada nivel los hace más fuertes):
+
+- **Nova de fuego** (1): explosión alrededor del jugador.
+- **Ráfaga de hielo** (2): congela a los enemigos cercanos (a los jefes, la mitad de tiempo).
+- **Escudo de luz** (3): nada te hace daño durante unos segundos.
+- **Rayo en cadena** (4): salta entre los enemigos más cercanos.
+
+**Mejoras** (permanentes):
 
 - **Corazón de hierro**: +20 vida máxima.
 - **Filo afilado**: +10 daño de espada.
@@ -71,9 +88,15 @@ Junto al inicio de cada piso hay un mercader. Pulsa **T** cerca de él:
 - **Espada larga**: +15 alcance.
 - **Guantes de duelo**: -15% recarga de ataque.
 - **Estrellas**: +8 daño de shuriken.
-- **Poción**: cura 40 de vida al momento.
+- **Armadura**: -8% daño recibido.
+- **Imán**: atrae las monedas desde más lejos.
 
-Las mejoras se guardan con la partida y se aplican al continuar.
+**Objetos** (se gastan al usarlos):
+
+- **Poción**: cura 40 de vida; puedes llevar 5.
+- **Pluma de fénix**: si caes, revives al instante con media vida; puedes llevar 1.
+
+Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al continuar.
 
 ## Bucle de juego
 
@@ -108,7 +131,10 @@ Las mejoras se guardan con la partida y se aplican al continuar.
 
 - `start_menu.tscn` / `start_menu.gd`: pantalla de inicio y ajustes.
 - `main.tscn` / `main.gd`: escena principal; la arena, muros y puerta se construyen en código.
-- `shop.tscn` / `shop.gd`: tienda de mejoras.
+- `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
+- `shop.tscn` / `shop.gd`: panel de la tienda.
+- `action_bar.gd` / `circle_button.gd`: columna de botones redondos de la derecha.
+- `powers.gd` / `power_fx.gd`: poderes del jugador y sus efectos visuales.
 - `pickup.tscn` / `pickup.gd`: monedas y pociones.
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
 - `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
@@ -130,6 +156,7 @@ godot --headless --path . res://tests/pad_check.tscn
 godot --headless --path . res://tests/combat_check.tscn
 godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
+godot --headless --path . res://tests/powers_check.tscn
 ```
 
 Capturas (sin `--headless`):
@@ -155,6 +182,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_topdown.ps1
 # Entorno oscuro: suelo, muros, ruinas, puerta de rejas, antorchas, glow,
 # vineta, hojas, goblin y Cranial Beast
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_dark_env.ps1
+
+# Iconos de la tienda y botones redondos -> assets/ui/shop_icons.png y circle_buttons.png
+godot --headless --path . --script res://tools/make_shop_icons.gd
 
 # Parche de ruinas con musgo (se genera con Godot)
 godot --headless --path . --script res://tools/make_ruin_patch.gd

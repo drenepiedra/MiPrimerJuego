@@ -12,8 +12,6 @@ const BRAZIER_TEX := preload("res://assets/environment/brazier.png")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const VIGNETTE_TEX := preload("res://assets/ui/vignette.png")
 const LEAF_TEX := preload("res://assets/environment/leaf.png")
-const COIN_TEX := preload("res://assets/pickups/coin.png")
-const POTION_TEX := preload("res://assets/pickups/potion.png")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 
 const BOSS_EVERY := 5
@@ -21,7 +19,6 @@ const MAX_FLOOR_ENEMIES := 9
 const BOSS_ORDER := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"]
 const PLAY_RECT := Rect2(48, 48, 1184, 624)
 const SPAWN := Vector2(640, 600)
-const MERCHANT_POS := Vector2(165, 585)
 const SAVE_POS := Vector2(88, 640)
 const FLOOR_TINTS := [
 	Color(1.0, 1.0, 1.0),
@@ -49,7 +46,6 @@ var _door_glow: ColorRect
 var _door_blocker: StaticBody2D
 var _door_area: Area2D
 var _save_gem: Polygon2D
-var _merchant: Node2D
 var _target_marker: Node2D
 var _door_beam: Sprite2D
 var _obstacles: Array[Rect2] = []
@@ -63,8 +59,10 @@ func _ready() -> void:
 	_add_vignette()
 	player.health_changed.connect(hud.set_health)
 	player.died.connect(_on_player_died)
+	player.phoenix_used.connect(_on_phoenix_used)
 	player.weapon_changed.connect(hud.set_weapon)
 	hud.set_weapon(player.weapon)
+	hud.add_action_bar(self, player)
 	_door_area.body_entered.connect(_on_door_body_entered)
 	hud.set_coins(coins)
 	_build_floor()
@@ -84,6 +82,7 @@ func _apply_start_data() -> void:
 	else:
 		player.apply_upgrades({})
 	player.set_weapon(str(data.get("weapon", "sword")))
+	player.load_items(data.get("items", {}))
 	player.health = clampi(int(data.get("health", player.max_health)), 1, player.max_health)
 
 
@@ -128,7 +127,6 @@ func _build_arena() -> void:
 	world.add_child(_door_area)
 
 	_build_save_point()
-	_build_merchant()
 	_build_target_marker()
 
 
@@ -327,78 +325,6 @@ func _build_save_point() -> void:
 	root.add_child(label)
 
 
-func _build_merchant() -> void:
-	_merchant = Node2D.new()
-	_merchant.position = MERCHANT_POS
-	_merchant.z_index = 1
-	world.add_child(_merchant)
-
-	for r in [Rect2(-46, -70, 10, 70), Rect2(36, -70, 10, 70)]:
-		var post := ColorRect.new()
-		post.color = Color(0.22, 0.2, 0.3)
-		post.position = r.position
-		post.size = r.size
-		post.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_merchant.add_child(post)
-
-	var counter := ColorRect.new()
-	counter.color = Color(0.26, 0.23, 0.32)
-	counter.position = Vector2(-48, -26)
-	counter.size = Vector2(96, 26)
-	counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_merchant.add_child(counter)
-
-	var counter_top := ColorRect.new()
-	counter_top.color = Color(0.42, 0.38, 0.52)
-	counter_top.position = Vector2(-52, -30)
-	counter_top.size = Vector2(104, 6)
-	counter_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_merchant.add_child(counter_top)
-
-	var awning := Polygon2D.new()
-	awning.color = Color(0.3, 0.16, 0.36)
-	awning.polygon = PackedVector2Array([
-		Vector2(-64, -64), Vector2(-40, -88), Vector2(40, -88), Vector2(64, -64)
-	])
-	_merchant.add_child(awning)
-
-	var coin := Sprite2D.new()
-	coin.texture = COIN_TEX
-	coin.position = Vector2(-20, -42)
-	coin.scale = Vector2(1.5, 1.5)
-	coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_merchant.add_child(coin)
-
-	var potion := Sprite2D.new()
-	potion.texture = POTION_TEX
-	potion.position = Vector2(22, -42)
-	potion.scale = Vector2(1.5, 1.5)
-	potion.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_merchant.add_child(potion)
-
-	var sign := Label.new()
-	sign.text = "TIENDA"
-	sign.position = Vector2(-90, -126)
-	sign.size = Vector2(180, 26)
-	sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sign.add_theme_font_size_override("font_size", 18)
-	sign.add_theme_color_override("font_color", Color(0.75, 1.0, 0.85))
-	sign.theme = THEME
-	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_merchant.add_child(sign)
-
-	var hint := Label.new()
-	hint.text = "T · ABRIR"
-	hint.position = Vector2(-90, -100)
-	hint.size = Vector2(180, 16)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 10)
-	hint.add_theme_color_override("font_color", Color(0.78, 0.82, 0.85))
-	hint.theme = THEME
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_merchant.add_child(hint)
-
-
 func _build_target_marker() -> void:
 	_target_marker = Node2D.new()
 	_target_marker.z_index = 20
@@ -483,8 +409,6 @@ func _random_spawn_pos() -> Vector2:
 		var pos := Vector2(randf_range(110.0, 1170.0), randf_range(130.0, 630.0))
 		if pos.distance_to(player.global_position) < 260.0:
 			continue
-		if pos.distance_to(_merchant.global_position) < 140.0:
-			continue
 		if pos.distance_to(SAVE_POS) < 110.0:
 			continue
 		var blocked := false
@@ -549,21 +473,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_Y or event.button_index == JOY_BUTTON_START):
 		open_pressed = true
 	if open_pressed and not shop_open:
-		_try_open_shop()
+		open_shop()
 		if shop_open:
 			get_viewport().set_input_as_handled()
 
 
-func _try_open_shop() -> void:
+func open_shop(focus_id := "") -> void:
 	if shop_open or transitioning or player.dead:
-		return
-	if player.global_position.distance_to(_merchant.global_position) > 120.0:
 		return
 	shop_open = true
 	var shop = SHOP_SCENE.instantiate()
 	add_child(shop)
 	shop.tree_exited.connect(func() -> void: shop_open = false)
-	shop.open(player, self)
+	shop.open(player, self, focus_id)
 
 
 func _save_checkpoint() -> void:
@@ -574,6 +496,7 @@ func _save_checkpoint() -> void:
 		"max_health": player.max_health,
 		"upgrades": player.upgrade_levels.duplicate(),
 		"weapon": player.weapon,
+		"items": player.items.duplicate(),
 	})
 	hud.show_save()
 	Audio.play_sfx("save")
@@ -685,6 +608,11 @@ func _ascend() -> void:
 	_build_floor()
 	await hud.fade_in(0.3)
 	transitioning = false
+
+
+func _on_phoenix_used() -> void:
+	Audio.play_sfx("door", 1.4)
+	hud.show_message("¡LA PLUMA DE FÉNIX TE REVIVE!", Color(1.0, 0.75, 0.3), 1.5)
 
 
 func _on_player_died() -> void:
