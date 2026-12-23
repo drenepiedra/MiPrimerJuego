@@ -16,6 +16,7 @@ func _ready() -> void:
 	_watchdog()
 	var main = load("res://main.tscn").instantiate()
 	add_child(main)
+	main._clear_crates()  # sin cajas al azar: la prueba usa posiciones fijas
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var player = get_tree().get_first_node_in_group("player")
@@ -74,6 +75,7 @@ func _ready() -> void:
 	for floor_num in [5, 10, 15, 20, 25, 30]:
 		main.floor_number = floor_num
 		main._build_floor()
+		main._clear_crates()
 		await get_tree().process_frame
 		assert(main.boss_enemy != null and main.boss_enemy.hurt_radius > 0.0)
 	print("ENEMY CHECK OK")

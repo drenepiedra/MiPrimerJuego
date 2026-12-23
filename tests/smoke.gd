@@ -9,6 +9,7 @@ func _ready() -> void:
 	GameState.save_enabled = false
 	var main = load("res://main.tscn").instantiate()
 	add_child(main)
+	main._clear_crates()  # sin cajas al azar: la prueba usa posiciones fijas
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -88,6 +89,7 @@ func _ready() -> void:
 	for floor_num in expected.keys():
 		main.floor_number = floor_num
 		main._build_floor()
+		main._clear_crates()
 		await get_tree().process_frame
 		var b = main.boss_enemy
 		var living_bosses := 0
@@ -103,6 +105,7 @@ func _ready() -> void:
 	# Puerta arriba
 	main.floor_number = 1
 	main._build_floor()
+	main._clear_crates()
 	await get_tree().process_frame
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.alive:
@@ -119,6 +122,7 @@ func _ready() -> void:
 	# Drops
 	main.floor_number = 1
 	main._build_floor()
+	main._clear_crates()
 	await get_tree().process_frame
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.queue_free()
