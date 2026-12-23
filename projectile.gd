@@ -2,7 +2,8 @@ extends Node2D
 
 # Proyectil generico: shuriken del jugador (friendly) u orbe enemigo.
 
-const SHURIKEN := preload("res://assets/projectiles/shuriken.png")
+const Catalog := preload("res://catalog.gd")
+const SHURIKEN_SPIN := 22.0  # radianes por segundo
 const ORB := preload("res://assets/projectiles/orb.png")
 const ORB_VIOLET := preload("res://assets/projectiles/orb_violet.png")
 const ORB_GREEN := preload("res://assets/projectiles/orb_green.png")
@@ -34,8 +35,15 @@ func _ready() -> void:
 	_base_dir = velocity.normalized() if velocity.length() > 0.01 else Vector2.RIGHT
 	_base_speed = velocity.length()
 	_wobble_phase = randf() * TAU
-	sprite.texture = SHURIKEN if friendly else ORB
-	sprite.scale = Vector2(1.7, 1.7) if friendly else Vector2(orb_scale, orb_scale)
+	if friendly:
+		# El mismo dibujo, y al mismo tamaño, que el boton de arma.
+		sprite.texture = Catalog.ICON_SHEET
+		sprite.region_enabled = true
+		sprite.region_rect = Catalog.icon_rect("shuriken")
+		sprite.scale = Vector2(2.0, 2.0)
+	else:
+		sprite.texture = ORB
+		sprite.scale = Vector2(orb_scale, orb_scale)
 	z_index = 4
 	var glow_color := Color(0.2, 1.0, 0.95, 0.95) if friendly else Color(1.0, 0.25, 0.9, 0.95)
 	var glow_scale := 1.1 if friendly else 1.25
@@ -80,7 +88,7 @@ func _process(delta: float) -> void:
 	position += velocity * delta
 	lifetime -= delta
 	if friendly:
-		spin += 14.0 * delta
+		spin += SHURIKEN_SPIN * delta
 		rotation = spin
 
 	# Fuera de la arena

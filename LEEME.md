@@ -17,8 +17,8 @@ guardián y sube por la puerta del fondo para pasar de piso.
 - **Shift**: dash (impulso rápido) hacia donde caminas, dejando una estela que se
   desvanece. Si estás quieto, sale hacia donde miras. Se recarga en 0,6 s.
 - **Clic izquierdo**: atacar con el arma activa (mira hacia el ratón o al objetivo fijado).
-- **Clic derecho**: lanzar shuriken directamente.
-- **Q**: cambiar entre **espada** y **shuriken**.
+- **Clic derecho**: también lanza, pero solo con los shuriken en mano.
+- **Q**: cambiar entre **espada** (solo tajo) y **shuriken** (solo lanzar).
 - **E**: fijar al enemigo más cercano (el shuriken y el ataque apuntan a él).
 - **T**: abrir la tienda (en cualquier momento; el juego se pausa).
 - **1, 2, 3, 4**: usar los poderes comprados.
@@ -32,7 +32,7 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 
 - **Stick izquierdo / D-pad**: moverte.
 - **A**: atacar con el arma activa (como clic izquierdo).
-- **B**: lanzar shuriken (como clic derecho).
+- **B**: lanzar, solo con los shuriken en mano (como clic derecho).
 - **X**: cambiar de arma (como Q).
 - **Y** o **Start**: abrir la tienda (como T).
 - **RT**: usar el poder elegido. **LT**: pasar al siguiente poder.
@@ -201,6 +201,9 @@ godot --headless --path . --script res://tools/make_ruin_patch.gd
 
 # Cajas de mazmorra (3 variantes de 60x60) -> assets/environment/crates.png
 godot --headless --path . --script res://tools/make_crates.gd
+
+# Caballero lanzando shuriken -> assets/characters/hero_knight/hero_knight_throw.png
+godot --headless --path . --script res://tools/make_hero_throw.gd
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
 # goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,

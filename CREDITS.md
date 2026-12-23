@@ -21,6 +21,8 @@ derecha, izquierda) y espadazo de 3 frames con arco. Se procesó con la skill
 **Codixel** (quitar fondo, cuantizar, reducir a resolución nativa, alinear en
 lienzo 76×48 y empaquetar) y se guarda en
 `assets/characters/hero_knight/hero_knight.png` (19 frames, celda 76×48).
+Los 9 frames de lanzar shuriken (`hero_knight_throw.png`) se derivan de esa hoja
+con `tools/make_hero_throw.gd`.
 
 ## Entorno
 

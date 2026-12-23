@@ -101,6 +101,14 @@ func _initialize() -> void:
 	_add_grid(knight, "attack_up", kp, 76, 48, 5, 12.0, false, [16, 17, 18])
 	_save(knight, "res://assets/generated/hero_knight_frames.tres")
 
+	# El mismo caballero lanzando shuriken (hoja de tools/make_hero_throw.gd).
+	var knight_throw := SpriteFrames.new()
+	var tp := "res://assets/characters/hero_knight/hero_knight_throw.png"
+	_add_grid(knight_throw, "throw_side", tp, 76, 48, 3, 14.0, false, [0, 1, 2])
+	_add_grid(knight_throw, "throw_down", tp, 76, 48, 3, 14.0, false, [3, 4, 5])
+	_add_grid(knight_throw, "throw_up", tp, 76, 48, 3, 14.0, false, [6, 7, 8])
+	_save(knight_throw, "res://assets/generated/hero_knight_throw_frames.tres")
+
 	# Seis jefes nuevos (hoja de referencia de monstruos pixel art).
 	# Cada jefe tiene su propia hoja empaquetada con celdas propias.
 	var espectro := SpriteFrames.new()
