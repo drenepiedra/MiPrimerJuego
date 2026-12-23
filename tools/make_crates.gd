@@ -43,7 +43,11 @@ func _initialize() -> void:
 				_draw_brace()
 				_draw_corners()
 				_draw_moss()
-	_img.save_png("res://assets/environment/crates.png")
+	var err := _img.save_png("res://assets/environment/crates.png")
+	if err != OK:
+		push_error("No se pudo guardar crates.png: %s" % error_string(err))
+		quit(1)
+		return
 	print("CAJAS OK")
 	quit()
 

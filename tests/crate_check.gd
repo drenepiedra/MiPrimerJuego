@@ -81,6 +81,27 @@ func _ready() -> void:
 		assert(closest < 70.0)
 		await _clear_enemies()
 
+	# 4b) El jefe mas ancho rodea una caja pegada al limite lateral del reparto.
+	for x in [main.CRATE_AREA.position.x, main.CRATE_AREA.end.x - 60.0]:
+		main._clear_crates()
+		main._add_crate_group(Rect2(x, 330, 60, 60))
+		# Empieza del lado de la pared para que elija esa esquina.
+		var side := -8.0 if x < 640.0 else 8.0
+		player.global_position = Vector2(x + 30.0 + side, 500)
+		var bestia = main._spawn_enemy("boss", Vector2(x + 30.0 + side, 220), "bestia")
+		var lowest := 0.0
+		for i in 120:
+			await get_tree().create_timer(0.05).timeout
+			player.health = 100
+			bestia._attack_cd = 9.0
+			bestia._extra_cd = 9.0
+			lowest = maxf(lowest, bestia.global_position.y)
+		print("CAJA junto a la pared x=%.0f: la Bestia llega a y=%.0f" % [x, lowest])
+		assert(lowest > 390.0)
+		await _clear_enemies()
+	main._clear_crates()
+	main._add_crate_group(crate)
+
 	# 5) Un drop que cae sobre la caja sale a un lado.
 	main._spawn_pickup("coin", 1, mid)
 	var coin = get_tree().get_nodes_in_group("pickups")[-1]

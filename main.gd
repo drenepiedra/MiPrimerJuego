@@ -26,7 +26,8 @@ const SAVE_POS := Vector2(88, 640)
 # Cajas: cada una mide lo mismo que su dibujo, y la colision usa ese tamano.
 const CRATE_SIZE := 60.0
 const CRATE_VARIANTS := 3
-const CRATE_AREA := Rect2(160, 165, 960, 420)
+# A los lados deja 132 px hasta el muro: el jefe mas ancho (120) y su rodeo.
+const CRATE_AREA := Rect2(180, 165, 920, 420)
 # Hueco minimo entre grupos: cabe hasta el jefe mas ancho (120 px).
 const CRATE_GAP := 124.0
 const MIN_CRATE_GROUPS := 4

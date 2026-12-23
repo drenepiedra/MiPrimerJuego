@@ -334,7 +334,7 @@ func _physics_process(delta: float) -> void:
 	_detour_t = maxf(0.0, _detour_t - delta)
 	if _detour_t > 0.0 and _bstate == "chase" and move != Vector2.ZERO:
 		var to_corner := _detour_point - global_position
-		if to_corner.length() < 5.0:
+		if to_corner.length() < 3.0:
 			_detour_t = 0.0
 		else:
 			move = to_corner.normalized() * move.length()
