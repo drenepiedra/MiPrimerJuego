@@ -32,7 +32,7 @@ const FEET_Y := 24.0  # pies de los enemigos terrestres en su celda de 64x64
 const BOSS_ORDER_NEW := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"]
 const BOSS_DEFS := {
 	"espectro": {
-		"name": "ESPECTRO ARCANO", "frames": "boss_espectro", "scale": 0.95, "shape": Vector2(44, 50),
+		"name": "ESPECTRO ARCANO", "frames": "boss_espectro", "scale": 1.0, "shape": Vector2(44, 50),
 		"hp": 230, "speed": 86.0, "damage": 16, "reward": 42, "hit_radius": 34.0,
 		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
 	},
@@ -52,7 +52,7 @@ const BOSS_DEFS := {
 		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
 	"angel": {
-		"name": "ÁNGEL CELESTIAL", "frames": "boss_angel", "scale": 0.92, "shape": Vector2(48, 48),
+		"name": "ÁNGEL CELESTIAL", "frames": "boss_angel", "scale": 1.0, "shape": Vector2(48, 48),
 		"hp": 300, "speed": 148.0, "damage": 18, "reward": 52, "hit_radius": 38.0,
 		"tint": Color(1, 1, 1), "flying": true, "art_left": true,
 	},
@@ -1349,7 +1349,13 @@ func _update_anim() -> void:
 			"archmage", "specter":
 				_play_anim("walk")
 			"angel":
-				_play_anim("fly")
+				# Alza la espada al empezar la lluvia y la mantiene en alto.
+				if _bstate != "cast":
+					_play_anim("fly")
+				elif _hits_done < 2:
+					_play_anim("raise")
+				else:
+					_play_anim("cast")
 			_:
 				if velocity.length() > 24.0:
 					_play_anim("walk")

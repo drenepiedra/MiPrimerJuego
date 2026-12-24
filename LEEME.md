@@ -219,6 +219,10 @@ godot --headless --path . --script res://tools/make_hero_throw.gd
 
 # Jefe Bestia Voraz -> assets/enemies/bestia/bestia.png
 godot --headless --path . --script res://tools/make_beast_boss.gd
+# Ángel Celestial -> assets/enemies/angel/angel.png
+godot --headless --path . --script res://tools/make_angel_boss.gd
+# Espectro Arcano -> assets/enemies/espectro/espectro.png
+godot --headless --path . --script res://tools/make_specter_boss.gd
 godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
