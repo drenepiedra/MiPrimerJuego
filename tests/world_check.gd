@@ -61,6 +61,12 @@ func _ready() -> void:
 				var back: Dictionary = load("res://rooms.gd").exit_of(exit["to"], id)
 				check(not back.is_empty(), "%s <-> %s" % [id, exit["to"]])
 
+	# Cada sala tiene su camino y su suelo pintado a medida.
+	for id in rooms:
+		var ground: Texture2D = load("res://assets/world/grounds/%s.png" % id)
+		var wanted := Vector2i((rooms[id]["size"] + Vector2(0, 72)) / 2.0)
+		check(ground != null and Vector2i(ground.get_size()) == wanted and load("res://ground_plan.gd").PLAN.has(id), "%s: suelo a medida" % id)
+
 	# Partida nueva: empieza en la aldea con la introduccion.
 	check(GameState.start_scene() == GameState.WORLD_SCENE, "la partida nueva empieza en el mundo")
 	GameState.start_mode = "new"
@@ -124,6 +130,7 @@ func _ready() -> void:
 	await press(KEY_F)
 	check(player.health == player.max_health, "descansar cura")
 	check(main.world_data["shrine"] == "santuario" and main._killed.is_empty(), "y fija el santuario")
+	check(main._animated.any(func(a: Array) -> bool: return a[0].texture == main.PROPS["shrine"]["tex"] and a[4] == 8), "que se enciende")
 
 	# Morir deja la mitad de las monedas donde se cayo.
 	main._enter_room("trincheras", Vector2(1880, 450))
