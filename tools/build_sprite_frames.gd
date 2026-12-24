@@ -125,12 +125,13 @@ func _initialize() -> void:
 	# Cada jefe tiene su propia hoja empaquetada con celdas propias.
 	var espectro := SpriteFrames.new()
 	var ep := "res://assets/enemies/espectro/espectro.png"
-	_add_grid(espectro, "idle", ep, 368, 150, 5, 6.0, true, [0, 1, 2, 3])
-	_add_grid(espectro, "walk", ep, 368, 150, 5, 8.0, true, [4, 5, 6])
-	_add_grid(espectro, "portal", ep, 368, 150, 5, 1.0, false, [7])
-	_add_grid(espectro, "attack", ep, 368, 150, 5, 1.0, false, [8])
-	_add_grid(espectro, "hit", ep, 368, 150, 5, 12.0, false, [9, 10])
-	_add_grid(espectro, "dead", ep, 368, 150, 5, 8.0, false, [11, 12, 13])
+	# Hoja de tools/make_specter_boss.gd: celdas de 220x224, 6 columnas.
+	_add_grid(espectro, "idle", ep, 220, 224, 6, 8.0, true, range(0, 6))
+	_add_grid(espectro, "walk", ep, 220, 224, 6, 9.0, true, range(6, 12))
+	_add_grid(espectro, "portal", ep, 220, 224, 6, 12.0, false, range(12, 17))
+	_add_grid(espectro, "attack", ep, 220, 224, 6, 11.0, false, range(17, 23))
+	_add_grid(espectro, "hit", ep, 220, 224, 6, 8.0, false, [23])
+	_add_grid(espectro, "dead", ep, 220, 224, 6, 6.5, false, range(24, 30))
 	_save(espectro, "res://assets/generated/boss_espectro_frames.tres")
 
 	var bestia := SpriteFrames.new()
@@ -166,13 +167,13 @@ func _initialize() -> void:
 
 	var angel := SpriteFrames.new()
 	var ap := "res://assets/enemies/angel/angel.png"
-	_add_grid(angel, "idle", ap, 320, 150, 5, 8.0, true, [0, 1, 2, 3])
-	_add_grid(angel, "fly", ap, 320, 150, 5, 10.0, true, [0, 1, 2, 3, 4, 5])
-	_add_grid(angel, "walk", ap, 320, 150, 5, 8.0, true, [4, 5])
-	_add_grid(angel, "cast", ap, 320, 150, 5, 1.0, false, [5])
-	_add_grid(angel, "attack", ap, 320, 150, 5, 2.0, false, [6])
-	_add_grid(angel, "hit", ap, 320, 150, 5, 8.0, false, [7])
-	_add_grid(angel, "dead", ap, 320, 150, 5, 6.0, false, [8, 9])
+	# Hoja de tools/make_angel_boss.gd: celdas de 280x256, 6 columnas.
+	_add_grid(angel, "idle", ap, 280, 256, 6, 9.0, true, range(0, 8))
+	_add_grid(angel, "fly", ap, 280, 256, 6, 11.0, true, range(0, 8))
+	_add_grid(angel, "raise", ap, 280, 256, 6, 14.0, false, range(8, 11))
+	_add_grid(angel, "cast", ap, 280, 256, 6, 11.0, true, range(11, 19))
+	_add_grid(angel, "hit", ap, 280, 256, 6, 8.0, false, [19])
+	_add_grid(angel, "dead", ap, 280, 256, 6, 6.5, false, range(20, 26))
 	_save(angel, "res://assets/generated/boss_angel_frames.tres")
 
 	var golem := SpriteFrames.new()
