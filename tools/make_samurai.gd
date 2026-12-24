@@ -4,7 +4,7 @@ extends SceneTree
 #  - assets/characters/samurai/samurai_base.png: el dibujo original, sin fondo (54x61).
 #  - assets/characters/samurai/samurai.png: 17 columnas (4 reposo, 6 caminar, 4 tajo,
 #    3 lanzar) x 3 filas (de lado, abajo, arriba), celdas de 160x160.
-# El dibujo se separa en piezas (sombrero, adornos, cabeza, capa, cola y piernas) y cada
+# El dibujo se separa en piezas (sombrero, adornos, cabeza, capa, espada y piernas) y cada
 # fotograma las vuelve a montar movidas. El primer reposo hacia abajo es el original
 # con un borde claro.
 # Ejecutar: godot --headless --path . --script res://tools/make_samurai.gd
@@ -44,7 +44,7 @@ var _star: Image
 var _hat := {}
 var _head := {}
 var _smile := {}
-var _tail := {}
+var _sword := {}
 var _capes := {}
 var _charms: Array[Dictionary] = []
 
@@ -104,7 +104,7 @@ func _split() -> void:
 				if color == WHITE:
 					_smile[p] = WHITE
 			elif x < 17:
-				_tail[p] = BLACK
+				_sword[p] = BLACK
 			elif y > 52 and color == BLACK:
 				pass  # piernas: se dibujan aparte para poder moverlas
 			else:
@@ -161,7 +161,7 @@ func _back(cape: Dictionary) -> Dictionary:
 # --- Montar un fotograma ---
 
 # pose: bob (baja el cuerpo), lean (adelanta cabeza y sombrero), shear (hacia donde vuela la
-# capa), flutter y phase (ondeo), charm (vaiven de los adornos), tail (vaiven de la cola),
+# capa), flutter y phase (ondeo), charm (vaiven de los adornos),
 # feet (desplazamiento de cada pie).
 func _figure(view: String, pose: Dictionary) -> Image:
 	var img := Image.create_empty(CELL, CELL, false, Image.FORMAT_RGBA8)
@@ -171,7 +171,8 @@ func _figure(view: String, pose: Dictionary) -> Image:
 	var feet: Array = pose.get("feet", [Vector2i.ZERO, Vector2i.ZERO])
 
 	if view != "up":
-		_draw_tail(img, bob + Vector2i(4 if view == "side" else 0, 0), phase, pose.get("tail", 0.0))
+		_draw_part(img, _hidden_grip(), bob + Vector2i(4 if view == "side" else 0, 0))
+		_draw_part(img, _sword, bob + Vector2i(4 if view == "side" else 0, 0))
 	for i in 2:
 		_draw_leg(img, LEGS[i] + (2 - 4 * i if view == "side" else 0), feet[i], bob.y)
 	var cape: Dictionary = _capes[view]
@@ -180,7 +181,7 @@ func _figure(view: String, pose: Dictionary) -> Image:
 		var dx: float = pose.get("shear", 0.0) * depth + pose.get("flutter", 0.0) * depth * sin(phase - p.y * 0.2)
 		_put(img, p + Vector2i(roundi(dx), 0) + bob, cape[p])
 	if view == "up":
-		_draw_tail(img, bob + Vector2i(13, 0), phase, pose.get("tail", 0.0))
+		_draw_part(img, _sword, bob + Vector2i(13, 0))
 	_draw_part(img, _head, lean)
 	if view != "up":
 		_draw_part(img, _smile, lean)
@@ -218,10 +219,15 @@ func _draw_part(img: Image, part: Dictionary, offset: Vector2i) -> void:
 		_put(img, p + offset, part[p])
 
 
-func _draw_tail(img: Image, offset: Vector2i, phase: float, amount: float) -> void:
-	for p: Vector2i in _tail:
-		var reach := (17 - p.x) / 17.0
-		_put(img, p + offset + Vector2i(0, roundi(amount * reach * sin(phase - reach * 1.5))), BLACK)
+# La espada envainada es rigida: se mueve entera con el cuerpo, nunca ondea. Este tramo
+# sigue por debajo de la capa para que no se separen cuando la capa se mueve.
+func _hidden_grip() -> Dictionary:
+	var grip := {}
+	for p: Vector2i in _sword:
+		if p.x == 16:
+			for x in range(17, 24):
+				grip[Vector2i(x, p.y)] = BLACK
+	return grip
 
 
 func _draw_leg(img: Image, x: int, foot: Vector2i, bob: int) -> void:
@@ -240,7 +246,6 @@ func _idle(view: String, i: int) -> Image:
 		"bob": 1 if i == 2 else 0,
 		"phase": i * TAU / 4.0,
 		"charm": 1.0 if i > 0 else 0.0,
-		"tail": 2.0 if i > 0 else 0.0,
 	})
 
 
@@ -260,7 +265,6 @@ func _walk(view: String, i: int) -> Image:
 		"phase": phase,
 		"charm": 1.6,
 		"drag": -2.0 if side else 0.0,
-		"tail": 3.0,
 		"feet": feet,
 	})
 
@@ -275,7 +279,6 @@ func _lunge(view: String, forward: int, i: int) -> Image:
 		"phase": i * 1.7,
 		"charm": 2.0,
 		"drag": -3.0 * forward if side else 0.0,
-		"tail": 3.0,
 		"feet": [Vector2i(-6, 0), Vector2i(6, 0)] if side else [Vector2i(-2, 0), Vector2i(2, 0)],
 	})
 
