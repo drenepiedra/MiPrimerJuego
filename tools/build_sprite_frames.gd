@@ -109,6 +109,18 @@ func _initialize() -> void:
 	_add_grid(knight_throw, "throw_up", tp, 76, 48, 3, 14.0, false, [6, 7, 8])
 	_save(knight_throw, "res://assets/generated/hero_knight_throw_frames.tres")
 
+	# Samurai, el jugador (hoja de tools/make_samurai.gd): una fila por direccion.
+	var samurai := SpriteFrames.new()
+	var samp := "res://assets/characters/samurai/samurai.png"
+	for row in 3:
+		var facing: String = ["side", "down", "up"][row]
+		var first := row * 17
+		_add_grid(samurai, "idle_" + facing, samp, 160, 160, 17, 5.0, true, range(first, first + 4))
+		_add_grid(samurai, "walk_" + facing, samp, 160, 160, 17, 12.0, true, range(first + 4, first + 10))
+		_add_grid(samurai, "attack_" + facing, samp, 160, 160, 17, 16.0, false, range(first + 10, first + 14))
+		_add_grid(samurai, "throw_" + facing, samp, 160, 160, 17, 14.0, false, range(first + 14, first + 17))
+	_save(samurai, "res://assets/generated/samurai_frames.tres")
+
 	# Seis jefes nuevos (hoja de referencia de monstruos pixel art).
 	# Cada jefe tiene su propia hoja empaquetada con celdas propias.
 	var espectro := SpriteFrames.new()
