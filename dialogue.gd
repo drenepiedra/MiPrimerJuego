@@ -96,6 +96,8 @@ func _input(event: InputEvent) -> void:
 
 # El primer toque completa el texto; el siguiente pasa de pagina.
 func advance() -> void:
+	if _index >= _pages.size():
+		return  # ya se cerro: dos teclas a la vez no cobran un cofre dos veces
 	if _text.visible_characters >= 0:
 		_shown = INF
 		_text.visible_characters = -1

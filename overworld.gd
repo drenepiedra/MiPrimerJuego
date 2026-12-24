@@ -708,6 +708,7 @@ func _on_player_died() -> void:
 	hud.show_message("HAS CAÍDO", Color(1.0, 0.35, 0.35))
 	var dropped := ceili(coins * 0.5)
 	coins -= dropped
+	world_data["lost"] = {}
 	if dropped > 0:
 		var at: Vector2 = player.global_position
 		world_data["lost"] = {"room": room_id, "x": at.x, "y": at.y, "coins": dropped}
@@ -862,6 +863,7 @@ func _talk(pages: Array, after := Callable()) -> void:
 
 func _enter_tower() -> void:
 	transitioning = true
+	player._invuln = 1.0
 	Audio.play_sfx("door")
 	await hud.fade_out(0.3)
 	var data := save_data()

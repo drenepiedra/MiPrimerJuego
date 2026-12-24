@@ -62,7 +62,7 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 - **RT**: usar el poder elegido. **LT**: pasar al siguiente poder.
 - **R3** (pulsar el stick derecho): beber una poción.
 - **L3** (pulsar el stick izquierdo): dash (como Shift).
-- **LB / RB**: fijar el objetivo más cercano (como E).
+- **LB**: fijar el objetivo más cercano (como E). **RB** hace lo mismo hasta que tengas el Garfio, y siempre en la torre.
 - **Stick derecho**: apuntar (si no lo mueves, se apunta hacia donde caminas o miras).
 - **Menús y tienda**: D-pad/stick para moverte, **A** para aceptar o comprar, **B** para cancelar o cerrar.
 

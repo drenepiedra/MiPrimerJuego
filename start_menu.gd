@@ -180,7 +180,7 @@ func _build_ui() -> void:
 	for line in [
 		"WASD/flechas o stick/D-pad mover  ·  Clic/A atacar  ·  Q/X cambiar arma",
 		"T/Y tienda  ·  1-4 poderes (mando: LT elegir, RT usar)",
-		"R/R3 poción  ·  E o LB/RB fijar objetivo  ·  F/B hablar y usar  ·  M/Back mapa",
+		"R/R3 poción  ·  E/LB fijar objetivo  ·  F/B hablar y usar  ·  M/Back mapa",
 	]:
 		help_lines.add_child(_label(line, 14, SAND))
 

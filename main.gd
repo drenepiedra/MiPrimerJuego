@@ -601,6 +601,7 @@ func _input(event: InputEvent) -> void:
 
 func _leave_tower() -> void:
 	transitioning = true
+	player._invuln = 1.0  # que nada lo mate durante el fundido
 	Audio.play_sfx("door")
 	await hud.fade_out(0.3)
 	var data := save_data()

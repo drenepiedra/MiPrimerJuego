@@ -88,10 +88,10 @@ func _poses() -> Array:
 	out.append(_pose({"hip": Vector2(9, 21), "lean": 0.36, "tilt": -0.14, "foot_f": Vector2(35, GROUND), "foot_b": Vector2(-29, GROUND), "grip": Vector2(38, 12), "ang": 0.56, "phase": 0.5, "wind": 0.6, "eyes": 1.3}))
 	out.append(_pose({"hip": Vector2(6, 19), "lean": 0.26, "foot_f": Vector2(31, GROUND), "foot_b": Vector2(-26, GROUND), "grip": Vector2(32, 14), "ang": 0.5, "phase": 0.65, "wind": 0.2}))
 	# 21-24 tajo de vuelta, de abajo arriba.
-	out.append(_pose({"hip": Vector2(6, 21), "lean": 0.26, "foot_f": Vector2(31, GROUND), "foot_b": Vector2(-28, GROUND), "grip": Vector2(30, 16), "ang": 0.75, "phase": 0.0, "wind": 0.3, "eyes": 1.4, "side": -1.0}))
+	out.append(_pose({"hip": Vector2(6, 21), "lean": 0.26, "foot_f": Vector2(31, GROUND), "foot_b": Vector2(-28, GROUND), "grip": Vector2(30, 14), "ang": 0.6, "phase": 0.0, "wind": 0.3, "eyes": 1.4, "side": -1.0}))
 	out.append(_pose({"hip": Vector2(9, 17), "lean": 0.2, "tilt": 0.08, "foot_f": Vector2(34, GROUND), "foot_b": Vector2(-28, GROUND), "grip": Vector2(46, -20), "ang": -0.5, "phase": 0.15, "wind": 0.9, "eyes": 1.6, "side": -1.0, "trail": [0.9, -0.5]}))
-	out.append(_pose({"hip": Vector2(8, 14), "lean": 0.06, "tilt": 0.14, "foot_f": Vector2(32, GROUND), "foot_b": Vector2(-26, GROUND), "grip": Vector2(32, -48), "ang": -1.4, "phase": 0.3, "wind": 0.6, "eyes": 1.5, "side": -1.0, "trail": [0.1, -1.4]}))
-	out.append(_pose({"hip": Vector2(4, 14), "lean": 0.02, "tilt": 0.06, "foot_f": Vector2(27, GROUND), "foot_b": Vector2(-24, GROUND), "grip": Vector2(24, -44), "ang": -1.7, "phase": 0.45, "wind": 0.2, "side": -1.0}))
+	out.append(_pose({"hip": Vector2(8, 14), "lean": 0.06, "tilt": 0.14, "foot_f": Vector2(32, GROUND), "foot_b": Vector2(-26, GROUND), "grip": Vector2(34, -38), "ang": -1.3, "phase": 0.3, "wind": 0.6, "eyes": 1.5, "side": -1.0, "trail": [0.1, -1.3]}))
+	out.append(_pose({"hip": Vector2(4, 14), "lean": 0.02, "tilt": 0.06, "foot_f": Vector2(27, GROUND), "foot_b": Vector2(-24, GROUND), "grip": Vector2(26, -36), "ang": -1.7, "phase": 0.45, "wind": 0.2, "side": -1.0}))
 	# 25-28 envaina y se agacha: aviso del corte fulminante.
 	out.append(_pose({"hip": Vector2(0, 18), "lean": 0.12, "grip": Vector2(24, 6), "ang": -2.7, "two": false, "hand_b": Vector2(-3, 12), "phase": 0.0, "eyes": 1.2}))
 	out.append(_pose({"hip": Vector2(-3, 25), "lean": 0.34, "tilt": -0.2, "foot_f": Vector2(27, GROUND), "foot_b": Vector2(-30, GROUND), "sheathed": true, "phase": 0.12, "eyes": 1.5}))
@@ -106,7 +106,7 @@ func _poses() -> Array:
 		var t := minf(1.0, (i + 1) / 3.0)
 		out.append(_pose({
 			"hip": Vector2(0, 14 - 3 * t), "lean": lerpf(0.06, -0.06, t), "tilt": 0.12 * t, "foot_f": Vector2(20, GROUND), "foot_b": Vector2(-20, GROUND),
-			"grip": Vector2(9, -8).lerp(Vector2(20, -62), t), "ang": lerpf(-2.5, -1.48, t), "two": false, "hand_b": Vector2(-26, 4),
+			"grip": Vector2(9, -8).lerp(Vector2(24, -40), t), "ang": lerpf(-2.5, -1.48, t), "two": false, "hand_b": Vector2(-26, 4),
 			"phase": 0.12 * i, "wind": 0.35 * t, "eyes": 1.0 + 0.9 * t, "aura": t,
 		}))
 	# 36-37 la baja señalando al frente.

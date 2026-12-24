@@ -16,6 +16,7 @@ func _ready() -> void:
 	for id in main.Rooms.ROOMS:
 		var size: Vector2 = main.Rooms.ROOMS[id]["size"]
 		main._enter_room(id, size * 0.5)
+		main.boss_enemy = null  # que el jefe no empiece a hablar
 		main.player.powers.shield_left = 99.0
 		# Toda la sala en una captura.
 		main.camera.position_smoothing_enabled = false

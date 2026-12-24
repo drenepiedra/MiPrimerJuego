@@ -143,6 +143,23 @@ func _ready() -> void:
 	await press(KEY_F)
 	check(main.coins == 21 and main.world_data["lost"].is_empty(), "y se recuperan (%d)" % main.coins)
 
+	# Caer otra vez sin monedas borra la bolsa que quedaba.
+	main.world_data["lost"] = {"room": "puerta", "x": 600.0, "y": 400.0, "coins": 5}
+	main.coins = 0
+	player._invuln = 0.0
+	player.take_damage(9999, Vector2.ZERO)
+	await wait(2.9)
+	check(main.world_data["lost"].is_empty(), "una segunda caida borra la bolsa anterior")
+
+	# Cerrar un texto dos veces a la vez solo cuenta una.
+	var closings := [0]
+	main._talk([["", "a"]], func() -> void: closings[0] += 1)
+	var talk = main.get_child(-1)
+	for i in 4:
+		talk.advance()
+	await wait(0.1)
+	check(closings[0] == 1, "un texto se cierra una sola vez")
+
 	# Muro secreto de la colina: solo cede a la espada.
 	main._enter_room("colina", Vector2(90, 400))
 	for e in get_tree().get_nodes_in_group("enemies"):
