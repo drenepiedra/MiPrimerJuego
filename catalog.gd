@@ -7,6 +7,7 @@ const ICON_SHEET := preload("res://assets/ui/shop_icons.png")
 const ICONS := [
 	"shop", "sword", "shuriken", "potion", "phoenix", "nova", "ice", "shield", "bolt",
 	"vitality", "damage", "speed", "range", "fury", "stars", "armor", "magnet",
+	"map", "hook",
 ]
 
 const POWERS := [

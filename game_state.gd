@@ -3,10 +3,13 @@
 # Autoload "GameState": partida guardada y modo de arranque.
 
 const SAVE_PATH := "user://savegame.json"
+const TOWER_SCENE := "res://main.tscn"
+const WORLD_SCENE := "res://overworld.tscn"
 
 var save_path := SAVE_PATH
 var start_mode := "new"   # "new" | "continue"
 var save_enabled := true  # las pruebas lo desactivan
+var travel := {}          # partida que pasa de la torre al mundo, o al reves
 
 
 func _ready() -> void:
@@ -89,7 +92,24 @@ func delete_save() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 
 
+# La torre y el mundo son dos escenas; la partida guardada dice en cual estabas.
+# Las partidas de antes del mundo no lo dicen: esas empiezan en la aldea.
+func start_scene() -> String:
+	if start_mode == "continue" and read_save().get("place", "world") == "tower":
+		return TOWER_SCENE
+	return WORLD_SCENE
+
+
+func travel_to(scene: String, data: Dictionary) -> void:
+	travel = data
+	get_tree().change_scene_to_file(scene)
+
+
 func take_start_data() -> Dictionary:
+	if not travel.is_empty():
+		var data := travel
+		travel = {}
+		return data
 	if start_mode == "continue":
 		return read_save()
 	return {}

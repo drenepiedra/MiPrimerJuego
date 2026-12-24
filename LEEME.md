@@ -2,8 +2,27 @@
 
 Juego 2D **cenital** (estilo Soul Knight) para PC con estética de mazmorra y
 bosque oscuro: empedrado agrietado con enredaderas, un anillo de ladrillo con musgo, antorchas,
-samurái de sombrero verde, capa gris rasgada y cola. Limpia la sala, derrota al
-guardián y sube por la puerta del fondo para pasar de piso.
+samurái de sombrero verde y capa gris rasgada. El juego empieza en la **Aldea de
+los Faroles**: al oeste está el **Campo de las Banderas Rotas** y al norte, la
+**torre**, donde se limpia la sala, se derrota al guardián y se sube por la puerta
+del fondo para pasar de piso.
+
+## El mundo
+
+- Salas conectadas más grandes que la pantalla: la cámara sigue al samurái. Se pasa
+  de una a otra andando por las aberturas de los bordes.
+- **Mapa** (M): se dibuja solo con las salas que vas pisando.
+- **Santuarios** (aldea y Santuario del Juramento): descansar cura, guarda y hace
+  volver a los enemigos. Al caer se reaparece en el último, y la mitad de las monedas
+  se queda en un fuego azul donde caíste; si caes otra vez antes de recogerla, se pierde.
+- **El Portaestandarte** es el jefe del Campo. De cerca da dos tajos; de lejos
+  desenvaina (una línea avisa por dónde pasa), clava estandartes que luego estallan y
+  lanza ondas que las cajas paran. A media vida lo hace todo más deprisa.
+- Al vencerlo se consigue el **Garfio**, que tira de ti hasta los postes con argolla y
+  cruza el barranco. También se abre un atajo.
+- Hay un muro agrietado que solo cede a la espada.
+- La torre recuerda en qué piso ibas. Se sale de ella por abajo, con F.
+- Las partidas de antes conservan piso, monedas y mejoras, y empiezan en la aldea.
 
 ## Pantalla de inicio
 
@@ -20,6 +39,9 @@ guardián y sube por la puerta del fondo para pasar de piso.
 - **Clic derecho**: también lanza, pero solo con los shuriken en mano.
 - **Q**: cambiar entre **espada** (solo tajo) y **shuriken** (solo lanzar).
 - **E**: fijar al enemigo más cercano (el shuriken y el ataque apuntan a él).
+- **F**: hablar, leer, descansar y usar lo que tengas al lado.
+- **M**: mapa.
+- **Espacio**: Garfio, cuando lo tengas, hacia el poste al que apuntas.
 - **T**: abrir la tienda (en cualquier momento; el juego se pausa).
 - **1, 2, 3, 4**: usar los poderes comprados.
 - **R**: beber una poción de la mochila.
@@ -32,7 +54,9 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 
 - **Stick izquierdo / D-pad**: moverte.
 - **A**: atacar con el arma activa (como clic izquierdo).
-- **B**: lanzar, solo con los shuriken en mano (como clic derecho).
+- **B**: hablar o usar lo que tengas al lado; si no hay nada, lanzar, solo con los
+  shuriken en mano (como clic derecho).
+- **Back/Select**: mapa. **RB**: Garfio, cuando lo tengas (LB sigue fijando objetivo).
 - **X**: cambiar de arma (como Q).
 - **Y** o **Start**: abrir la tienda (como T).
 - **RT**: usar el poder elegido. **LT**: pasar al siguiente poder.
@@ -139,13 +163,19 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
      roja un segundo antes: solo dañan a quien siga dentro.
    - Y se repiten con más vida y variantes más duras como **II, III...**
 5. Los enemigos sueltan **monedas** y, a veces, **pociones** de vida.
-6. Si caes, pierdes 5 monedas y reinicias el piso con la vida llena.
+6. En la torre, si caes pierdes 5 monedas y reinicias el piso con la vida llena.
 7. **Guardado automático** al empezar cada piso (gema verde junto al inicio).
 
 ## Estructura
 
 - `start_menu.tscn` / `start_menu.gd`: portada (samurái ante un campo de batalla) y ajustes.
 - `main.tscn` / `main.gd`: escena principal; la arena, muros y puerta se construyen en código.
+- `overworld.tscn` / `overworld.gd`: el mundo fuera de la torre; hereda de `main.gd`.
+- `rooms.gd`: las salas (medidas, salidas, escenario, enemigos y piedras grabadas). `world_texts.gd`: diálogos y recuerdos.
+- `arena.gd`: tamaño de la sala en la que se juega.
+- `field_enemy.gd`: lancero, arquero, cuervo y capitán. `portaestandarte.gd` y `war_banner.gd`: el jefe del Campo y sus estandartes.
+- `aim_line.gd`, `spear_trap.gd`, `cracked_wall.gd`: avisos de ataque, trampas y muro secreto.
+- `dialogue.gd` / `map_screen.gd`: cuadro de texto y mapa.
 - `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
 - `shop.tscn` / `shop.gd`: panel de la tienda.
 - `action_bar.gd` / `circle_button.gd`: columna de botones redondos de la derecha.
@@ -177,6 +207,7 @@ godot --headless --path . res://tests/shop_check.tscn
 godot --headless --path . res://tests/save_check.tscn
 godot --headless --path . res://tests/powers_check.tscn
 godot --headless --path . res://tests/dash_check.tscn
+godot --headless --path . res://tests/world_check.tscn
 ```
 
 Capturas (sin `--headless`):
@@ -187,6 +218,7 @@ godot --path . res://tests/boss_shot.tscn
 godot --path . res://tests/enemy_shot.tscn
 godot --path . res://tests/menu_shot.tscn
 godot --path . res://tests/shop_shot.tscn
+godot --path . res://tests/world_shot.tscn
 ```
 
 ## Regenerar assets
@@ -234,6 +266,10 @@ godot --headless --path . --script res://tools/make_specter_boss.gd
 # (guadaña lanzada, tajo del giro y huesos)
 godot --headless --path . --script res://tools/make_skeleton_boss.gd
 godot --headless --path . --script res://tools/make_skeleton_fx.gd
+# Mundo: Portaestandarte, tropa del Campo y vecinos, y escenario con sus efectos
+godot --headless --path . --script res://tools/make_standard_bearer_boss.gd
+godot --headless --path . --script res://tools/make_field_enemies.gd
+godot --headless --path . --script res://tools/make_field_props.gd
 godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,

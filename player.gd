@@ -20,10 +20,12 @@ const POTION_HEAL := 40
 const DASH_SPEED := 950.0
 const DASH_TIME := 0.17
 const DASH_COOLDOWN := 0.6
+const HOOK_SPEED := 1150.0  # tiron del Garfio
 const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguiente
 const GHOST_FADE := 0.4
 const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
 const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
+const Arena := preload("res://arena.gd")
 const PROJECTILE := preload("res://projectile.tscn")
 const Powers := preload("res://powers.gd")
 const GHOST_SHADER := preload("res://dash_ghost.gdshader")
@@ -55,6 +57,7 @@ var _knockback := Vector2.ZERO
 var _dash_timer := 0.0
 var _dash_cd := 0.0
 var _dash_dir := Vector2.ZERO
+var _hook_to := Vector2.INF  # a donde tira el Garfio; INF si no esta en uso
 var _last_ghost_pos := Vector2.ZERO
 var _ghost_material := ShaderMaterial.new()
 var _facing := "down"
@@ -84,6 +87,9 @@ func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
+	if is_hooked():
+		_ride_hook(delta)
+		return
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dashing := _dash_timer > 0.0
@@ -92,8 +98,7 @@ func _physics_process(delta: float) -> void:
 	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
 
-	global_position.x = clampf(global_position.x, 62.0, 1218.0)
-	global_position.y = clampf(global_position.y, 62.0, 658.0)
+	global_position = Arena.keep_inside(global_position)
 	if dashing and global_position.distance_to(_last_ghost_pos) >= GHOST_SPACING:
 		_spawn_ghost()
 
@@ -181,7 +186,7 @@ func _trigger_pressed(event: InputEventJoypadMotion, axis: JoyAxis) -> bool:
 
 # Impulso corto hacia donde camina (o hacia donde mira, si esta quieto).
 func dash() -> void:
-	if dead or _dash_cd > 0.0:
+	if dead or _dash_cd > 0.0 or is_hooked():
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	_dash_dir = input.normalized() if input.length() > 0.1 else _facing_vector()
@@ -189,6 +194,34 @@ func dash() -> void:
 	_dash_cd = DASH_COOLDOWN
 	Audio.play_sfx("jump", randf_range(1.2, 1.35))
 	_spawn_ghost()
+
+
+# El Garfio lo lleva en linea recta por encima de barrancos y trampas.
+func hook_to(pos: Vector2) -> void:
+	if dead or is_hooked():
+		return
+	_hook_to = pos
+	_dash_timer = 0.0
+	_attack_timer = 0.0
+	_throw_timer = 0.0
+	_knockback = Vector2.ZERO
+	_set_facing_from(pos - global_position)
+	_update_flip()
+	_play_anim(_move_anim("walk"), true)
+	_spawn_ghost()
+
+
+func is_hooked() -> bool:
+	return _hook_to != Vector2.INF
+
+
+func _ride_hook(delta: float) -> void:
+	_invuln = maxf(_invuln, 0.15)
+	global_position = global_position.move_toward(_hook_to, HOOK_SPEED * delta)
+	if global_position.distance_to(_last_ghost_pos) >= GHOST_SPACING:
+		_spawn_ghost()
+	if global_position == _hook_to:
+		_hook_to = Vector2.INF
 
 
 # Copia del dibujo actual que se queda en el sitio y se desvanece.
@@ -277,7 +310,7 @@ func _throw_if_equipped() -> void:
 
 # Cada arma hace lo suyo: la espada da el tajo y los shuriken se lanzan.
 func _attack() -> void:
-	if dead or _attack_cd > 0.0:
+	if dead or is_hooked() or _attack_cd > 0.0:
 		return
 	var with_sword := weapon == "sword"
 	_attack_cd = attack_cooldown if with_sword else shuriken_cooldown
@@ -298,7 +331,8 @@ func _attack() -> void:
 
 func _hit_enemies(aim: Vector2) -> void:
 	# Hitbox fiel al arco de la espada: alcance corto al frente y cono de ~110°.
-	for enemy in get_tree().get_nodes_in_group("enemies"):
+	# "breakables": muros agrietados que solo ceden a la espada.
+	for enemy in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("breakables"):
 		if not enemy.alive:
 			continue
 		var to: Vector2 = enemy.global_position - global_position
@@ -414,6 +448,7 @@ func die() -> void:
 
 func revive(pos: Vector2) -> void:
 	dead = false
+	_hook_to = Vector2.INF
 	health = max_health
 	global_position = pos
 	velocity = Vector2.ZERO
@@ -430,6 +465,7 @@ func revive(pos: Vector2) -> void:
 
 
 func reset_for_floor(pos: Vector2) -> void:
+	_hook_to = Vector2.INF
 	global_position = pos
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO

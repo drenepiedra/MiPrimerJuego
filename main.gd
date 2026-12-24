@@ -1,5 +1,6 @@
 extends Node2D
 
+const Arena := preload("res://arena.gd")
 const ENEMY_SCENE := preload("res://enemy.tscn")
 const PICKUP_SCENE := preload("res://pickup.tscn")
 const Projectile := preload("res://projectile.gd")
@@ -21,6 +22,9 @@ const BOSS_ORDER := ["espectro", "bestia", "luna", "esqueleto", "angel", "golem"
 const PLAY_RECT := Rect2(48, 48, 1184, 624)
 const SPAWN := Vector2(640, 600)
 const SAVE_POS := Vector2(88, 640)
+# Salida de vuelta a la aldea: abajo, detras de donde se empieza.
+const EXIT_POS := Vector2(640, 664)
+const EXIT_REACH := 46.0
 # Cajas: cada una mide lo mismo que su dibujo, y la colision usa ese tamano.
 const CRATE_SIZE := 60.0
 const CRATE_VARIANTS := 3
@@ -53,6 +57,7 @@ var transitioning := false
 var boss_enemy = null
 var boss_key := "slime_king"
 var shop_open := false
+var world_data := {}  # lo que se lleva hecho fuera de la torre (ver overworld.gd)
 
 var _floor_rect: TextureRect
 var _moss_rect: TextureRect
@@ -70,6 +75,7 @@ var _save_tween: Tween
 
 
 func _ready() -> void:
+	Arena.size = Arena.TOWER_SIZE
 	_apply_start_data()
 	_build_arena()
 	_add_vignette()
@@ -92,6 +98,8 @@ func _apply_start_data() -> void:
 		return
 	floor_number = maxi(1, int(data.get("floor", 1)))
 	coins = maxi(0, int(data.get("coins", 0)))
+	if data.get("world") is Dictionary:
+		world_data = data["world"].duplicate(true)
 	var levels = data.get("upgrades", {})
 	if levels is Dictionary:
 		player.apply_upgrades(levels)
@@ -134,6 +142,7 @@ func _build_arena() -> void:
 	world.add_child(_door_area)
 
 	_build_save_point()
+	_build_village_exit()
 	_build_target_marker()
 
 
@@ -193,12 +202,13 @@ func _add_braziers() -> void:
 		_add_glow(p, Color(1.0, 0.45, 0.2, 0.85), 6.0, 1)
 
 
-func _add_vignette() -> void:
+func _add_vignette(strength := 1.0) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
 	var tr := TextureRect.new()
 	tr.texture = VIGNETTE_TEX
+	tr.modulate.a = strength
 	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tr.stretch_mode = TextureRect.STRETCH_SCALE
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -304,6 +314,33 @@ func _build_save_point() -> void:
 	label.theme = THEME
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(label)
+
+
+func _build_village_exit() -> void:
+	var hole := ColorRect.new()
+	hole.color = Color(0.05, 0.03, 0.05)
+	hole.position = Vector2(EXIT_POS.x - 50, 676)
+	hole.size = Vector2(100, 44)
+	hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(hole)
+	for step in 3:
+		var stair := ColorRect.new()
+		stair.color = Color(0.46, 0.32, 0.24).darkened(0.24 * step)
+		stair.position = Vector2(EXIT_POS.x - 44 + 4 * step, 678 + 12 * step)
+		stair.size = Vector2(88 - 8 * step, 8)
+		stair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		world.add_child(stair)
+	_add_glow(Vector2(EXIT_POS.x, 690), Color(1.0, 0.62, 0.28, 0.5), 2.4, 1)
+	var label := Label.new()
+	label.text = "ALDEA  [F/B]"
+	label.position = Vector2(EXIT_POS.x - 80, 652)
+	label.size = Vector2(160, 20)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.52))
+	label.theme = THEME
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(label)
 
 
 func _build_target_marker() -> void:
@@ -548,6 +585,30 @@ func _process(_delta: float) -> void:
 		_target_marker.visible = false
 
 
+func is_use_pressed(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.keycode == KEY_F
+	return event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+
+
+# Va antes que el jugador: junto a la salida, B la usa en vez de lanzar.
+func _input(event: InputEvent) -> void:
+	if is_use_pressed(event) and not transitioning and not shop_open and not player.dead \
+			and player.global_position.distance_to(EXIT_POS) < EXIT_REACH:
+		get_viewport().set_input_as_handled()
+		_leave_tower()
+
+
+func _leave_tower() -> void:
+	transitioning = true
+	Audio.play_sfx("door")
+	await hud.fade_out(0.3)
+	var data := save_data()
+	data["place"] = "world"
+	data["arrive"] = "tower"
+	GameState.travel_to(GameState.WORLD_SCENE, data)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var open_pressed := false
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
@@ -570,8 +631,10 @@ func open_shop(focus_id := "") -> void:
 	shop.open(player, self, focus_id)
 
 
-func _save_checkpoint() -> void:
-	GameState.write_save({
+func save_data() -> Dictionary:
+	return {
+		"place": "tower",
+		"world": world_data.duplicate(true),
 		"floor": floor_number,
 		"coins": coins,
 		"health": player.health,
@@ -579,7 +642,11 @@ func _save_checkpoint() -> void:
 		"upgrades": player.upgrade_levels.duplicate(),
 		"weapon": player.weapon,
 		"items": player.items.duplicate(),
-	})
+	}
+
+
+func _save_checkpoint() -> void:
+	GameState.write_save(save_data())
 	hud.show_save()
 	Audio.play_sfx("save")
 	if _save_gem:

@@ -6,6 +6,7 @@ extends Control
 const BATTLEFIELD := preload("res://assets/cover/battlefield.png")
 const BANNERS := preload("res://assets/cover/banners.png")
 const SAMURAI := preload("res://assets/cover/samurai.png")
+const Rooms := preload("res://rooms.gd")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 
 # La portada se genera con tools/make_cover.gd a 432x240 y se dibuja a 3x.
@@ -112,7 +113,7 @@ func _build_ui() -> void:
 		title.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.08, 1.0))
 		column.add_child(title)
 
-	column.add_child(_label("Sube piso a piso, derrota a los guardianes y llega lo más alto posible.",
+	column.add_child(_label("Recorre un mundo en ruinas, vence a sus guardianes y recuerda quién eras.",
 		16, SAND))
 	column.add_child(_spacer(14))
 
@@ -179,7 +180,7 @@ func _build_ui() -> void:
 	for line in [
 		"WASD/flechas o stick/D-pad mover  ·  Clic/A atacar  ·  Q/X cambiar arma",
 		"T/Y tienda  ·  1-4 poderes (mando: LT elegir, RT usar)",
-		"R/R3 poción  ·  E o LB/RB fijar objetivo",
+		"R/R3 poción  ·  E o LB/RB fijar objetivo  ·  F/B hablar y usar  ·  M/Back mapa",
 	]:
 		help_lines.add_child(_label(line, 14, SAND))
 
@@ -227,18 +228,20 @@ func _refresh_save() -> void:
 	var data := GameState.read_save()
 	if data.is_empty():
 		_play_button.text = "JUGAR"
-		_save_label.text = "No hay partida guardada.\nEmpezarás desde el piso 1."
+		_save_label.text = "No hay partida guardada.\nEmpezarás en la Aldea de los Faroles."
 	else:
 		_play_button.text = "CONTINUAR"
-		_save_label.text = "Última partida: piso %d  ·  %d monedas" % [
-			int(data.get("floor", 1)),
-			int(data.get("coins", 0)),
-		]
+		var place := "Aldea de los Faroles"
+		if data.get("place", "") == "tower":
+			place = "Torre, piso %d" % int(data.get("floor", 1))
+		elif data.has("world"):
+			place = Rooms.title_of(str(data["world"].get("shrine", Rooms.START)))
+		_save_label.text = "%s  ·  %d monedas" % [place, int(data.get("coins", 0))]
 
 
 func _on_play() -> void:
 	GameState.start_mode = "continue" if GameState.has_save() else "new"
-	get_tree().change_scene_to_file("res://main.tscn")
+	get_tree().change_scene_to_file(GameState.start_scene())
 
 
 func _on_new() -> void:
@@ -252,7 +255,7 @@ func _on_new() -> void:
 func _start_new() -> void:
 	GameState.start_mode = "new"
 	GameState.delete_save()
-	get_tree().change_scene_to_file("res://main.tscn")
+	get_tree().change_scene_to_file(GameState.start_scene())
 
 
 func _on_quit() -> void:

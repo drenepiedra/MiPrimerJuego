@@ -2,6 +2,7 @@ extends Node2D
 
 # Proyectil generico: shuriken del jugador (friendly) u orbe enemigo.
 
+const Arena := preload("res://arena.gd")
 const Catalog := preload("res://catalog.gd")
 const SHURIKEN_SPIN := 22.0  # radianes por segundo
 const ORB := preload("res://assets/projectiles/orb.png")
@@ -16,6 +17,10 @@ const FIREBALL_OFFSET := Vector2(-11, 0)  # centra la cabeza, no la cola
 const FIRE_BURST := preload("res://assets/projectiles/fireball_burst.png")
 const FIRE_BURST_FRAMES := 7
 const FIRE_BURST_TIME := 0.32
+# Campo de las Banderas Rotas: hojas creadas con tools/make_field_props.gd.
+const ARROW := preload("res://assets/world/arrow.png")
+const WAVE := preload("res://assets/world/wave.png")
+const WAVE_FRAMES := 4
 const GLOW := preload("res://assets/environment/glow.png")
 const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
@@ -27,6 +32,7 @@ var spin := 0.0
 var style := ""
 var orb_scale := 1.6
 var wobble := 0.0
+var reach := 22.0  # distancia a la que alcanza al jugador
 
 var _age := 0.0
 var _blocked := false
@@ -71,7 +77,19 @@ func _ready() -> void:
 			"fire":
 				_setup_fireball()
 				glow_color = Color(1.0, 0.42, 0.12, 0.6)
-		glow_scale = maxf(1.25, orb_scale * 0.95)
+			"arrow":
+				sprite.texture = ARROW
+				sprite.scale = Vector2(1.5, 1.5)
+				sprite.rotation = velocity.angle()
+				glow_color = Color(1.0, 0.72, 0.4, 0.3)
+			"wave":
+				sprite.texture = WAVE
+				sprite.hframes = WAVE_FRAMES
+				sprite.scale = Vector2.ONE
+				sprite.rotation = velocity.angle()
+				glow_color = Color(0.3, 0.62, 1.0, 0.7)
+				reach = 40.0
+		glow_scale = 3.2 if style == "wave" else maxf(1.25, orb_scale * 0.95)
 
 	var gl := Sprite2D.new()
 	gl.texture = GLOW
@@ -150,6 +168,8 @@ func _process(delta: float) -> void:
 		velocity = _base_dir.rotated(ang) * _base_speed
 	if style == "fire":
 		_animate_fireball()
+	elif style == "wave":
+		sprite.frame = int(_age * 14.0) % WAVE_FRAMES
 	var from := position
 	position += velocity * delta
 	lifetime -= delta
@@ -158,7 +178,7 @@ func _process(delta: float) -> void:
 		rotation = spin
 
 	# Fuera de la arena
-	if position.x < 40.0 or position.x > 1240.0 or position.y < 40.0 or position.y > 688.0:
+	if not Arena.inner(40, 40, 40, 32).has_point(position):
 		_finish()
 		return
 
@@ -179,7 +199,7 @@ func _process(delta: float) -> void:
 	else:
 		var pl = get_tree().get_first_node_in_group("player")
 		if is_instance_valid(pl) and not pl.dead:
-			if position.distance_to(pl.global_position) < 22.0:
+			if position.distance_to(pl.global_position) < reach:
 				pl.take_damage(damage, position)
 				_finish()
 				return
