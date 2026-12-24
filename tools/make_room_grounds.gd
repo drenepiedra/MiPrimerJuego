@@ -49,10 +49,13 @@ const SHADOWS := {
 	"bamboo": 62.0, "webbed_bamboo": 88.0, "cocoon": 30.0, "stump": 42.0, "moss_lantern": 24.0, "torii_silk": 90.0, "loom": 124.0,
 	"furnace": 86.0, "anvil": 46.0, "slag": 52.0, "crucible": 44.0, "basalt": 42.0, "bellows": 62.0,
 	"snow_pine": 62.0, "ice_crystal": 44.0, "snow_lantern": 24.0, "frozen_soldier": 28.0, "bell": 92.0, "torii_snow": 90.0, "snow_rock": 52.0, "throne": 104.0,
+	"silk_tree": 92.0, "silk_hut": 104.0, "mushrooms": 48.0, "great_sword": 82.0, "sword_grave": 58.0, "mine_cart": 58.0,
+	"frost_tree": 40.0, "snow_wagon": 78.0, "ice_cliff": 122.0,
 }
 const LIGHTS := {"lantern": 105.0, "campfire": 125.0, "house_a": 120.0, "house_b": 130.0, "house_c": 120.0, "stall": 90.0,
-	"furnace": 170.0, "crucible": 120.0, "slag": 60.0, "moss_lantern": 100.0, "cocoon": 44.0, "ice_crystal": 90.0, "snow_lantern": 105.0, "throne": 130.0}
-const COLD_LIGHTS := ["shrine", "tower", "moss_lantern", "cocoon", "ice_crystal", "snow_lantern", "throne"]
+	"furnace": 170.0, "crucible": 120.0, "slag": 60.0, "moss_lantern": 100.0, "cocoon": 44.0, "ice_crystal": 90.0, "snow_lantern": 105.0, "throne": 130.0,
+	"silk_tree": 120.0, "silk_hut": 80.0, "mushrooms": 95.0, "great_sword": 150.0, "mine_cart": 70.0, "ice_cliff": 90.0}
+const COLD_LIGHTS := ["shrine", "tower", "moss_lantern", "cocoon", "ice_crystal", "snow_lantern", "throne", "silk_tree", "silk_hut", "mushrooms", "ice_cliff"]
 
 
 func _initialize() -> void:
@@ -224,6 +227,10 @@ func _paint_room(id: String) -> void:
 		_battle_scraps(img, rng, dist)
 	elif ground == "silk":
 		_threads(img, rng)
+	if room.has("zone"):
+		img.convert(Image.FORMAT_RGBA8)
+		for pit: Rect2 in room.get("pits", []):
+			_dig(img, Rect2(pit.position * 0.5, pit.size * 0.5), ground, salt)
 	var err := img.save_png(DIR + "grounds/%s.png" % id)
 	if err != OK:
 		push_error("No se pudo guardar el suelo de %s" % id)
@@ -420,6 +427,58 @@ func _frozen_lake(img: Image, lake: Rect2, light: PackedVector2Array, salt: int)
 			elif k < 0.055:
 				tone -= 1.2  # sombra de la orilla
 			img.set_pixel(x, y, _lit(ramp, tone, light[y * w + x]))
+
+
+# Abre una grieta: contorno de roca rota y pared a la vista por arriba. El hueco queda
+# transparente y overworld.gd pone detras el fondo o la lava. Se pasa un poco del
+# rectangulo que choca, para que el jugador nunca pise el vacio.
+func _dig(img: Image, pit: Rect2, ground: String, salt: int) -> void:
+	var size := img.get_size()
+	var wall: Array[Color] = {"silk": SILK_PATH, "forge": BASALT, "snow": ICE}[ground]
+	var lip: Array[Color] = {"silk": SILK, "forge": IRON_SLAB, "snow": FROST}[ground]
+	# Los lados que dan fuera de la sala no se redondean.
+	var open := pit
+	if pit.position.y <= 0.0:
+		open = open.grow_side(SIDE_TOP, 60.0)
+	if pit.end.y * 2.0 >= size.y * 2.0 - BELOW:
+		open = open.grow_side(SIDE_BOTTOM, 60.0)
+	var half := open.size * 0.5
+	var round_ := minf(minf(half.x, half.y) * 0.75, 30.0)
+	# Cuanto se mete un punto en el hueco (en pixeles); las esquinas van redondeadas.
+	var depth := func(x: float, y: float) -> float:
+		var q := (Vector2(x, y) - open.get_center()).abs() - half + Vector2(round_, round_)
+		var out := q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - round_
+		var chunk := _stones(x, y, 11.0, salt + 31)
+		return -out - 1.0 + 9.0 * (_noise(x * 0.055 + salt, y * 0.055) - 0.45) + 5.0 * (chunk[1] - 0.5)
+	var box := Rect2i(pit.grow(9.0)).intersection(Rect2i(Vector2i.ZERO, size))
+	var tall := 13.0 if ground != "forge" else 7.0
+	for x in range(box.position.x, box.end.x):
+		var run := 0.0  # pixeles desde el borde de arriba
+		for y in range(box.position.y, box.end.y):
+			var d: float = depth.call(x, y)
+			if d <= 0.0:
+				run = 0.0
+				if d > -1.6:
+					img.set_pixel(x, y, lip[5])
+				elif d > -3.2:
+					img.set_pixel(x, y, lip[1])
+				continue
+			run += 1.0
+			var drop := tall + 7.0 * _noise(x * 0.12 + salt, 3.0)
+			if run < drop and y > box.position.y + 1:
+				var tone := 4.4 - 4.2 * run / drop + 1.6 * (_noise(x * 0.4, y * 0.09 + salt) - 0.5)
+				if _noise(x * 0.31 + 5.0, 1.0) > 0.72:
+					tone -= 1.4  # vetas de la roca
+				var c := wall[clampi(int(tone), 0, 6)]
+				if ground == "forge" and run > drop - 3.0:
+					c = EMBER[2]
+				img.set_pixel(x, y, c)
+			elif ground == "forge" and d < 3.0:
+				img.set_pixel(x, y, EMBER[1] if d < 1.5 else EMBER[3])
+			elif d < 1.6:
+				img.set_pixel(x, y, wall[0])
+			else:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
 
 
 # Hilos de seda tendidos por el suelo y telas pegadas a la tierra.

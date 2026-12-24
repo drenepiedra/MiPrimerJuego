@@ -2,7 +2,7 @@ extends Node
 
 # Capturas de los jefes, las salas, el mapa de las zonas nuevas en plena pelea, en
 # user://pelea_*, paseo_* y hoja_*.png. Ejecutar sin --headless: godot --path . res://tests/zone_shot.tscn
-# (con "-- madre_seda" al final, solo ese jefe; "paseo" y "mapa" para lo demas)
+# (con "-- madre_seda" al final, solo ese jefe; "paseo", "mapa" y "salas" para lo demas)
 
 const Rooms := preload("res://rooms.gd")
 # jefe -> [sala, sitio del jefe, sitio del jugador, [estado, animacion, segundos, cuando se retrata]...]
@@ -40,6 +40,19 @@ func _ready() -> void:
 		await get_tree().create_timer(WALKS[id][1]).timeout
 		main.hud.hide_message()
 		await _shot("paseo_%s" % id)
+	if "salas" in only:  # cada sala entera, para revisar el escenario
+		for boss in FIGHTS:
+			main.set_flag(main.BOSSES[boss]["seen"])
+		for id in Rooms.ROOMS.keys().filter(func(id: String) -> bool: return Rooms.ROOMS[id].has("zone")):
+			main._enter_room(id, WALKS.get(id, [Vector2(420, 480)])[0])
+			main.player.hide()
+			main.camera.top_level = true
+			main.camera.limit_enabled = false
+			main.camera.global_position = main.Arena.size * 0.5
+			main.camera.zoom = Vector2.ONE * minf(1280.0 / main.Arena.size.x, 720.0 / main.Arena.size.y)
+			await get_tree().create_timer(0.2).timeout
+			main.hud.hide_message()
+			await _shot("sala_%s" % id)
 	if only.is_empty() or "mapa" in only:
 		main.world_data["visited"] = Rooms.ROOMS.keys()
 		main.world_data["flags"]["muro_roto"] = true

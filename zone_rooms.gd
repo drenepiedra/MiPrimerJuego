@@ -21,9 +21,9 @@ const ROOMS := {
 		"title": "La Linde Blanca", "zone": "bosque", "ground": "silk", "size": Vector2(1700, 850), "map": Rect2(2, 20, 18, 10),
 		"exits": [{"side": "w", "at": 420.0, "to": "barranco"}, {"side": "e", "at": 430.0, "to": "capullos"}],
 		"props": [
-			["bamboo", 260, 250], ["bamboo", 420, 210, 0, true], ["bamboo", 700, 240], ["webbed_bamboo", 960, 250], ["bamboo", 1240, 220, 0, true],
+			["bamboo", 200, 240], ["bamboo", 460, 210, 0, true], ["silk_hut", 720, 290], ["webbed_bamboo", 980, 250], ["bamboo", 1240, 220, 0, true],
 			["bamboo", 1480, 260], ["bamboo", 180, 740], ["webbed_bamboo", 520, 760, 0, true], ["bamboo", 860, 780], ["bamboo", 1180, 750, 0, true],
-			["bamboo", 1520, 760], ["torii_silk", 330, 400], ["moss_lantern", 560, 330], ["moss_lantern", 1080, 560], ["cocoon", 800, 330],
+			["bamboo", 1520, 760], ["torii_silk", 330, 400], ["moss_lantern", 560, 330], ["moss_lantern", 1080, 560], ["cocoon", 890, 330], ["mushrooms", 1330, 250], ["mushrooms", 330, 660],
 			["cocoon", 1390, 600, 1], ["stump", 690, 610],
 		],
 		"webs": [Vector2(620, 470), Vector2(1010, 430), Vector2(1300, 340), Vector2(1240, 610)],
@@ -42,9 +42,9 @@ const ROOMS := {
 		],
 		"pits": [Rect2(560, 560, 330, 130)],
 		"props": [
-			["bamboo", 240, 230], ["webbed_bamboo", 520, 230], ["bamboo", 740, 200, 0, true], ["bamboo", 1100, 220], ["webbed_bamboo", 1390, 250, 0, true],
+			["bamboo", 240, 230], ["webbed_bamboo", 520, 230], ["bamboo", 740, 200, 0, true], ["bamboo", 1080, 210], ["silk_tree", 1300, 300], ["webbed_bamboo", 1530, 230, 0, true],
 			["bamboo", 1690, 240], ["bamboo", 200, 830, 0, true], ["bamboo", 1030, 860], ["bamboo", 1350, 850, 0, true], ["webbed_bamboo", 1660, 850],
-			["cocoon", 380, 340], ["cocoon", 450, 370, 1], ["cocoon", 1190, 330, 1], ["cocoon", 1260, 360], ["cocoon", 1330, 330, 1],
+			["cocoon", 380, 340], ["cocoon", 450, 370, 1], ["cocoon", 1150, 340, 1], ["cocoon", 1430, 340], ["mushrooms", 960, 760], ["mushrooms", 1800, 640, 0, true],
 			["cocoon", 410, 730], ["cocoon", 1480, 640, 1], ["cocoon", 1550, 670], ["moss_lantern", 800, 330], ["moss_lantern", 1010, 330],
 			["moss_lantern", 1700, 420], ["stump", 1120, 660],
 		],
@@ -64,8 +64,8 @@ const ROOMS := {
 		],
 		"shrine": Vector2(640, 400),
 		"props": [
-			["moss_lantern", 480, 360], ["moss_lantern", 800, 360], ["moss_lantern", 480, 560], ["moss_lantern", 800, 560], ["bamboo", 240, 300],
-			["bamboo", 1040, 290, 0, true], ["webbed_bamboo", 260, 640, 0, true], ["bamboo", 1060, 650],
+			["moss_lantern", 480, 360], ["moss_lantern", 800, 360], ["moss_lantern", 480, 560], ["moss_lantern", 800, 560], ["silk_tree", 230, 330],
+			["bamboo", 1040, 290, 0, true], ["webbed_bamboo", 260, 640, 0, true], ["bamboo", 1090, 650], ["mushrooms", 380, 300], ["mushrooms", 950, 600],
 		],
 		"lore": [{"at": Vector2(960, 440), "prop": "grave", "text": [
 			["RUECA DE PIEDRA", "Antes de ser la Madre fue hilandera. Tejió los mantos de las seis banderas con sus propias manos."],
@@ -78,7 +78,7 @@ const ROOMS := {
 		"boss": Vector2(1000, 460), "boss_id": "madre_seda",
 		"props": [
 			["loom", 760, 220], ["webbed_bamboo", 360, 220], ["webbed_bamboo", 1160, 230, 0, true], ["bamboo", 1370, 300], ["bamboo", 180, 260, 0, true],
-			["bamboo", 200, 800], ["bamboo", 1360, 810, 0, true], ["cocoon", 1300, 420, 1], ["cocoon", 1340, 640], ["cocoon", 300, 700, 1],
+			["bamboo", 200, 800], ["silk_tree", 1340, 830], ["mushrooms", 480, 800], ["cocoon", 1300, 420, 1], ["cocoon", 1340, 640], ["cocoon", 300, 700, 1],
 			["cocoon", 540, 250], ["cocoon", 960, 260, 1],
 		],
 		"cover": 2,
@@ -90,8 +90,8 @@ const ROOMS := {
 		"pits": [Rect2(500, 190, 330, 120), Rect2(620, 580, 300, 130), Rect2(1370, 420, 150, 220)],
 		"vents": [Vector2(470, 450), Vector2(760, 440), Vector2(1020, 330), Vector2(1240, 560)],
 		"props": [
-			["furnace", 1080, 230], ["basalt", 300, 250], ["basalt", 390, 230, 0, true], ["basalt", 1430, 260], ["basalt", 1540, 300, 0, true],
-			["basalt", 240, 740, 0, true], ["basalt", 480, 760], ["slag", 1260, 330], ["slag", 380, 610], ["anvil", 960, 480], ["crucible", 900, 240],
+			["furnace", 1080, 230], ["basalt", 300, 250], ["basalt", 390, 230, 0, true], ["great_sword", 1400, 300], ["basalt", 1580, 290, 0, true],
+			["basalt", 240, 740, 0, true], ["basalt", 480, 760], ["sword_grave", 1250, 300], ["mine_cart", 360, 640], ["anvil", 960, 480], ["crucible", 900, 240],
 			["basalt", 1540, 760],
 		],
 		"cover": 2,
@@ -111,8 +111,8 @@ const ROOMS := {
 		"hooks": [Vector2(1040, 500), Vector2(1450, 500)],
 		"vents": [Vector2(520, 470), Vector2(780, 560), Vector2(900, 360), Vector2(1600, 420), Vector2(1720, 620)],
 		"props": [
-			["furnace", 320, 260], ["furnace", 900, 250, 0, true], ["furnace", 1660, 250], ["crucible", 470, 260], ["crucible", 1480, 280], ["anvil", 640, 640],
-			["anvil", 1580, 700], ["slag", 800, 780], ["slag", 1840, 760], ["basalt", 180, 840], ["basalt", 1000, 840, 0, true], ["basalt", 1470, 850],
+			["furnace", 320, 260], ["furnace", 900, 250, 0, true], ["great_sword", 1660, 290], ["crucible", 470, 260], ["crucible", 1480, 280], ["anvil", 640, 640],
+			["anvil", 1580, 700], ["sword_grave", 800, 800], ["mine_cart", 1840, 760], ["basalt", 180, 840], ["basalt", 1000, 840, 0, true], ["basalt", 1470, 850],
 			["basalt", 1860, 300, 0, true], ["bellows", 460, 400], ["bellows", 1780, 400, 0, true],
 		],
 		"cover": 3,
@@ -128,7 +128,7 @@ const ROOMS := {
 		"shrine": Vector2(560, 380),
 		"props": [
 			["bellows", 330, 300], ["bellows", 800, 300, 0, true], ["crucible", 420, 240], ["crucible", 700, 240], ["basalt", 220, 560],
-			["basalt", 1040, 240, 0, true], ["anvil", 360, 560], ["slag", 800, 580],
+			["basalt", 1040, 240, 0, true], ["anvil", 360, 560], ["mine_cart", 800, 580], ["sword_grave", 200, 300],
 		],
 		"lore": [{"at": Vector2(960, 540), "prop": "grave", "text": [
 			["LÁPIDA DE HIERRO COLADO", "«Al Maestro le dijeron que sus espadas eran para defender la aldea. Contó las que volvieron: ninguna.»"],
@@ -139,8 +139,8 @@ const ROOMS := {
 		"exits": [{"side": "w", "at": 480.0, "to": "fundicion"}],
 		"boss": Vector2(980, 460), "boss_id": "maestro_yunque",
 		"props": [
-			["furnace", 560, 230], ["furnace", 960, 230, 0, true], ["crucible", 400, 250], ["crucible", 1130, 250], ["bellows", 760, 220], ["basalt", 200, 280],
-			["basalt", 1340, 300, 0, true], ["basalt", 220, 800, 0, true], ["basalt", 1330, 800], ["slag", 1240, 700], ["slag", 380, 730],
+			["furnace", 560, 230], ["furnace", 960, 230, 0, true], ["crucible", 400, 250], ["crucible", 1100, 250], ["bellows", 760, 220], ["basalt", 200, 280],
+			["basalt", 1340, 300, 0, true], ["basalt", 220, 800, 0, true], ["basalt", 1330, 800], ["sword_grave", 1240, 720], ["sword_grave", 380, 740], ["great_sword", 1240, 290],
 		],
 		"cover": 3,
 	},
@@ -150,9 +150,9 @@ const ROOMS := {
 		"exits": [{"side": "s", "at": 850.0, "to": "hilandera"}, {"side": "n", "at": 900.0, "to": "lago"}],
 		"pits": [Rect2(300, 380, 330, 150), Rect2(1130, 330, 300, 150)],
 		"props": [
-			["snow_pine", 220, 260], ["snow_pine", 420, 230, 0, true], ["snow_pine", 640, 260], ["snow_pine", 1160, 230], ["snow_pine", 1440, 250, 0, true],
+			["snow_pine", 220, 260], ["snow_pine", 420, 230, 0, true], ["frost_tree", 640, 270], ["snow_pine", 1160, 230], ["snow_pine", 1440, 250, 0, true],
 			["snow_pine", 200, 740, 0, true], ["snow_pine", 470, 790], ["snow_pine", 1260, 790, 0, true], ["snow_pine", 1530, 720], ["torii_snow", 860, 640],
-			["snow_lantern", 700, 560], ["snow_lantern", 1020, 560], ["snow_rock", 560, 640], ["ice_crystal", 1500, 480], ["frozen_soldier", 1060, 350],
+			["snow_lantern", 700, 560], ["snow_lantern", 1020, 560], ["snow_rock", 560, 640], ["snow_wagon", 1420, 620], ["frost_tree", 340, 740], ["ice_crystal", 1500, 480], ["frozen_soldier", 1060, 350],
 			["frozen_soldier", 720, 330, 1],
 		],
 		"cover": 2,
@@ -169,8 +169,8 @@ const ROOMS := {
 		],
 		"ice": [Rect2(420, 250, 1160, 520)],
 		"props": [
-			["snow_pine", 220, 260], ["snow_pine", 460, 220, 0, true], ["snow_pine", 760, 200], ["snow_pine", 1240, 210, 0, true], ["snow_pine", 1560, 230],
-			["snow_pine", 1800, 260, 0, true], ["snow_pine", 260, 860], ["snow_pine", 1160, 890], ["snow_pine", 1500, 880, 0, true], ["snow_pine", 1820, 840],
+			["snow_pine", 220, 260], ["snow_pine", 460, 220, 0, true], ["ice_cliff", 1000, 220], ["frost_tree", 740, 230], ["snow_pine", 1280, 210, 0, true], ["snow_pine", 1560, 230],
+			["snow_pine", 1800, 260, 0, true], ["snow_pine", 260, 860], ["snow_wagon", 1120, 880], ["snow_pine", 1500, 880, 0, true], ["snow_pine", 1820, 840],
 			["ice_crystal", 760, 420], ["ice_crystal", 1220, 600], ["ice_crystal", 1010, 380], ["frozen_soldier", 900, 640], ["frozen_soldier", 1340, 420, 1],
 			["frozen_soldier", 330, 380], ["snow_rock", 380, 720], ["snow_rock", 1680, 680],
 		],
@@ -187,7 +187,7 @@ const ROOMS := {
 		"shrine": Vector2(640, 470),
 		"props": [
 			["bell", 640, 290], ["snow_lantern", 470, 400], ["snow_lantern", 810, 400], ["snow_pine", 250, 260], ["snow_pine", 1040, 280, 0, true],
-			["snow_pine", 280, 660, 0, true], ["snow_pine", 1040, 660], ["snow_rock", 930, 520],
+			["snow_pine", 280, 660, 0, true], ["snow_pine", 1040, 660], ["snow_rock", 930, 520], ["frost_tree", 400, 300], ["snow_wagon", 1080, 480],
 		],
 		"lore": [{"at": Vector2(860, 610), "prop": "grave", "text": [
 			["PLACA BAJO LA CAMPANA", "«Se toca una vez por cada nombre olvidado.» El badajo está gastado hasta la mitad."],
@@ -200,7 +200,7 @@ const ROOMS := {
 		"ice": [Rect2(300, 270, 800, 420)],
 		"props": [
 			["throne", 700, 220], ["ice_crystal", 440, 240], ["ice_crystal", 960, 240], ["snow_lantern", 540, 230], ["snow_lantern", 860, 230], ["snow_pine", 200, 260],
-			["snow_pine", 1300, 260, 0, true], ["snow_pine", 200, 800, 0, true], ["snow_pine", 1310, 800], ["frozen_soldier", 1180, 340],
+			["frost_tree", 1300, 270], ["snow_pine", 200, 800, 0, true], ["snow_pine", 1310, 800], ["frozen_soldier", 1180, 340],
 			["frozen_soldier", 1230, 620, 1], ["frozen_soldier", 240, 600], ["snow_rock", 420, 760],
 		],
 		"cover": 2,

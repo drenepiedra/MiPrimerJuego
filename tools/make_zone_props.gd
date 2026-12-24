@@ -55,7 +55,6 @@ func _initialize() -> void:
 	_sheet("frozen_soldier", Vector2i(72, 100), range(2), _draw_frozen)
 	_sheet("bell", Vector2i(208, 212), [0], func(_f) -> void: _draw_bell())
 	_sheet("torii_snow", Vector2i(232, 204), [0], func(_f) -> void: _draw_torii(CLOTHS[0], SNOW, false))
-	_sheet("snow_rock", Vector2i(108, 72), [0], func(_f) -> void: _draw_snow_rock())
 	_sheet("throne", Vector2i(248, 216), range(4), func(f) -> void: _draw_throne(f / 4.0))
 	_sheet("ice_shard", Vector2i(48, 24), range(4), func(f) -> void: _draw_shard(f / 4.0))
 	_sheet("silk_ball", Vector2i(40, 32), range(4), func(f) -> void: _draw_silk_ball(f / 4.0))
@@ -584,14 +583,6 @@ func _draw_bell() -> void:
 	_c(Vector2(174, 128), Vector2(146, 128), 4.0, 4.0, WOOD, 0.1)
 	_outline()
 	_cap(SNOW, 12, 0.95, 5)
-
-
-func _draw_snow_rock() -> void:
-	_p([Vector2(6, 66), Vector2(12, 40), Vector2(30, 22), Vector2(52, 26), Vector2(66, 14), Vector2(88, 28), Vector2(102, 66)], COLDSTONE, 13.0, 0.35)
-	_d(Vector2(52, 26), Vector2(46, 60), 0.8, COLDSTONE[0])
-	_d(Vector2(66, 40), Vector2(76, 62), 0.8, COLDSTONE[0])
-	_outline()
-	_cap(SNOW, 15, 1.0, 9)
 
 
 # Trono de hielo de la Dama, con abanico de agujas detras.
