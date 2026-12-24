@@ -11,7 +11,7 @@ del fondo para pasar de piso.
 
 - Salas conectadas más grandes que la pantalla: la cámara sigue al samurái. Se pasa
   de una a otra andando por las aberturas de los bordes.
-- **Mapa** (M): se dibuja solo con las salas que vas pisando.
+- **Mapa** (M): un pergamino pintado con un dibujo de cada lugar. Las nubes tapan lo que aún no has pisado; tu samurái marca dónde estás y la bolsa, dónde caíste.
 - **Santuarios** (aldea y Santuario del Juramento): descansar cura, guarda y hace
   volver a los enemigos. El último donde descansaste arde en azul, con sus estandartes encendidos. Al caer se reaparece en el último, y la mitad de las monedas
   se queda en un fuego azul donde caíste; si caes otra vez antes de recogerla, se pierde.
@@ -175,7 +175,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 - `arena.gd`: tamaño de la sala en la que se juega.
 - `field_enemy.gd`: lancero, arquero, cuervo y capitán. `portaestandarte.gd` y `war_banner.gd`: el jefe del Campo y sus estandartes.
 - `aim_line.gd`, `spear_trap.gd`, `cracked_wall.gd`: avisos de ataque, trampas y muro secreto.
-- `dialogue.gd` / `map_screen.gd`: cuadro de texto y mapa.
+- `dialogue.gd` / `map_screen.gd`: cuadro de texto y mapa. Los dibujos del mapa salen de `tools/make_world_map.gd` (volver a ejecutarlo si cambia el campo "map" de una sala).
 - `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
 - `shop.tscn` / `shop.gd`: panel de la tienda.
 - `action_bar.gd` / `circle_button.gd`: columna de botones redondos de la derecha.
@@ -219,6 +219,7 @@ godot --path . res://tests/enemy_shot.tscn
 godot --path . res://tests/menu_shot.tscn
 godot --path . res://tests/shop_shot.tscn
 godot --path . res://tests/world_shot.tscn
+godot --path . res://tests/map_shot.tscn
 ```
 
 ## Regenerar assets
@@ -279,6 +280,7 @@ godot --headless --path . --script res://tools/make_skeleton_fx.gd
 godot --headless --path . --script res://tools/make_standard_bearer_boss.gd
 godot --headless --path . --script res://tools/make_field_enemies.gd
 godot --headless --path . --script res://tools/make_field_props.gd
+godot --headless --path . --script res://tools/make_world_map.gd
 godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,

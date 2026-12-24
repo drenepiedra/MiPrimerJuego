@@ -1,33 +1,82 @@
 extends CanvasLayer
 
-# Mapa del mundo (M o Back/Select). Solo dibuja las salas que ya se han pisado;
-# de las vecinas que faltan se ve el contorno, y de los secretos, nada.
+# Mapa del mundo (M o Back/Select): un pergamino pintado, con un dibujo de cada
+# lugar en su sitio. Lo que no se ha pisado sigue tapado por las nubes; de los
+# secretos no se ve nada hasta encontrarlos.
+# Los dibujos salen de tools/make_world_map.gd (640x360, a 2x en pantalla).
 
 const Rooms := preload("res://rooms.gd")
-const Catalog := preload("res://catalog.gd")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
+const SCROLL := preload("res://assets/map/scroll.png")
+const SECRET := preload("res://assets/map/secret.png")
+const FLAG := preload("res://assets/map/flag.png")
+const FIRE := preload("res://assets/map/fire.png")
+const SPIRIT := preload("res://assets/map/spirit.png")
+const CROW := preload("res://assets/map/crow.png")
+const SMOKE := preload("res://assets/map/smoke.png")
+const MARKER := preload("res://assets/map/marker.png")
+const PUFF := preload("res://assets/map/puff.png")
+const PURSE := preload("res://assets/map/purse.png")
+
 const PAPER := Rect2(120, 70, 1040, 580)
 const CELL := 12.0
 const ORIGIN := Vector2(184, 146)  # esquina de la casilla 0,0 del mapa
-const INK := Color(0.2, 0.12, 0.13)
-const SEEN := Color(0.6, 0.42, 0.33)
-const SAFE := Color(0.86, 0.6, 0.3)
-const HERE := Color(0.72, 0.2, 0.2)
+const INK := Color(0.15, 0.09, 0.12)
+const CREAM := Color(0.99, 0.94, 0.85)
+const GOLD := Color(0.91, 0.7, 0.29)
+const CLOUD_INK := Color(0.42, 0.27, 0.2)
+const CLOUD_LINE := Color(0.7, 0.55, 0.4)
+const CLOUD_LIGHT := Color(0.95, 0.87, 0.71)
+const CLOUD := Color(0.86, 0.75, 0.59)
+const PUFF_STEP := Vector2(30, 24)
+const PUFF_RADIUS := 38.0
+# Lo que sobresale del sitio de la sala y tambien se destapa con ella.
+const TALL := {
+	"aldea": Rect2(1000, 130, 160, 210),
+	"colina": Rect2(580, 180, 90, 60),
+	"puerta": Rect2(765, 325, 90, 60),
+	"estandarte": Rect2(215, 400, 80, 60),
+}
+# La cordillera del norte y los pinares del sur asoman siempre entre las nubes.
+const HORIZON := [Rect2(120, 70, 1040, 62), Rect2(120, 602, 1040, 56)]
+# Lo que se mueve: [dibujo, sala, x, y de los pies (de 0 a 1)].
+const MOVING := [
+	["fire", "carros", 0.12, 0.36], ["fire", "carros", 0.35, 0.42], ["fire", "carros", 0.84, 0.82],
+	["smoke", "carros", 0.78, 0.55], ["smoke", "aldea", 0.52, 0.02], ["smoke", "aldea", 0.09, 0.04],
+	["spirit", "santuario", 0.41, 0.66], ["spirit", "santuario", 0.59, 0.66],
+	["spirit", "aldea", 0.52, 0.86], ["spirit", "aldea", 0.6, 0.86],
+]
+const SHEETS := {"fire": [FIRE, 6], "spirit": [SPIRIT, 6], "smoke": [SMOKE, 8]}
 
 var _world: Dictionary
 var _room := ""
 var _at := Vector2.ZERO
+var _land: Control
 var _canvas: Control
+var _banks: Array = []  # bancos de nubes, de atras a delante; cada bola: [centro, desfase, voluta]
 var _time := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 19
+	var back := Control.new()
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	back.draw.connect(func() -> void:
+		back.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.01, 0.03, 0.78))
+		back.draw_texture_rect(SCROLL, Rect2(0, 0, 1280, 720), false))
+	add_child(back)
+	# Las nubes y lo que se mueve se cortan en el borde del papel.
+	_land = Control.new()
+	_land.position = PAPER.position
+	_land.size = PAPER.size
+	_land.clip_contents = true
+	_land.draw.connect(_draw_land)
+	add_child(_land)
 	_canvas = Control.new()
 	_canvas.theme = THEME
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_canvas.draw.connect(_draw_map)
+	_canvas.draw.connect(_draw_signs)
 	add_child(_canvas)
 
 
@@ -36,6 +85,7 @@ func open(world_data: Dictionary, room: String, at: Vector2) -> void:
 	_world = world_data
 	_room = room
 	_at = at
+	_place_clouds()
 	get_tree().paused = true
 
 
@@ -45,6 +95,9 @@ func close() -> void:
 
 
 func _process(delta: float) -> void:
+	# El paisaje se anima a 15 fotogramas: es pixel art y asi pesa menos.
+	if int((_time + delta) * 15.0) != int(_time * 15.0):
+		_land.queue_redraw()
 	_time += delta
 	_canvas.queue_redraw()
 
@@ -68,93 +121,176 @@ static func room_rect(id: String) -> Rect2:
 	return Rect2(ORIGIN + cells.position * CELL, cells.size * CELL)
 
 
-func _draw_map() -> void:
-	_canvas.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.01, 0.03, 0.7))
-	# Pergamino con el borde gastado, a saltos de 4 px.
-	_canvas.draw_rect(PAPER.grow(4), INK)
-	_canvas.draw_rect(PAPER, Color(0.8, 0.69, 0.53))
-	for i in 130:
-		var bite := 4.0 * (1 + int(3.0 * absf(sin(i * 12.9))))
-		var x := PAPER.position.x + i * 8.0
-		_canvas.draw_rect(Rect2(x, PAPER.position.y, 8, bite), Color(0.68, 0.55, 0.41))
-		_canvas.draw_rect(Rect2(x, PAPER.end.y - bite, 8, bite), Color(0.64, 0.51, 0.38))
-	_text("EL CAMPO DE LAS BANDERAS ROTAS", Vector2(160, 112), 24, INK)
-	_text("CERRAR  [M/B]", Vector2(1010, 634), 14, INK)
-
-	var visited: Array = _world.get("visited", [])
-	var flags: Dictionary = _world.get("flags", {})
-	for id in Rooms.ROOMS:
-		if id in visited:
-			for exit in Rooms.ROOMS[id]["exits"]:
-				if exit["to"] != "" and (not exit.get("secret", false) or flags.has(exit["needs"])):
-					_draw_path(id, exit)
-	for id in Rooms.ROOMS:
-		if id in visited:
-			_draw_room(id)
-	var here := room_rect(_room)
-	var spot := (here.position + here.size * _at.clamp(Vector2(0.1, 0.15), Vector2(0.9, 0.85))).snapped(Vector2(2, 2))
-	if fmod(_time, 0.8) < 0.55:
-		_canvas.draw_rect(Rect2(spot - Vector2(7, 7), Vector2(14, 14)), Color(0.98, 0.94, 0.84))
-		_canvas.draw_rect(Rect2(spot - Vector2(5, 5), Vector2(10, 10)), HERE)
-	var lost: Dictionary = _world.get("lost", {})
-	if not lost.is_empty() and lost["room"] in visited:
-		_icon("magnet", room_rect(lost["room"]).get_center() + Vector2(24, 14))
+func _seen(id: String) -> bool:
+	return id in _world.get("visited", [])
 
 
-func _draw_path(id: String, exit: Dictionary) -> void:
-	var to: String = exit["to"]
-	var from := _door(id, exit)
-	var end := _door(to, Rooms.exit_of(to, id))
-	var out := -Rooms.inward(exit["side"])
-	# Puertas enfrentadas pero desalineadas: el codo va a mitad de camino.
-	var half := from.lerp(end, 0.5)
-	var points := [from, Vector2(half.x, from.y), Vector2(half.x, end.y), end] if out.x != 0.0 \
-		else [from, Vector2(from.x, half.y), Vector2(end.x, half.y), end]
-	for i in points.size() - 1:
-		_canvas.draw_line(points[i], points[i + 1], INK, 8.0)
-	if not to in _world.get("visited", []):
-		var r := room_rect(to)
-		for side in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.position.x, r.end.y), r.end],
-				[r.position, Vector2(r.position.x, r.end.y)], [Vector2(r.end.x, r.position.y), r.end]]:
-			_canvas.draw_dashed_line(side[0], side[1], Color(INK, 0.55), 2.0, 8.0)
-		_text("?", r.get_center() + Vector2(-6, 9), 24, Color(INK, 0.6))
+# Una salida secreta no cuenta hasta que se abre.
+func _known(exit: Dictionary) -> bool:
+	return not exit.get("secret", false) or _world.get("flags", {}).has(exit["needs"])
 
 
 func _door(id: String, exit: Dictionary) -> Vector2:
 	var rect := room_rect(id)
-	return (rect.position + rect.size * Rooms.exit_point(id, exit) / Rooms.ROOMS[id]["size"]).round()
+	return rect.position + rect.size * Rooms.exit_point(id, exit) / Rooms.ROOMS[id]["size"]
 
 
-func _draw_room(id: String) -> void:
+# -------------------------------------------------------------------- nubes
+# Reparte bolas de nube por todo el papel menos por donde ya se ha estado.
+func _place_clouds() -> void:
+	var open_rects: Array[Rect2] = []
+	open_rects.assign(HORIZON)
+	var signs: Array[Vector2] = []
+	var open_roads: Array = []
+	for id in Rooms.ROOMS:
+		if not _seen(id):
+			continue
+		open_rects.append(room_rect(id).grow_individual(4, 22, 4, 8))
+		if TALL.has(id):
+			open_rects.append(TALL[id])
+		for exit in Rooms.ROOMS[id]["exits"]:
+			if not _known(exit):
+				continue
+			var from := _door(id, exit)
+			var out := -Rooms.inward(exit["side"])
+			if exit["to"] == "":
+				open_roads.append([from, from + out * 40.0, 14.0])
+			elif _seen(exit["to"]):
+				open_roads.append([from, _door(exit["to"], Rooms.exit_of(exit["to"], id)), 0.0])
+			else:
+				open_roads.append([from, from + out * 14.0, 14.0])
+				signs.append(room_rect(exit["to"]).get_center())
+	_banks.clear()
+	var rows := int(PAPER.size.y / PUFF_STEP.y) + 3
+	var columns := int(PAPER.size.x / PUFF_STEP.x) + 3
+	for k in rows / 3 + 3:
+		_banks.append([])
+	for j in rows:
+		for i in columns:
+			var n := absi(hash(Vector2i(i, j)))
+			var jitter := Vector2(n % 17 - 8, (n / 17) % 13 - 6)
+			var c := PAPER.position + Vector2(i - 1 + 0.5 * (j % 2), j - 1) * PUFF_STEP + jitter
+			var gap := INF
+			for r in open_rects:
+				gap = minf(gap, c.distance_to(c.clamp(r.position, r.end)))
+			for road in open_roads:
+				gap = minf(gap, c.distance_to(Geometry2D.get_closest_point_to_segment(c, road[0], road[1])) + road[2])
+			if gap > PUFF_RADIUS:
+				# Lejos de los claros alguna voluta adorna la nube.
+				var curl := 1 + n % 2 if gap > PUFF_RADIUS + 26.0 and n % 11 == 0 else 0
+				for sign_ in signs:
+					if c.distance_to(sign_) < 60.0:
+						curl = 0
+				var bank := int((j + 1.6 + 1.6 * sin(i * 0.55 + j * 0.2)) / 3.0)
+				_banks[bank].append([(c - PAPER.position).snapped(Vector2(2, 2)), (n % 628) / 100.0, curl])
+
+
+func _draw_land() -> void:
+	var offset := -PAPER.position
+	for id in Rooms.ROOMS:
+		if not _seen(id):
+			continue
+		for exit in Rooms.ROOMS[id]["exits"]:
+			if exit.get("secret", false) and _known(exit):
+				_land.draw_texture_rect(SECRET, Rect2(offset, Vector2(1280, 720)), false)
+	for i in MOVING.size():
+		var m: Array = MOVING[i]
+		if _seen(m[1]):
+			var sheet: Array = SHEETS[m[0]]
+			_sprite(sheet[0], sheet[1], int(_time * 8.0 + i * 2.6), _spot(m[1], Vector2(m[2], m[3])) + offset)
+	if _seen("estandarte"):
+		var fallen: bool = _world.get("flags", {}).has("portaestandarte")
+		_sprite(FLAG, 7, 6 if fallen else int(_time * 6.0) % 6, _spot("estandarte", Vector2(0.62, 0.52)) + offset)
+	# Contorno de tinta de toda la nube y encima cada banco, con su filo de luz.
+	for bank in _banks:
+		for p in bank:
+			_puff(p, 0, Vector2(0, 2), 4.0, CLOUD_INK)
+	for bank in _banks:
+		for p in bank:
+			_puff(p, 0, Vector2(0, -2), 0.0, CLOUD_LINE)
+		for p in bank:
+			_puff(p, 0, Vector2.ZERO, 0.0, CLOUD_LIGHT)
+		for p in bank:
+			_puff(p, 0, Vector2(0, 6), 0.0, CLOUD)
+		for p in bank:
+			if p[2] > 0:
+				_puff(p, p[2], Vector2.ZERO, 0.0, Color.WHITE)
+	if _seen("colina"):
+		for i in 5:
+			var a := _time * (0.5 + i * 0.07) + i * 1.9
+			var at := _spot("colina", Vector2(0.5, -0.2)) + Vector2(cos(a) * (50.0 + i * 13.0), sin(a) * 18.0 - i * 5.0)
+			_sprite(CROW, 4, int(_time * 7.0) + i, at + offset, sin(a) > 0.0)
+
+
+func _puff(p: Array, frame: int, offset: Vector2, grow: float, tint: Color) -> void:
+	var drift := Vector2(sin(_time * 0.5 + p[1]) * 3.0, cos(_time * 0.4 + p[1]) * 2.0).snapped(Vector2(2, 2))
+	var box := Rect2(p[0] + drift + offset - Vector2(44, 44), Vector2(88, 88)).grow(grow)
+	_land.draw_texture_rect_region(PUFF, box, Rect2(frame * 44, 0, 44, 44), tint)
+
+
+func _spot(id: String, at: Vector2) -> Vector2:
 	var rect := room_rect(id)
-	var data: Dictionary = Rooms.ROOMS[id]
-	_canvas.draw_rect(rect.grow(4), INK)
-	_canvas.draw_rect(rect, SAFE if data.has("shrine") else SEEN)
-	_canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), Color(1, 1, 1, 0.16))
+	return (rect.position + rect.size * at).snapped(Vector2(2, 2))
+
+
+# Fotograma de una tira, con los pies en `foot`.
+func _sprite(sheet: Texture2D, frames: int, frame: int, foot: Vector2, flip := false) -> void:
+	var size := Vector2(sheet.get_width() / float(frames), sheet.get_height())
+	var box := Rect2((foot - Vector2(size.x, size.y * 2.0)).snapped(Vector2(2, 2)), size * 2.0)
+	if flip:
+		box.size.x = -box.size.x
+	_land.draw_texture_rect_region(sheet, box, Rect2(Vector2(posmod(frame, frames) * size.x, 0), size))
+
+
+# ------------------------------------------------------------------- letreros
+func _draw_signs() -> void:
+	_plaque("EL CAMPO DE LAS BANDERAS ROTAS", Vector2(640, 62), 24, GOLD)
+	_plaque("CERRAR  [M/B]", Vector2(1040, 666), 16, CREAM)
+	for id in Rooms.ROOMS:
+		if not _seen(id):
+			continue
+		for exit in Rooms.ROOMS[id]["exits"]:
+			var to: String = exit["to"]
+			if to != "" and not _seen(to) and _known(exit):
+				var at := room_rect(to).get_center() + Vector2(-8, 14)
+				_text("?", at, 40, CLOUD_INK)
+	for id in Rooms.ROOMS:
+		if _seen(id):
+			var rect := room_rect(id)
+			_plaque(Rooms.ROOMS[id]["title"], Vector2(rect.get_center().x, rect.end.y + 12), 16, GOLD if id == _room else CREAM)
+	if _seen(Rooms.START):
+		_plaque("La Torre", _spot(Rooms.START, Vector2(0.8, 0.02)), 16, CREAM)
+	var lost: Dictionary = _world.get("lost", {})
+	if not lost.is_empty() and _seen(lost["room"]):
+		var bob := 2.0 * roundf(sin(_time * 4.0))
+		var at := _spot(lost["room"], Vector2(0.82, 0.62)) + Vector2(0, bob)
+		_canvas.draw_texture_rect(PURSE, Rect2(at - Vector2(18, 36), Vector2(36, 36)), false)
+	_draw_player()
+
+
+func _draw_player() -> void:
+	var foot := _spot(_room, _at.clamp(Vector2(0.1, 0.3), Vector2(0.9, 0.9)))
+	# Aro a los pies que late, para encontrarse de un vistazo.
+	var beat := fmod(_time, 1.2) / 1.2
+	var ring := PackedVector2Array()
+	for i in 25:
+		ring.append((foot + Vector2.from_angle(i * TAU / 24.0) * Vector2(18, 8) * (0.7 + beat)).snapped(Vector2(2, 2)))
+	_canvas.draw_polyline(ring, Color(1.0, 0.9, 0.55, 1.0 - beat), 2.0)
+	var frame := int(_time * 2.5) % 2
+	_canvas.draw_texture_rect_region(MARKER, Rect2(foot - Vector2(26, 58), Vector2(52, 64)), Rect2(frame * 26, 0, 26, 32))
+
+
+# Tablilla oscura con remates dorados, centrada en `center`.
+func _plaque(text: String, center: Vector2, font_size: int, color: Color) -> void:
 	var font := THEME.default_font
-	var words: PackedStringArray = data["title"].split(" ")
-	var lines := [""]
-	for word in words:
-		var tried: String = (lines[-1] + " " + word).strip_edges()
-		if font.get_string_size(tried, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x > rect.size.x - 10 and lines[-1] != "":
-			lines.append(word)
-		else:
-			lines[-1] = tried
-	var y := rect.position.y + 20
-	for text in lines:
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		_text(text, Vector2(rect.get_center().x - w * 0.5, y).round(), 13, Color(0.99, 0.94, 0.85))
-		y += 15
-	if data.has("shrine"):
-		_icon("nova", Vector2(rect.end.x - 18, rect.end.y - 18))
-	if data.has("tower"):
-		_text("TORRE", Vector2(rect.position.x + 10, rect.end.y - 12), 13, HERE.darkened(0.3))
-	if data.has("boss") and _world.get("flags", {}).has("portaestandarte"):
-		_icon("sword", Vector2(rect.end.x - 18, rect.end.y - 18))
-
-
-func _icon(icon_name: String, center: Vector2) -> void:
-	_canvas.draw_texture_rect_region(Catalog.ICON_SHEET, Rect2((center - Vector2(12, 12)).round(), Vector2(24, 24)), Catalog.icon_rect(icon_name))
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var box := Rect2((center - Vector2(w * 0.5 + 10, font_size * 0.5 + 3)).snapped(Vector2(2, 2)), Vector2(snappedf(w + 20, 2.0), font_size + 6))
+	_canvas.draw_rect(box.grow_individual(2, -2, 2, -2), INK)
+	_canvas.draw_rect(box, INK)
+	_canvas.draw_rect(Rect2(box.position + Vector2(2, 2), Vector2(box.size.x - 4, 2)), Color(0.36, 0.22, 0.22))
+	for x in [box.position.x - 2, box.end.x - 2]:
+		_canvas.draw_rect(Rect2(x, box.get_center().y - 4, 4, 8), GOLD)
+	_text(text, Vector2(box.get_center().x - w * 0.5, box.end.y - font_size * 0.32).round(), font_size, color)
 
 
 func _text(text: String, at: Vector2, font_size: int, color: Color) -> void:
