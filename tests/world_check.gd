@@ -4,6 +4,8 @@ extends Node
 # monedas perdidas, muro secreto, garfio, jefe, ida y vuelta a la torre y guardado.
 # Ejecutar: godot --headless --path . res://tests/world_check.tscn
 
+const FEET_UP := 44.0  # el jugador queda justo detras de la base
+
 var main
 var player
 var failed := 0
@@ -111,6 +113,23 @@ func _ready() -> void:
 				if r.grow(12.0).has_point(Vector2(foe[1], foe[2])):
 					stuck = true
 		check(not stuck, "%s: entradas y enemigos despejados" % id)
+
+	# Lo que tapa al jugador se aclara; por delante o al lado se ve entero.
+	main._enter_room("puerta", Vector2(1150, 390))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(false)
+	for prop in main.PROPS:
+		var spot := Vector2(640, 400)
+		var s: Sprite2D = main._prop(prop, spot, 0, false, false)
+		var high: float = s.get_rect().size.y
+		player.global_position = spot + Vector2(0, -FEET_UP - main.PROPS[prop].get("base", Vector2.ZERO).y)
+		await wait(0.3)
+		if high >= 90.0:
+			check(s.self_modulate.a < 0.5, "%s se aclara al pasar por detras" % prop)
+		player.global_position = spot + Vector2(0, 10)
+		await wait(0.3)
+		check(s.self_modulate.a == 1.0, "%s se ve entero por delante" % prop)
+		s.hide()
 
 	# Enemigos vencidos: no vuelven hasta descansar.
 	main._enter_room("puerta", Vector2(1150, 390))
