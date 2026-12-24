@@ -204,7 +204,7 @@ func _enter_room(id: String, at: Vector2) -> void:
 	boss_enemy = null
 	hud.hide_boss()
 	hud.hide_message()
-	for group in ["enemies", "pickups", "projectiles", "hazards", "dash_ghosts"]:
+	for group in ["enemies", "pickups", "projectiles", "hazards", "dash_ghosts", "fx"]:
 		for node in get_tree().get_nodes_in_group(group):
 			node.queue_free()
 	if _room_root:

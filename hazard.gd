@@ -14,6 +14,17 @@ extends Node2D
 #    Las hojas de estos dos salen de tools/make_skeleton_fx.gd.
 #  - "leap": diana donde va a caer el salto del Esqueleto; el golpe lo da al aterrizar.
 
+const Fx := preload("res://fx.gd")  # hojas de tools/export_fx.mjs
+const VORTEX_RADIUS := 57.0  # radio de cada hoja a tamaño natural
+const CRYSTAL_RING_RADIUS := 104.0
+const CRYSTAL_TIME := 0.8
+const PORTAL_BIG_FROM := 50.0  # a partir de este radio, la hoja grande
+# Espada de luz del Ángel: hoja creada con tools/make_light_sword.gd.
+const SWORD_TEX := preload("res://assets/projectiles/light_sword.png")
+const SWORD_CELL := Vector2(128, 40)
+const SWORD_FRAMES := 4
+const SWORD_CUT_LENGTH := 150.0
+const SWORD_TIME := 0.4
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 # Fuego de la Bestia: hojas creadas con tools/make_beast_fire.gd.
 const FLAME_TEX := preload("res://assets/environment/fire_eruption.png")
@@ -78,7 +89,6 @@ var _tick_t := 0.0
 var _erupted := false
 var _phase := 0.0
 var _seed := 0
-var _spikes: Array = []
 var _glow: Sprite2D
 var _air: Node2D  # lo que va por encima de los personajes
 
@@ -88,6 +98,7 @@ func _ready() -> void:
 	z_index = 0
 	_phase = randf() * TAU
 	_seed = int(absf(global_position.x) * 13.0 + absf(global_position.y) * 7.0) + 11
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_glow = Sprite2D.new()
 	_glow.texture = GLOW_TEX
 	_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -105,10 +116,6 @@ func _ready() -> void:
 			_glow.position = Vector2(0, 8)
 			_glow.scale = Vector2.ONE * (radius / 19.0)
 			_glow.modulate = Color(color.r, color.g, color.b, 0.45)
-			if variant == "crystal":
-				_build_spikes()
-			else:
-				texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		"portal":
 			_glow.position = Vector2(0, 6)
 			_glow.scale = Vector2.ONE * (radius / 22.0)
@@ -121,7 +128,6 @@ func _ready() -> void:
 			_glow.position = STRIKE_FEET
 			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 16.0)
 			_glow.modulate = Color(1.0, 0.3, 0.18, 0.0)
-			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			_air = Node2D.new()
 			_air.z_index = 5
 			_air.draw.connect(_draw_strike_air)
@@ -130,31 +136,14 @@ func _ready() -> void:
 			_glow.position = Vector2(0, 6)
 			_glow.scale = Vector2.ONE * (radius / 24.0)
 			_glow.modulate = Color(color.r, color.g, color.b, 0.35)
-			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		"bones":
 			_glow.position = STRIKE_FEET
 			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 14.0)
 			_glow.modulate = Color(color, 0.0)
-			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		"leap":
 			_glow.position = STRIKE_FEET
 			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 16.0)
 			_glow.modulate = Color(1.0, 0.3, 0.18, 0.0)
-			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-
-
-func _build_spikes() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _seed
-	for i in 9:
-		var sp := {
-			"pos": Vector2(rng.randf_range(-radius * 0.58, radius * 0.58), rng.randf_range(-radius * 0.22, radius * 0.28)),
-			"h": rng.randf_range(radius * 0.62, radius * 1.25),
-			"w": rng.randf_range(radius * 0.11, radius * 0.2),
-			"lean": rng.randf_range(-0.32, 0.32),
-		}
-		_spikes.append(sp)
-	_spikes.sort_custom(func(a, b): return float(a["pos"].y) > float(b["pos"].y))
 
 
 func _process(delta: float) -> void:
@@ -164,7 +153,7 @@ func _process(delta: float) -> void:
 	_phase += delta
 	match mode:
 		"eruption":
-			var total := delay + (0.5 if variant == "crystal" else FLAME_TIME)
+			var total := delay + (CRYSTAL_TIME if variant == "crystal" else FLAME_TIME)
 			if _age < delay:
 				_glow.modulate.a = 0.22 + 0.22 * (0.5 + 0.5 * sin(_age * 20.0))
 			else:
@@ -198,7 +187,7 @@ func _process(delta: float) -> void:
 				queue_free()
 				return
 		"sword":
-			var total := delay + 0.34
+			var total := delay + SWORD_TIME
 			if _age < delay:
 				_glow.modulate.a = 0.28 + 0.22 * (0.5 + 0.5 * sin(_age * 22.0))
 			else:
@@ -306,83 +295,49 @@ func _draw() -> void:
 # ---------------------------------------------------------------- VÓRTICE TÓXICO
 func _draw_vortex() -> void:
 	var total := delay + duration
-	var a := 1.0
 	var prog := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
-	var active := _age >= delay
-	if not active:
-		a = 0.4 + 0.6 * prog
-	elif _age > total:
-		a = clampf(1.0 - (_age - total) / 0.28, 0.0, 1.0)
-	draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.58))
-	var pulse := 1.0 + 0.03 * sin(_phase * 7.0)
-	var rr := radius * pulse
-	if not active:
-		# Telegrafía: anillo de peligro + relleno que crece.
-		draw_circle(Vector2.ZERO, radius, Color(color.r, color.g, color.b, 0.08 * a))
-		draw_circle(Vector2.ZERO, radius * prog * 0.96, Color(color.r, color.g, color.b, 0.22 * a))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(color.r, color.g, color.b, 0.95 * a), 4.0, true)
-		draw_arc(Vector2.ZERO, radius * 0.55, -PI * 0.5, -PI * 0.5 + TAU * prog, 32, Color(0.85, 1.0, 0.72, 0.9 * a), 3.0, true)
-	else:
-		draw_circle(Vector2.ZERO, rr, Color(color.r, color.g, color.b, 0.27 * a))
-		draw_circle(Vector2.ZERO, rr * 0.66, Color(0.72, 1.0, 0.55, 0.18 * a))
-		draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(0.62, 1.0, 0.55, 0.95 * a), 5.0, true)
-		draw_arc(Vector2.ZERO, rr * 0.84, _phase * 2.2, _phase * 2.2 + 2.0, 20, Color(0.85, 1.0, 0.7, 0.85 * a), 3.0, true)
-		draw_arc(Vector2.ZERO, rr * 0.84, _phase * 2.2 + PI, _phase * 2.2 + PI + 2.0, 20, Color(0.85, 1.0, 0.7, 0.85 * a), 3.0, true)
-		for i in 3:
-			var start := _phase * (2.4 + float(i) * 0.5) + float(i) * TAU / 3.0
-			draw_arc(Vector2.ZERO, rr * (0.66 - float(i) * 0.16), start, start + 1.7, 16, Color(0.82, 1.0, 0.66, 0.9 * a), 3.0, true)
-		for i in 6:
-			var ang := -_phase * 1.8 + float(i) * TAU / 6.0
-			var rd := rr * (0.42 + 0.14 * float(i % 3))
-			var p := Vector2(cos(ang), sin(ang)) * rd
-			draw_circle(p, 3.0 + 0.8 * sin(_phase * 6.0 + float(i)), Color(0.88, 1.0, 0.75, 0.9 * a))
-		draw_circle(Vector2.ZERO, rr * 0.16, Color(0.92, 1.0, 0.82, 0.55 * a))
+	var a := clampf(1.0 - (_age - total) / 0.28, 0.0, 1.0)
+	var sc := radius / VORTEX_RADIUS
+	if _age < delay:
+		# El remolino asoma en el centro y crece hasta el borde marcado.
+		a = 0.35 + 0.3 * prog
+		sc *= 0.25 + 0.75 * prog
+		_draw_warning(prog, 0.58)
+	draw_set_transform(Vector2(0, 10), 0.0, Vector2(sc, sc))
+	Fx.draw_frame(self, "vortex", Fx.frame_at("vortex", _phase), Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# Borde de la zona de peligro a puntos gruesos, que giran y se cierran.
+func _draw_warning(prog: float, squash: float) -> void:
+	var center := Vector2(0, 10)
+	var blink := 0.65 + 0.35 * sin(_age * lerpf(10.0, 26.0, prog))
+	var dots := int(radius * 0.8)
+	for i in dots:
+		if i % 6 > 3 and prog < 0.75:
+			continue
+		var spoke := Vector2.from_angle(TAU * i / dots + _age * 1.2) * Vector2(1.0, squash)
+		_draw_dot(center + spoke * radius, 4.0, Color(color, blink))
+		if i % 2 == 0:
+			_draw_dot(center + spoke * radius * prog, 2.0, Color(color.lightened(0.6), 0.8))
+
+
+func _draw_dot(at: Vector2, side: float, tint: Color) -> void:
+	draw_rect(Rect2((at - Vector2(side, side) * 0.5).snapped(Vector2(2, 2)), Vector2(side, side)), tint)
 
 
 # ---------------------------------------------------------------- ERUPCIÓN DE CRISTAL
 func _draw_crystal_eruption() -> void:
 	var t := _age - delay
 	if t < 0.0:
-		var prog := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
-		var pulse := 0.5 + 0.5 * sin(_age * 22.0)
-		draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.56))
-		draw_circle(Vector2.ZERO, radius, Color(color.r, color.g, color.b, 0.12 + 0.12 * prog))
-		draw_circle(Vector2.ZERO, radius * prog, Color(color.r, color.g, color.b, 0.2))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 56, Color(color.r, color.g, color.b, 0.75 + 0.25 * pulse), 4.0, true)
-		draw_arc(Vector2.ZERO, radius * (0.3 + 0.7 * prog), 0.0, TAU, 40, Color(1.0, 0.85, 1.0, 0.6), 2.0, true)
-		for i in 4:
-			var ang := _age * 3.0 + float(i) * TAU / 4.0
-			var p0 := Vector2(cos(ang), sin(ang)) * radius
-			draw_line(p0 * 0.78, p0, Color(1.0, 0.8, 0.98, 0.8), 3.0, true)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_draw_warning(_age / maxf(delay, 0.01), 0.42)
 		return
-	var fade := clampf(1.0 - (t - 0.24) / 0.26, 0.0, 1.0)
-	var rise := clampf(t / 0.09, 0.0, 1.0)
-	draw_set_transform(Vector2(0, 12), 0.0, Vector2(1.0, 0.56))
-	draw_circle(Vector2.ZERO, radius * (0.55 + 0.45 * rise), Color(1.0, 0.62, 0.95, 0.34 * fade))
-	draw_arc(Vector2.ZERO, radius * (0.8 + 0.25 * rise), 0.0, TAU, 56, Color(1.0, 0.72, 0.98, 0.9 * fade), 5.0, true)
+	var sc := radius / CRYSTAL_RING_RADIUS
+	draw_set_transform(Vector2(0, 10), 0.0, Vector2(sc, sc * 1.25))
+	Fx.draw_frame(self, "crystal_ring", Fx.frame_at("crystal_ring", t))
+	draw_set_transform(Vector2(0, 16), 0.0, Vector2(sc, sc) * 1.35)
+	Fx.draw_frame(self, "crystal", Fx.frame_at("crystal", t))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if fade <= 0.0 or rise <= 0.08:
-		return
-	for sp in _spikes:
-		var base: Vector2 = sp["pos"]
-		var h: float = float(sp["h"]) * rise
-		var w: float = float(sp["w"])
-		var lean: float = float(sp["lean"])
-		var tip := base + Vector2(lean * h, -h)
-		var mid_l := base + Vector2(-w * 0.55 + lean * h * 0.45, -h * 0.55)
-		var mid_r := base + Vector2(w * 0.55 + lean * h * 0.45, -h * 0.5)
-		var poly := PackedVector2Array([
-			base + Vector2(-w, 0), mid_l, tip, mid_r, base + Vector2(w, 0),
-		])
-		draw_colored_polygon(poly, Color(1.0, 0.42, 0.88, fade))
-		draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2], poly[3], poly[4]]), Color(0.42, 0.08, 0.42, fade), 2.0, true)
-		var inner := PackedVector2Array([
-			base + Vector2(-w * 0.3, -h * 0.05), base + Vector2(-w * 0.05, -h * 0.68), tip,
-		])
-		draw_colored_polygon(inner, Color(1.0, 0.86, 1.0, 0.9 * fade))
-		draw_circle(base + Vector2(0, 2), w * 0.9, Color(0.95, 0.55, 1.0, 0.55 * fade))
 
 
 # ---------------------------------------------------------------- ERUPCIÓN DE FUEGO
@@ -444,66 +399,46 @@ func _draw_strike_air() -> void:
 # ---------------------------------------------------------------- PORTAL
 func _draw_portal() -> void:
 	var grow := clampf(_age / 0.16, 0.0, 1.0)
-	var fade := clampf((duration - _age) / 0.26, 0.0, 1.0)
-	var a := grow * fade
-	var sc := 0.35 + 0.65 * grow
-	draw_set_transform(Vector2(0, 6), 0.0, Vector2(sc, sc * 0.74))
-	# Fondo oscuro del portal.
-	draw_circle(Vector2.ZERO, radius * 0.8, Color(0.06, 0.02, 0.12, 0.92 * a))
-	draw_arc(Vector2.ZERO, radius * 0.86, 0.0, TAU, 44, Color(color.r, color.g, color.b, 0.95 * a), 6.0, true)
-	draw_arc(Vector2.ZERO, radius * 1.0, _phase * 2.6, _phase * 2.6 + 2.0, 22, Color(0.86, 0.72, 1.0, 0.9 * a), 4.0, true)
-	draw_arc(Vector2.ZERO, radius * 1.0, _phase * 2.6 + PI, _phase * 2.6 + PI + 2.0, 22, Color(0.86, 0.72, 1.0, 0.9 * a), 4.0, true)
-	for i in 3:
-		var st := -_phase * (2.2 + float(i) * 0.6) + float(i) * TAU / 3.0
-		draw_arc(Vector2.ZERO, radius * (0.56 - float(i) * 0.13), st, st + 1.9, 16, Color(0.78, 0.55, 1.0, 0.85 * a), 3.0, true)
-	draw_circle(Vector2.ZERO, radius * 0.2, Color(0.93, 0.84, 1.0, 0.85 * a))
-	for i in 5:
-		var ang := _phase * 2.2 + float(i) * TAU / 5.0
-		var p := Vector2(cos(ang), sin(ang)) * radius * 0.94
-		draw_circle(p, 3.2, Color(0.9, 0.78, 1.0, 0.9 * a))
+	var fade := clampf((duration - _age) / 0.2, 0.0, 1.0)
+	var big := radius > PORTAL_BIG_FROM
+	# Se abre a lo ancho y se cierra igual, siempre apoyado en el piso.
+	draw_set_transform(Vector2(0, 58 if big else 26), 0.0, Vector2(minf(grow, fade), 0.4 + 0.6 * minf(grow, fade)))
+	var sheet := "portal_big" if big else "portal"
+	Fx.draw_frame(self, sheet, Fx.frame_at(sheet, _phase))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ---------------------------------------------------------------- ESPADA DE LUZ
 func _draw_sword() -> void:
 	var t := _age - delay
-	draw_set_transform(Vector2.ZERO, angle, Vector2.ONE)
 	var hl := length * 0.5
 	var hw := width * 0.5
+	var cell := Rect2(Vector2(int(_age * 14.0) % SWORD_FRAMES * SWORD_CELL.x, 0), SWORD_CELL)
+	draw_set_transform(Vector2.ZERO, angle, Vector2.ONE)
 	if t < 0.0:
+		# Pasillo a trazos; la espada toma forma en un extremo y apunta.
 		var prog := clampf(_age / maxf(delay, 0.01), 0.0, 1.0)
-		var pulse := 0.5 + 0.5 * sin(_age * 24.0)
-		# Pasillo de advertencia.
-		draw_rect(Rect2(-hl, -hw, length, width), Color(1.0, 0.82, 0.4, 0.08 + 0.1 * prog), true)
-		draw_line(Vector2(-hl, -hw), Vector2(hl, -hw), Color(1.0, 0.86, 0.5, 0.75 + 0.25 * pulse), 2.0, true)
-		draw_line(Vector2(-hl, hw), Vector2(hl, hw), Color(1.0, 0.86, 0.5, 0.75 + 0.25 * pulse), 2.0, true)
-		draw_line(Vector2(-hl, 0), Vector2(hl, 0), Color(1.0, 0.95, 0.8, 0.3 + 0.3 * prog), 1.5, true)
-		# La hoja se va formando a lo largo del pasillo.
-		var sweep := -hl + length * prog
-		draw_line(Vector2(-hl, 0), Vector2(sweep, 0), Color(1.0, 0.92, 0.65, 0.55), 3.0, true)
-		draw_circle(Vector2(sweep, 0), 5.0 + 2.0 * pulse, Color(1.0, 0.97, 0.85, 0.95))
-		draw_circle(Vector2(sweep, 0), 2.4, Color(1, 1, 1, 1))
-		draw_circle(Vector2(-hl, 0), 3.5, Color(1.0, 0.86, 0.5, 0.9))
-		draw_circle(Vector2(hl, 0), 3.5, Color(1.0, 0.86, 0.5, 0.9))
+		var pulse := 0.6 + 0.4 * sin(_age * 24.0)
+		draw_rect(Rect2(-hl, -hw, length, width), Color(1.0, 0.78, 0.3, 0.07 + 0.1 * prog))
+		var x := -hl - 12.0 + fmod(_age * 60.0, 12.0)
+		while x < hl:
+			for side in [-hw, hw - 2.0]:
+				var from := maxf(x, -hl)
+				draw_rect(Rect2(from, side, minf(x + 8.0, hl) - from, 2.0) if x + 8.0 > -hl else Rect2(), Color(1.0, 0.86, 0.45, pulse))
+			x += 12.0
+		var shown := floorf(SWORD_CELL.x * minf(prog * 1.5, 1.0) / 2.0) * 2.0
+		cell.size.x = shown
+		draw_texture_rect_region(SWORD_TEX, Rect2(-hl - 34.0 - 10.0 * prog, -SWORD_CELL.y * 0.5, shown, SWORD_CELL.y), cell,
+			Color(1, 1, 1, 0.55 + 0.45 * prog))
 	else:
-		var fade := clampf(1.0 - t / 0.34, 0.0, 1.0)
-		# Destello de impacto.
-		draw_circle(Vector2.ZERO, width * (1.4 + t * 5.0), Color(1.0, 0.88, 0.55, 0.22 * fade))
-		# Hoja de luz (lente convexa).
-		var blade := PackedVector2Array([
-			Vector2(hl, 0), Vector2(hl - 30.0, hw * 0.95), Vector2(0, hw * 1.15),
-			Vector2(-hl + 30.0, hw * 0.95), Vector2(-hl, 0), Vector2(-hl + 30.0, -hw * 0.95),
-			Vector2(0, -hw * 1.15), Vector2(hl - 30.0, -hw * 0.95),
-		])
-		draw_colored_polygon(blade, Color(1.0, 0.82, 0.38, 0.95 * fade))
-		var core := PackedVector2Array([
-			Vector2(hl * 0.86, 0), Vector2(0, hw * 0.52), Vector2(-hl * 0.86, 0), Vector2(0, -hw * 0.52),
-		])
-		draw_colored_polygon(core, Color(1.0, 0.97, 0.82, 0.98 * fade))
-		draw_line(Vector2(-hl * 0.7, 0), Vector2(hl * 0.7, 0), Color(1, 1, 1, 0.95 * fade), 3.0, true)
-		# Destello perpendicular.
-		draw_line(Vector2(0, -hw * 2.6), Vector2(0, hw * 2.6), Color(1.0, 0.95, 0.75, 0.8 * fade), 2.0, true)
-		draw_circle(Vector2.ZERO, hw * 0.45, Color(1, 1, 1, 0.95 * fade))
+		# La espada cruza el pasillo de golpe y deja el destello del corte.
+		var fade := clampf(1.0 - t / SWORD_TIME, 0.0, 1.0)
+		var run := clampf(t / 0.09, 0.0, 1.0)
+		draw_set_transform(Vector2(-hl, 0).rotated(angle), angle, Vector2(length / SWORD_CUT_LENGTH, width / 32.0))
+		Fx.draw_frame(self, "light_cut", 1 + Fx.frame_at("light_cut", t))
+		draw_set_transform(Vector2.ZERO, angle, Vector2.ONE)
+		draw_texture_rect_region(SWORD_TEX, Rect2(lerpf(-hl - 44.0, hl - SWORD_CELL.x + 8.0, run), -SWORD_CELL.y * 0.5, SWORD_CELL.x, SWORD_CELL.y),
+			cell, Color(1, 1, 1, minf(1.0, fade * 1.6)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

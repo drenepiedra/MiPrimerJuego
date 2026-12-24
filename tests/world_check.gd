@@ -115,7 +115,7 @@ func _ready() -> void:
 	await wait(1.4)
 	main._enter_room("puerta", Vector2(1150, 390))
 	await wait(0.1)
-	check(before == 3 and get_tree().get_nodes_in_group("enemies").is_empty(), "los vencidos no vuelven")
+	check(before == rooms["puerta"]["enemies"].size() and get_tree().get_nodes_in_group("enemies").is_empty(), "los vencidos no vuelven")
 
 	# Santuario del Campo: cura, guarda y hace volver a los enemigos.
 	main._enter_room("santuario", main._shrine_spot("santuario"))

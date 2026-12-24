@@ -1,0 +1,366 @@
+{
+ "hit": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "hurt": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "zap": {
+  "cell": [
+   110,
+   72
+  ],
+  "pivot": [
+   74,
+   36
+  ],
+  "frames": 17,
+  "cols": 17,
+  "fps": 24,
+  "loop": false
+ },
+ "poof": {
+  "cell": [
+   81,
+   78
+  ],
+  "pivot": [
+   37,
+   62
+  ],
+  "frames": 20,
+  "cols": 20,
+  "fps": 20,
+  "loop": false
+ },
+ "orb_pink": {
+  "cell": [
+   102,
+   49
+  ],
+  "pivot": [
+   81,
+   23
+  ],
+  "frames": 12,
+  "cols": 12,
+  "fps": 15,
+  "loop": true
+ },
+ "orb_violet": {
+  "cell": [
+   103,
+   49
+  ],
+  "pivot": [
+   82,
+   23
+  ],
+  "frames": 12,
+  "cols": 12,
+  "fps": 15,
+  "loop": true
+ },
+ "orb_green": {
+  "cell": [
+   100,
+   48
+  ],
+  "pivot": [
+   81,
+   22
+  ],
+  "frames": 12,
+  "cols": 12,
+  "fps": 15,
+  "loop": true
+ },
+ "orb_blue": {
+  "cell": [
+   104,
+   50
+  ],
+  "pivot": [
+   82,
+   24
+  ],
+  "frames": 12,
+  "cols": 12,
+  "fps": 15,
+  "loop": true
+ },
+ "orb_pink_pop": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "orb_violet_pop": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "orb_green_pop": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "orb_blue_pop": {
+  "cell": [
+   108,
+   65
+  ],
+  "pivot": [
+   21,
+   35
+  ],
+  "frames": 15,
+  "cols": 15,
+  "fps": 30,
+  "loop": false
+ },
+ "thrust": {
+  "cell": [
+   158,
+   58
+  ],
+  "pivot": [
+   8,
+   29
+  ],
+  "frames": 15,
+  "cols": 12,
+  "fps": 30,
+  "loop": false
+ },
+ "sweep": {
+  "cell": [
+   241,
+   96
+  ],
+  "pivot": [
+   104,
+   63
+  ],
+  "frames": 21,
+  "cols": 8,
+  "fps": 30,
+  "loop": false
+ },
+ "dagger": {
+  "cell": [
+   116,
+   87
+  ],
+  "pivot": [
+   46,
+   51
+  ],
+  "frames": 14,
+  "cols": 14,
+  "fps": 30,
+  "loop": false
+ },
+ "acid": {
+  "cell": [
+   110,
+   64
+  ],
+  "pivot": [
+   54,
+   42
+  ],
+  "frames": 29,
+  "cols": 18,
+  "fps": 24,
+  "loop": false
+ },
+ "charge": {
+  "cell": [
+   104,
+   85
+  ],
+  "pivot": [
+   45,
+   75
+  ],
+  "frames": 24,
+  "cols": 19,
+  "fps": 15,
+  "loop": true
+ },
+ "vortex": {
+  "cell": [
+   116,
+   70
+  ],
+  "pivot": [
+   58,
+   35
+  ],
+  "frames": 45,
+  "cols": 17,
+  "fps": 15,
+  "loop": true
+ },
+ "crystal_ring": {
+  "cell": [
+   253,
+   118
+  ],
+  "pivot": [
+   126,
+   88
+  ],
+  "frames": 38,
+  "cols": 8,
+  "fps": 50,
+  "loop": false
+ },
+ "crystal": {
+  "cell": [
+   242,
+   154
+  ],
+  "pivot": [
+   115,
+   124
+  ],
+  "frames": 35,
+  "cols": 8,
+  "fps": 46,
+  "loop": false
+ },
+ "portal": {
+  "cell": [
+   117,
+   115
+  ],
+  "pivot": [
+   59,
+   95
+  ],
+  "frames": 36,
+  "cols": 17,
+  "fps": 15,
+  "loop": true
+ },
+ "portal_big": {
+  "cell": [
+   224,
+   223
+  ],
+  "pivot": [
+   112,
+   176
+  ],
+  "frames": 36,
+  "cols": 9,
+  "fps": 15,
+  "loop": true
+ },
+ "light_cut": {
+  "cell": [
+   210,
+   58
+  ],
+  "pivot": [
+   8,
+   29
+  ],
+  "frames": 15,
+  "cols": 9,
+  "fps": 30,
+  "loop": false
+ },
+ "nova": {
+  "cell": [
+   196,
+   103
+  ],
+  "pivot": [
+   98,
+   62
+  ],
+  "frames": 40,
+  "cols": 10,
+  "fps": 24,
+  "loop": false
+ },
+ "shield": {
+  "cell": [
+   142,
+   144
+  ],
+  "pivot": [
+   71,
+   124
+  ],
+  "frames": 45,
+  "cols": 14,
+  "fps": 15,
+  "loop": true
+ },
+ "ice_spike": {
+  "cell": [
+   240,
+   154
+  ],
+  "pivot": [
+   113,
+   124
+  ],
+  "frames": 35,
+  "cols": 8,
+  "fps": 30,
+  "loop": false
+ }
+}

@@ -4,6 +4,9 @@ extends Node2D
 # para que se guarden igual que el resto de mejoras.
 
 const Catalog := preload("res://catalog.gd")
+const Fx := preload("res://fx.gd")
+const SHIELD_AT := Vector2(0, 44)  # la esfera flota 52 px por encima de su origen
+const SHIELD_TINT := Color(1, 1, 1, 0.6)  # deja ver al samurái
 const PowerFx := preload("res://power_fx.gd")
 const COOLDOWNS := {"nova": 8.0, "ice": 14.0, "shield": 16.0, "bolt": 10.0}
 const BOLT_JUMP := 260.0
@@ -146,8 +149,5 @@ func _draw() -> void:
 	# Parpadea en el ultimo segundo para avisar de que se acaba.
 	if shield_left < 1.0 and fmod(shield_left, 0.2) < 0.08:
 		return
-	var center := Vector2(0, -10)
-	var radius := 36.0 + sin(shield_left * 6.0) * 1.5
-	draw_circle(center, radius, Color(0.35, 0.8, 1.0, 0.16))
-	draw_arc(center, radius, 0, TAU, 24, Color(0.45, 0.92, 1.0, 0.9), 3.0)
-	draw_arc(center, radius - 5.0, PI * 1.05, PI * 1.45, 8, Color(1, 1, 1, 0.8), 3.0)
+	draw_set_transform(SHIELD_AT)
+	Fx.draw_frame(self, "shield", Fx.frame_at("shield", shield_left), SHIELD_TINT)
