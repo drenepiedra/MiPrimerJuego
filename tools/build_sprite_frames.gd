@@ -197,7 +197,7 @@ func _initialize() -> void:
 	_add_grid(golem, "dead", golem_png, 224, 200, 8, 7.0, false, range(23, 30))
 	_save(golem, "res://assets/generated/boss_golem_frames.tres")
 
-	# Campo de las Banderas Rotas (tools/make_field_enemies.gd, make_field_fighters.gd y make_oni_boss.gd).
+	# Campo de las Banderas Rotas (tools/make_field_enemies.gd y tools/pixel/*.js).
 	for soldier in [["ashigaru", 192, 136], ["capitan", 272, 192]]:
 		var foot := SpriteFrames.new()
 		var fp := "res://assets/enemies/campo/%s.png" % soldier[0]
@@ -240,7 +240,7 @@ func _initialize() -> void:
 	_add_grid(crow, "dead", crp, 96, 80, 6, 7.0, false, range(9, 12))
 	_save(crow, "res://assets/generated/cuervo_frames.tres")
 
-	# Criaturas del Campo (tools/make_field_beasts.gd).
+	# Criaturas del Campo (tools/pixel/mastin.js).
 	var hound := SpriteFrames.new()
 	var hound_png := "res://assets/enemies/campo/mastin.png"
 	_add_grid(hound, "idle", hound_png, 128, 96, 8, 7.0, true, range(0, 6))

@@ -86,8 +86,10 @@ El Gólem Cristalino (`tools/make_golem_boss.gd`) y la Luna Maldita
 
 Los de la torre (cieno, trasgo, cultista y murciélago) salen de
 `tools/make_tower_enemies.gd`; los soldados y el cuervo del Campo, de
-`tools/make_field_enemies.gd`; el mastín, de `tools/make_field_beasts.gd`;
-el arquero y el ronin, de `tools/make_field_fighters.gd`.
+`tools/make_field_enemies.gd`. El Portaestandarte, el ronin, el arquero y el
+mastín son pixel art a tamaño nativo, ampliado x2: `tools/pixel/*.js`, que
+usan la skill **Codixel** (https://github.com/mankidev/codixel, MIT) para
+guardar las hojas.
 
 ## Efectos de ataque
 
