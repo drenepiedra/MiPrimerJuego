@@ -144,7 +144,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 
 ## Estructura
 
-- `start_menu.tscn` / `start_menu.gd`: pantalla de inicio y ajustes.
+- `start_menu.tscn` / `start_menu.gd`: portada (samurái ante un campo de batalla) y ajustes.
 - `main.tscn` / `main.gd`: escena principal; la arena, muros y puerta se construyen en código.
 - `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
 - `shop.tscn` / `shop.gd`: panel de la tienda.

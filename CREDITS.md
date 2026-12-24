@@ -21,6 +21,12 @@ nativa sin el fondo ni el reflejo (`assets/characters/samurai/samurai_base.png`,
 54×61) y `tools/make_samurai.gd` lo separa en piezas y monta los 51 frames de
 `samurai.png` (reposo, caminar, tajo y lanzar, en 3 vistas; celda 160×160).
 
+## Portada
+
+`tools/make_cover.gd` dibuja en código `assets/cover/`: el campo de batalla con la
+torre en ruinas, los estandartes rotos animados (emblemas inventados) y el samurái
+con la capa al viento, montado con las piezas de su dibujo.
+
 ## Personaje jugador anterior (caballero blanco)
 
 Ya no se usa en el juego; se conserva por si se reutiliza.
