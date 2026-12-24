@@ -207,6 +207,7 @@ godot --headless --path . --script res://tools/make_hero_throw.gd
 
 # Jefe Bestia Voraz -> assets/enemies/bestia/bestia.png
 godot --headless --path . --script res://tools/make_beast_boss.gd
+godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
 # goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,

@@ -63,7 +63,11 @@ func _initialize() -> void:
 	for i in poses.size():
 		_draw_pose(poses[i])
 		sheet.blit_rect(_img, Rect2i(Vector2i.ZERO, CELL), Vector2i((i % COLS) * CELL.x, (i / COLS) * CELL.y))
-	sheet.save_png(ProjectSettings.globalize_path(OUT))
+	var err := sheet.save_png(OUT)
+	if err != OK:
+		push_error("No se pudo guardar bestia.png: %s" % error_string(err))
+		quit(1)
+		return
 	print("Bestia: %d fotogramas, %s" % [poses.size(), sheet.get_size()])
 	quit()
 
@@ -109,7 +113,7 @@ func _poses() -> Array:
 	out.append(_pose({"body": Vector2(4, 4), "pitch": 0.04, "head": Vector2(2, 2), "tilt": 0.05, "phase": 0.0}))
 	out.append(_pose({"body": Vector2(7, -3), "pitch": 0.2, "head": Vector2(3, -1), "tilt": 0.0, "jaw": 0.5, "fn": Vector2(-7, -17), "ff": Vector2(-3, -12), "phase": 0.17, "fire": 1.1}))
 	out.append(_pose({"body": Vector2(10, -5), "pitch": 0.36, "head": Vector2(5, 0), "tilt": -0.05, "jaw": 0.8, "fn": Vector2(-10, -36), "ff": Vector2(-2, -29), "phase": 0.33, "fire": 1.2}))
-	out.append(_pose({"body": Vector2(10, -6), "pitch": 0.41, "head": Vector2(5, 0), "tilt": -0.02, "jaw": 0.95, "fn": Vector2(-13, -41), "ff": Vector2(-5, -34), "phase": 0.5, "fire": 1.25}))
+	out.append(_pose({"body": Vector2(10, -6), "pitch": 0.41, "head": Vector2(4, 4), "tilt": -0.1, "jaw": 0.95, "fn": Vector2(-13, -41), "ff": Vector2(-5, -34), "phase": 0.5, "fire": 1.25}))
 	# 22-23 zarpazo al suelo.
 	out.append(_pose({"body": Vector2(-4, 9), "pitch": -0.13, "head": Vector2(-4, 5), "tilt": 0.1, "jaw": 0.85, "fn": Vector2(-15, 1), "ff": Vector2(-20, 0), "phase": 0.67, "fire": 1.3}))
 	out.append(_pose({"body": Vector2(-3, 6), "pitch": -0.08, "head": Vector2(-3, 4), "tilt": 0.1, "jaw": 0.7, "fn": Vector2(-15, 0), "ff": Vector2(-20, 0), "phase": 0.83, "fire": 1.2}))
