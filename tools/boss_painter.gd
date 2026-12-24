@@ -20,8 +20,13 @@ func _clear() -> void:
 	_solid.fill(0)
 
 
-# Pinta cada pose en su celda y guarda la hoja.
+# Pinta y guarda una hoja, y termina el script.
 func _save_sheet(path: String, poses: Array, cols: int, draw: Callable) -> void:
+	quit(0 if _write_sheet(path, poses, cols, draw) else 1)
+
+
+# Pinta cada pose en su celda y guarda la hoja; false si no se pudo guardar.
+func _write_sheet(path: String, poses: Array, cols: int, draw: Callable) -> bool:
 	var rows := ceili(float(poses.size()) / cols)
 	var sheet := Image.create_empty(cell.x * cols, cell.y * rows, false, Image.FORMAT_RGBA8)
 	for i in poses.size():
@@ -31,10 +36,9 @@ func _save_sheet(path: String, poses: Array, cols: int, draw: Callable) -> void:
 	var err := sheet.save_png(path)
 	if err != OK:
 		push_error("No se pudo guardar %s: %s" % [path, error_string(err)])
-		quit(1)
-		return
+		return false
 	print("%s: %d fotogramas, %s" % [path.get_file(), poses.size(), sheet.get_size()])
-	quit()
+	return true
 
 
 # Dos huesos: devuelve la articulacion entre a y b.

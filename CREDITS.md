@@ -76,8 +76,9 @@ proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1
 El fuego de la Bestia (bolas, estallido, llamaradas y grietas de lava) es pixel
 art animado generado con `tools/make_beast_fire.gd`. El propio jefe Bestia Voraz ya
 no usa la hoja de referencia: se dibuja con `tools/make_beast_boss.gd`. Tampoco el
-Ángel Celestial (`tools/make_angel_boss.gd`) ni el Espectro Arcano
-(`tools/make_specter_boss.gd`).
+Ángel Celestial (`tools/make_angel_boss.gd`), el Espectro Arcano
+(`tools/make_specter_boss.gd`) ni el Esqueleto Espectral
+(`tools/make_skeleton_boss.gd` y `tools/make_skeleton_fx.gd`).
 
 ## Boss (arte anterior)
 

@@ -122,8 +122,13 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
    - Piso 15: **Luna Maldita**: desata oleadas de charcos tóxicos por toda la
      arena (anillo alrededor del jugador, uno bajo sus pies y otros aleatorios);
      primero avisan con un círculo y luego dañan al pisarlos. Alterna con una lluvia de pequeñas lunas.
-   - Piso 20: **Esqueleto Espectral**: persigue para atacar cuerpo a cuerpo,
-     hace giros de guadaña en 360° y embestidas giratorias con tajos rojos.
+   - Piso 20: **Esqueleto Espectral**: de cerca gira la guadaña en 360° y embiste
+     girando. De lejos alterna tres ataques: **lanza la guadaña** (va y vuelve
+     como un bumerán), clava el asta y hace brotar una **hilera de huesos** hacia
+     ti (la grieta roja avisa) o **salta** sobre la diana roja. Rechaza todos los
+     shuriken mientras gira o embiste y uno de cada tres cuando camina hacia ti,
+     y entonces contraataca; la guadaña en vuelo también desvía los que toca. Con media vida ataca más seguido y los huesos salen en abanico.
+     Las cajas paran la guadaña y los huesos.
    - Piso 25: **Ángel Celestial**: vuela por toda la arena batiendo las alas y
      desata una lluvia de **espadas de luz** doradas: cada una marca un pasillo
      antes de tajar (difícil de esquivar, pero se puede).
@@ -148,6 +153,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 - `pickup.tscn` / `pickup.gd`: monedas y pociones.
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
 - `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
+- `boss_scythe.gd`: guadaña que lanza el Esqueleto y vuelve a su mano.
 - `player.tscn` / `player.gd`: samurái (4 direcciones, tajo de katana y lanzar shuriken), armas, mejoras y vida.
 - `dash_ghost.gdshader`: color de la estela del dash.
 - `enemy.tscn` / `enemy.gd`: enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío) y los 6 jefes con sus patrones de ataque.
@@ -162,6 +168,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 ```powershell
 godot --headless --path . res://tests/smoke.tscn
 godot --headless --path . res://tests/boss_check.tscn
+godot --headless --path . res://tests/skeleton_check.tscn
 godot --headless --path . res://tests/enemy_check.tscn
 godot --headless --path . res://tests/pad_check.tscn
 godot --headless --path . res://tests/combat_check.tscn
@@ -223,6 +230,10 @@ godot --headless --path . --script res://tools/make_beast_boss.gd
 godot --headless --path . --script res://tools/make_angel_boss.gd
 # Espectro Arcano -> assets/enemies/espectro/espectro.png
 godot --headless --path . --script res://tools/make_specter_boss.gd
+# Esqueleto Espectral -> assets/enemies/esqueleto/esqueleto.png, y sus efectos
+# (guadaña lanzada, tajo del giro y huesos)
+godot --headless --path . --script res://tools/make_skeleton_boss.gd
+godot --headless --path . --script res://tools/make_skeleton_fx.gd
 godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,

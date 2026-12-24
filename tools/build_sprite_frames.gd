@@ -157,12 +157,22 @@ func _initialize() -> void:
 
 	var esqueleto := SpriteFrames.new()
 	var sqp := "res://assets/enemies/esqueleto/esqueleto.png"
-	_add_grid(esqueleto, "idle", sqp, 232, 150, 4, 6.0, true, [0, 1, 2])
-	_add_grid(esqueleto, "walk", sqp, 232, 150, 4, 9.0, true, [3, 4])
-	_add_grid(esqueleto, "attack", sqp, 232, 150, 4, 8.0, false, [5, 6, 7])
-	_add_grid(esqueleto, "spin", sqp, 232, 150, 4, 15.0, true, [5, 6, 7, 6])
-	_add_grid(esqueleto, "hit", sqp, 232, 150, 4, 12.0, false, [8, 9])
-	_add_grid(esqueleto, "dead", sqp, 232, 150, 4, 6.0, false, [10, 11])
+	# Hoja de tools/make_skeleton_boss.gd: celdas de 300x240, 8 columnas.
+	_add_grid(esqueleto, "idle", sqp, 300, 240, 8, 8.0, true, range(0, 6))
+	_add_grid(esqueleto, "walk", sqp, 300, 240, 8, 13.0, true, range(6, 14))
+	_add_grid(esqueleto, "windup", sqp, 300, 240, 8, 12.0, false, range(14, 17))
+	_add_grid(esqueleto, "spin", sqp, 300, 240, 8, 26.0, true, range(17, 25))
+	_add_grid(esqueleto, "throw", sqp, 300, 240, 8, 8.0, false, range(25, 28))
+	_add_grid(esqueleto, "release", sqp, 300, 240, 8, 13.0, false, range(28, 31))
+	_add_grid(esqueleto, "unarmed", sqp, 300, 240, 8, 7.0, true, range(31, 35))
+	_add_grid(esqueleto, "catch", sqp, 300, 240, 8, 13.0, false, range(35, 38))
+	_add_grid(esqueleto, "raise", sqp, 300, 240, 8, 8.0, false, range(38, 41))
+	_add_grid(esqueleto, "stab", sqp, 300, 240, 8, 9.0, false, range(41, 44))
+	_add_grid(esqueleto, "crouch", sqp, 300, 240, 8, 9.0, false, range(44, 47))
+	_add_grid(esqueleto, "leap", sqp, 300, 240, 8, 7.5, false, range(47, 51))
+	_add_grid(esqueleto, "land", sqp, 300, 240, 8, 9.0, false, range(51, 54))
+	_add_grid(esqueleto, "hit", sqp, 300, 240, 8, 8.0, false, [54])
+	_add_grid(esqueleto, "dead", sqp, 300, 240, 8, 7.0, false, range(55, 63))
 	_save(esqueleto, "res://assets/generated/boss_esqueleto_frames.tres")
 
 	var angel := SpriteFrames.new()
