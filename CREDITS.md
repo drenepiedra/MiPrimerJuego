@@ -70,15 +70,34 @@ atacar, recibir daño y morir. Se procesó con la skill **Codixel** (separar
 componentes, quitar fondo negro, alinear cada jefe por su ancla, lienzo
 transparente de 150 px de alto y empaquetar en cuadrícula) y se guarda en
 `assets/enemies/<jefe>/<jefe>.png` (los recursos de animación se generan con
-`tools/build_sprite_frames.gd`). Los efectos de ataque (portales,
-charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
-proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1`.
+`tools/build_sprite_frames.gd`). Los efectos de ataque
+se describen más abajo.
 El fuego de la Bestia (bolas, estallido, llamaradas y grietas de lava) es pixel
 art animado generado con `tools/make_beast_fire.gd`. El propio jefe Bestia Voraz ya
 no usa la hoja de referencia: se dibuja con `tools/make_beast_boss.gd`. Tampoco el
 Ángel Celestial (`tools/make_angel_boss.gd`), el Espectro Arcano
 (`tools/make_specter_boss.gd`) ni el Esqueleto Espectral
 (`tools/make_skeleton_boss.gd` y `tools/make_skeleton_fx.gd`).
+
+El Gólem Cristalino (`tools/make_golem_boss.gd`) y la Luna Maldita
+(`tools/make_luna_boss.gd`) también se dibujan ya en código.
+
+## Enemigos dibujados en código
+
+Los de la torre (cieno, trasgo, cultista y murciélago) salen de
+`tools/make_tower_enemies.gd`; los soldados y el cuervo del Campo, de
+`tools/make_field_enemies.gd`; el mastín y el farol, de `tools/make_field_beasts.gd`.
+
+## Efectos de ataque
+
+**pixelfx**, de Patch
+- Fuente: https://github.com/patch-gg/pixelfx
+- Licencia: MIT (`assets/licenses/pixelfx-MIT.txt`); algunos efectos adaptan
+  obras de otros autores, citados en `.claude/skills/pixelfx/NOTICE.md`.
+- Usado: las hojas de `assets/fx/`, exportadas con paletas y medidas propias con
+  `tools/export_fx.mjs`. Las reproduce `fx.gd`.
+
+La espada de luz del Ángel es propia (`tools/make_light_sword.gd`).
 
 ## Boss (arte anterior)
 

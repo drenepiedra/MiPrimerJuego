@@ -7,6 +7,7 @@ const Arena := preload("res://arena.gd")
 const PROJECTILE := preload("res://projectile.tscn")
 const HAZARD := preload("res://hazard.tscn")
 const BossScythe := preload("res://boss_scythe.gd")
+const Fx := preload("res://fx.gd")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const FIRE_COL := Color(1.0, 0.45, 0.14)
 const TOXIC_COL := Color(0.32, 1.0, 0.45)
@@ -44,7 +45,7 @@ const BOSS_DEFS := {
 		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
 	"luna": {
-		"name": "LUNA MALDITA", "frames": "boss_luna", "scale": 0.95, "shape": Vector2(42, 48),
+		"name": "LUNA MALDITA", "frames": "boss_luna", "scale": 1.0, "shape": Vector2(42, 48),
 		"hp": 240, "speed": 90.0, "damage": 18, "reward": 48, "hit_radius": 36.0,
 		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
 	},
@@ -59,7 +60,7 @@ const BOSS_DEFS := {
 		"tint": Color(1, 1, 1), "flying": true, "art_left": true,
 	},
 	"golem": {
-		"name": "GÓLEM CRISTALINO", "frames": "boss_golem", "scale": 0.95, "shape": Vector2(50, 54),
+		"name": "GÓLEM CRISTALINO", "frames": "boss_golem", "scale": 1.0, "shape": Vector2(50, 54),
 		"hp": 330, "speed": 84.0, "damage": 26, "reward": 55, "hit_radius": 40.0,
 		"tint": Color(1, 1, 1), "flying": false, "art_left": false,
 	},
@@ -244,6 +245,7 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				_wander_target = global_position + Vector2(0, 140)
 	else:
 		sprite.sprite_frames = FRAMES[kind]
+		_art_faces_left = kind not in ["slime", "goblin", "mage", "bat"]
 		match kind:
 			"boar":
 				max_health = 45
@@ -262,7 +264,7 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 				hit_radius = 17.0
 				hurt_radius = 15.0
 				_set_shape(Vector2(38, 24), FEET_Y)
-				sprite.scale = Vector2(1.08, 1.08)
+				sprite.scale = Vector2(1.0, 1.0)
 				sprite.play("idle")
 			"goblin":
 				max_health = 68
@@ -450,7 +452,7 @@ func _slime_update(dir: Vector2, dist: float) -> Vector2:
 				var aim: Vector2 = _dash_target - global_position
 				_dash_dir = aim.normalized() if aim.length() > 1.0 else dir
 				_did_hit = false
-				_play_locked("attack", 0.34)
+				_play_locked("leap", 0.34)
 			return Vector2.ZERO
 		"leap":
 			if not _did_hit and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 36.0:
@@ -459,6 +461,7 @@ func _slime_update(dir: Vector2, dist: float) -> Vector2:
 			if _btimer <= 0.0:
 				_bstate = "recover"
 				_btimer = 0.28
+				Fx.spawn(get_parent(), "acid", global_position + Vector2(0, FEET_Y), 0.0, 0.8, 0)
 			return _dash_dir * speed * 3.3
 		"recover":
 			if _btimer <= 0.0:
@@ -490,6 +493,7 @@ func _goblin_update(dir: Vector2, dist: float) -> Vector2:
 				_bstate = "slash"
 				_btimer = 0.2
 				_did_hit = false
+				_swing_fx("dagger", _dash_dir, 1.1)
 			return Vector2.ZERO
 		"slash":
 			_face_towards(_dash_dir)
@@ -541,6 +545,8 @@ func _mage_update(dir: Vector2, dist: float) -> Vector2:
 		_did_hit = false
 		_attack_cd = 1.6
 		_play_locked("attack", 0.46)
+		var charge := Fx.spawn(self, "charge", Vector2(26.0 * _facing, -8), 0.0, 0.7)
+		charge.life = 0.24
 		return Vector2.ZERO
 	return move
 
@@ -610,6 +616,13 @@ func _bat_update(dir: Vector2, dist: float) -> Vector2:
 				_bstate = "chase"
 			return -dir * speed * 0.55
 	return dir * speed
+
+
+# Estela de un arma, pegada a quien la blande y girada hacia el golpe.
+func _swing_fx(sheet: String, dir: Vector2, size := 1.0, offset := Vector2(0, -4)) -> void:
+	var fx := Fx.spawn(self, sheet, offset, dir.angle(), size)
+	if dir.x < 0.0:
+		fx.scale.y = -size  # que el arco no quede boca abajo
 
 
 func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1, style := "", spd := 300.0, orb_scale := 1.6, wobble := 0.0, origin := Vector2.INF) -> void:
@@ -1559,6 +1572,8 @@ func take_damage(amount: int, dir: Vector2) -> void:
 	_update_hp_bar()
 	_flash()
 	_show_damage(amount)
+	if dir != Vector2.ZERO:  # el rayo trae su propio impacto
+		Fx.spawn(get_parent(), "hit", global_position + Vector2(0, -8) - dir * 6.0, dir.angle(), 1.4 if is_boss else 1.1)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
 	_knockback = dir * 110.0 if is_boss else Vector2.ZERO
 	if is_boss:
@@ -1625,6 +1640,8 @@ func _die() -> void:
 	var magic := kind == "mage" or (is_boss and boss_kind == "archmage")
 	var goblin_dies := kind == "goblin"
 	var bat_dies := kind == "bat"
+	if goblin_dies or bat_dies or magic:
+		Fx.spawn(get_parent(), "poof", global_position + Vector2(0, FEET_Y - 4.0), 0.0, 1.0, 2)
 	var beast_dies := is_boss and boss_kind == "cranial"
 	var new_boss_dies := is_boss and (boss_kind in BOSS_ORDER_NEW or boss_kind == "portaestandarte")
 	if new_boss_dies:
@@ -1642,7 +1659,7 @@ func _die() -> void:
 	elif beast_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.9).timeout
-	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan"]:
+	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan", "mastin", "farol"]:
 		sprite.play("dead")
 		await get_tree().create_timer(0.55).timeout
 	elif is_boss and boss_kind == "knight":

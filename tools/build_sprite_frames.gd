@@ -23,13 +23,15 @@ func _initialize() -> void:
 
 	# Enemigos normales nuevos (arte propio con la skill Codixel).
 	# Hoja empaquetada en cuadricula de 4 columnas, celdas de 64x64.
+	# Enemigos de la torre (tools/make_tower_enemies.gd).
 	var slime := SpriteFrames.new()
-	var sp := "res://assets/enemies/slime/slime.png"
-	_add_grid(slime, "idle", sp, 64, 64, 4, 6.0, true, [0, 1, 2, 3])
-	_add_grid(slime, "walk", sp, 64, 64, 4, 10.0, true, [4, 5, 6, 7])
-	_add_grid(slime, "attack", sp, 64, 64, 4, 12.0, false, [8, 9, 10])
-	_add_grid(slime, "hit", sp, 64, 64, 4, 14.0, false, [11, 12])
-	_add_grid(slime, "dead", sp, 64, 64, 4, 8.0, false, [13, 14, 15, 16])
+	var slime_png := "res://assets/enemies/torre/cieno.png"
+	_add_grid(slime, "idle", slime_png, 112, 112, 8, 8.0, true, range(0, 6))
+	_add_grid(slime, "walk", slime_png, 112, 112, 8, 12.0, true, range(6, 14))
+	_add_grid(slime, "attack", slime_png, 112, 112, 8, 9.0, false, range(14, 17))
+	_add_grid(slime, "leap", slime_png, 112, 112, 8, 10.0, false, range(17, 20))
+	_add_grid(slime, "hit", slime_png, 112, 112, 8, 10.0, false, range(20, 21))
+	_add_grid(slime, "dead", slime_png, 112, 112, 8, 8.0, false, range(21, 26))
 	_save(slime, "res://assets/generated/slime_frames.tres")
 
 	var bee := SpriteFrames.new()
@@ -52,29 +54,29 @@ func _initialize() -> void:
 	_save(hero_top, "res://assets/generated/hero_top_frames.tres")
 
 	var mage := SpriteFrames.new()
-	var mp := "res://assets/enemies/mage/mage.png"
-	_add_grid(mage, "idle", mp, 64, 64, 4, 6.0, true, [0, 1, 2, 3])
-	_add_grid(mage, "walk", mp, 64, 64, 4, 9.0, true, [4, 5, 6, 7])
-	_add_grid(mage, "attack", mp, 64, 64, 4, 10.0, false, [8, 9, 10])
-	_add_grid(mage, "hit", mp, 64, 64, 4, 14.0, false, [11, 12])
-	_add_grid(mage, "dead", mp, 64, 64, 4, 8.0, false, [13, 14, 15])
+	var mage_png := "res://assets/enemies/torre/cultista.png"
+	_add_grid(mage, "idle", mage_png, 112, 112, 8, 7.0, true, range(0, 6))
+	_add_grid(mage, "walk", mage_png, 112, 112, 8, 9.0, true, range(6, 12))
+	_add_grid(mage, "attack", mage_png, 112, 112, 8, 13.0, false, range(12, 18))
+	_add_grid(mage, "hit", mage_png, 112, 112, 8, 10.0, false, range(18, 19))
+	_add_grid(mage, "dead", mage_png, 112, 112, 8, 10.0, false, range(19, 25))
 	_save(mage, "res://assets/generated/mage_frames.tres")
 
 	var goblin := SpriteFrames.new()
-	var gp2 := "res://assets/enemies/goblin/goblin.png"
-	_add_grid(goblin, "idle", gp2, 64, 64, 5, 6.0, true, [0, 1, 2, 3])
-	_add_grid(goblin, "walk", gp2, 64, 64, 5, 13.0, true, [4, 5, 6, 7, 8, 9])
-	_add_grid(goblin, "attack", gp2, 64, 64, 5, 13.0, false, [10, 11, 12])
-	_add_grid(goblin, "hit", gp2, 64, 64, 5, 14.0, false, [13, 14])
-	_add_grid(goblin, "dead", gp2, 64, 64, 5, 8.0, false, [15, 16, 17])
+	var goblin_png := "res://assets/enemies/torre/trasgo.png"
+	_add_grid(goblin, "idle", goblin_png, 112, 112, 8, 8.0, true, range(0, 6))
+	_add_grid(goblin, "walk", goblin_png, 112, 112, 8, 15.0, true, range(6, 14))
+	_add_grid(goblin, "attack", goblin_png, 112, 112, 8, 15.0, false, range(14, 21))
+	_add_grid(goblin, "hit", goblin_png, 112, 112, 8, 10.0, false, range(21, 22))
+	_add_grid(goblin, "dead", goblin_png, 112, 112, 8, 11.0, false, range(22, 28))
 	_save(goblin, "res://assets/generated/goblin_frames.tres")
 
 	var bat := SpriteFrames.new()
-	var bp2 := "res://assets/enemies/bat/bat.png"
-	_add_grid(bat, "fly", bp2, 64, 64, 4, 15.0, true, [0, 1, 2, 3, 4, 5])
-	_add_grid(bat, "attack", bp2, 64, 64, 4, 12.0, false, [6, 7])
-	_add_grid(bat, "hit", bp2, 64, 64, 4, 14.0, false, [8, 9])
-	_add_grid(bat, "dead", bp2, 64, 64, 4, 8.0, false, [10, 11, 12])
+	var bat_png := "res://assets/enemies/torre/murcielago.png"
+	_add_grid(bat, "fly", bat_png, 112, 112, 8, 14.0, true, range(0, 8))
+	_add_grid(bat, "attack", bat_png, 112, 112, 8, 8.0, false, range(8, 13))
+	_add_grid(bat, "hit", bat_png, 112, 112, 8, 10.0, false, range(13, 14))
+	_add_grid(bat, "dead", bat_png, 112, 112, 8, 9.0, false, range(14, 19))
 	_save(bat, "res://assets/generated/bat_frames.tres")
 
 	var beast := SpriteFrames.new()
@@ -147,12 +149,12 @@ func _initialize() -> void:
 	_save(bestia, "res://assets/generated/boss_bestia_frames.tres")
 
 	var luna := SpriteFrames.new()
-	var lp := "res://assets/enemies/luna/luna.png"
-	_add_grid(luna, "idle", lp, 540, 150, 4, 6.0, true, [0, 1, 2])
-	_add_grid(luna, "walk", lp, 540, 150, 4, 8.0, true, [3, 4, 5])
-	_add_grid(luna, "attack", lp, 540, 150, 4, 1.0, false, [6])
-	_add_grid(luna, "hit", lp, 540, 150, 4, 10.0, false, [7, 8])
-	_add_grid(luna, "dead", lp, 540, 150, 4, 6.0, false, [9, 10])
+	var luna_png := "res://assets/enemies/luna/luna.png"
+	_add_grid(luna, "idle", luna_png, 200, 200, 8, 7.0, true, range(0, 8))
+	_add_grid(luna, "walk", luna_png, 200, 200, 8, 10.0, true, range(8, 16))
+	_add_grid(luna, "attack", luna_png, 200, 200, 8, 11.0, true, range(16, 24))
+	_add_grid(luna, "hit", luna_png, 200, 200, 8, 10.0, false, range(24, 25))
+	_add_grid(luna, "dead", luna_png, 200, 200, 8, 7.0, false, range(25, 32))
 	_save(luna, "res://assets/generated/boss_luna_frames.tres")
 
 	var esqueleto := SpriteFrames.new()
@@ -187,16 +189,16 @@ func _initialize() -> void:
 	_save(angel, "res://assets/generated/boss_angel_frames.tres")
 
 	var golem := SpriteFrames.new()
-	var gp := "res://assets/enemies/golem/golem.png"
-	_add_grid(golem, "idle", gp, 586, 150, 4, 6.0, true, [0, 1, 2])
-	_add_grid(golem, "walk", gp, 586, 150, 4, 8.0, true, [3, 4])
-	_add_grid(golem, "attack", gp, 586, 150, 4, 3.5, false, [5, 6])
-	_add_grid(golem, "hit", gp, 586, 150, 4, 10.0, false, [7, 8])
-	_add_grid(golem, "dead", gp, 586, 150, 4, 6.0, false, [9, 10])
+	var golem_png := "res://assets/enemies/golem/golem.png"
+	_add_grid(golem, "idle", golem_png, 224, 200, 8, 7.0, true, range(0, 6))
+	_add_grid(golem, "walk", golem_png, 224, 200, 8, 9.0, true, range(6, 14))
+	_add_grid(golem, "attack", golem_png, 224, 200, 8, 12.0, false, range(14, 22))
+	_add_grid(golem, "hit", golem_png, 224, 200, 8, 10.0, false, range(22, 23))
+	_add_grid(golem, "dead", golem_png, 224, 200, 8, 7.0, false, range(23, 30))
 	_save(golem, "res://assets/generated/boss_golem_frames.tres")
 
 	# Campo de las Banderas Rotas (tools/make_field_enemies.gd y make_standard_bearer_boss.gd).
-	for soldier in [["ashigaru", 160, 112], ["capitan", 272, 192]]:
+	for soldier in [["ashigaru", 192, 136], ["capitan", 272, 192]]:
 		var foot := SpriteFrames.new()
 		var fp := "res://assets/enemies/campo/%s.png" % soldier[0]
 		_add_grid(foot, "idle", fp, soldier[1], soldier[2], 6, 6.0, true, range(0, 4))
@@ -210,12 +212,12 @@ func _initialize() -> void:
 
 	var archer := SpriteFrames.new()
 	var arp := "res://assets/enemies/campo/arquero.png"
-	_add_grid(archer, "idle", arp, 160, 112, 6, 6.0, true, range(0, 4))
-	_add_grid(archer, "walk", arp, 160, 112, 6, 11.0, true, range(4, 10))
-	_add_grid(archer, "windup", arp, 160, 112, 6, 6.0, false, range(10, 13))
-	_add_grid(archer, "loose", arp, 160, 112, 6, 9.0, false, range(13, 15))
-	_add_grid(archer, "hit", arp, 160, 112, 6, 8.0, false, [15])
-	_add_grid(archer, "dead", arp, 160, 112, 6, 8.0, false, range(16, 21))
+	_add_grid(archer, "idle", arp, 192, 136, 6, 6.0, true, range(0, 4))
+	_add_grid(archer, "walk", arp, 192, 136, 6, 11.0, true, range(4, 10))
+	_add_grid(archer, "windup", arp, 192, 136, 6, 6.0, false, range(10, 13))
+	_add_grid(archer, "loose", arp, 192, 136, 6, 9.0, false, range(13, 15))
+	_add_grid(archer, "hit", arp, 192, 136, 6, 8.0, false, [15])
+	_add_grid(archer, "dead", arp, 192, 136, 6, 8.0, false, range(16, 21))
 	_save(archer, "res://assets/generated/arquero_frames.tres")
 
 	var crow := SpriteFrames.new()
@@ -225,6 +227,26 @@ func _initialize() -> void:
 	_add_grid(crow, "hit", crp, 96, 80, 6, 8.0, false, [8])
 	_add_grid(crow, "dead", crp, 96, 80, 6, 7.0, false, range(9, 12))
 	_save(crow, "res://assets/generated/cuervo_frames.tres")
+
+	# Criaturas del Campo (tools/make_field_beasts.gd).
+	var hound := SpriteFrames.new()
+	var hound_png := "res://assets/enemies/campo/mastin.png"
+	_add_grid(hound, "idle", hound_png, 128, 96, 8, 7.0, true, range(0, 6))
+	_add_grid(hound, "walk", hound_png, 128, 96, 8, 15.0, true, range(6, 14))
+	_add_grid(hound, "windup", hound_png, 128, 96, 8, 8.0, false, range(14, 17))
+	_add_grid(hound, "bite", hound_png, 128, 96, 8, 9.0, false, range(17, 20))
+	_add_grid(hound, "hit", hound_png, 128, 96, 8, 10.0, false, range(20, 21))
+	_add_grid(hound, "dead", hound_png, 128, 96, 8, 10.0, false, range(21, 27))
+	_save(hound, "res://assets/generated/mastin_frames.tres")
+
+	var lamp := SpriteFrames.new()
+	var lamp_png := "res://assets/enemies/campo/farol.png"
+	_add_grid(lamp, "fly", lamp_png, 96, 104, 8, 9.0, true, range(0, 8))
+	_add_grid(lamp, "windup", lamp_png, 96, 104, 8, 7.0, false, range(8, 12))
+	_add_grid(lamp, "spit", lamp_png, 96, 104, 8, 9.0, false, range(12, 15))
+	_add_grid(lamp, "hit", lamp_png, 96, 104, 8, 10.0, false, range(15, 16))
+	_add_grid(lamp, "dead", lamp_png, 96, 104, 8, 10.0, false, range(16, 22))
+	_save(lamp, "res://assets/generated/farol_frames.tres")
 
 	var bearer := SpriteFrames.new()
 	var pbp := "res://assets/enemies/portaestandarte/portaestandarte.png"

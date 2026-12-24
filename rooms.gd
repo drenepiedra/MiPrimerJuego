@@ -39,7 +39,7 @@ const ROOMS := {
 			["weapons", 860, 500, 3], ["weapons", 330, 560, 2], ["campfire", 960, 590],
 		],
 		"cover": 2,
-		"enemies": [["ashigaru", 430, 250], ["ashigaru", 300, 470], ["cuervo", 500, 560]],
+		"enemies": [["ashigaru", 430, 250], ["ashigaru", 300, 470], ["cuervo", 500, 560], ["mastin", 240, 360], ["mastin", 420, 620]],
 		"lore": [{"at": Vector2(960, 300), "prop": "grave", "text": [
 			["PIEDRA GRABADA", "«Aquí juró el ejército de las seis banderas. Aquí se rompió el juramento.»"],
 			["PIEDRA GRABADA", "Debajo hay seis nombres. El último está raspado con un cuchillo."],
@@ -58,7 +58,8 @@ const ROOMS := {
 			["weapons", 380, 780, 2], ["dead_tree", 1800, 250], ["campfire", 1290, 700],
 		],
 		"cover": 4,
-		"enemies": [["ashigaru", 1480, 440], ["ashigaru", 1080, 620], ["arquero", 820, 480], ["ashigaru", 620, 440], ["arquero", 380, 480]],
+		"enemies": [["ashigaru", 1480, 440], ["ashigaru", 1080, 620], ["arquero", 820, 480], ["ashigaru", 620, 440], ["arquero", 380, 480],
+			["mastin", 1500, 640], ["mastin", 1380, 420], ["farol", 1200, 180], ["cuervo", 720, 520], ["farol", 640, 260], ["mastin", 260, 420]],
 	},
 	"colina": {
 		"title": "Colina de los Cuervos", "size": Vector2(1600, 800), "map": Rect2(30, 6, 13, 7),
@@ -73,7 +74,8 @@ const ROOMS := {
 			["weapons", 460, 600, 0], ["weapons", 960, 660, 0], ["weapons", 200, 520, 0], ["weapons", 160, 600, 2],
 		],
 		"cover": 2,
-		"enemies": [["cuervo", 360, 320], ["cuervo", 760, 420], ["cuervo", 1260, 480], ["cuervo", 1050, 250], ["arquero", 1420, 440], ["ashigaru", 520, 420]],
+		"enemies": [["cuervo", 360, 320], ["cuervo", 760, 420], ["cuervo", 1260, 480], ["cuervo", 1050, 250], ["arquero", 1420, 440], ["ashigaru", 520, 420],
+			["farol", 720, 620], ["farol", 1120, 560], ["mastin", 1340, 660], ["mastin", 340, 640]],
 		"lore": [{"at": Vector2(300, 400), "prop": "grave", "text": [
 			["TUMBA SIN ADORNOS", "«Los cuervos no vienen por los muertos. Vienen por el que sigue de pie al otro lado del muro.»"],
 		]}],
@@ -90,7 +92,8 @@ const ROOMS := {
 			["weapons", 780, 600, 1], ["weapons", 1200, 540, 2], ["dead_tree", 1620, 260], ["barricade", 260, 650],
 		],
 		"cover": 4,
-		"enemies": [["capitan", 920, 560], ["ashigaru", 640, 480], ["ashigaru", 1260, 480], ["arquero", 1560, 560]],
+		"enemies": [["capitan", 920, 560], ["ashigaru", 640, 480], ["ashigaru", 1260, 480], ["arquero", 1560, 560],
+			["mastin", 760, 700], ["mastin", 1080, 400], ["farol", 1300, 380], ["farol", 380, 420], ["mastin", 1500, 420]],
 	},
 	"barranco": {
 		"title": "El Barranco", "size": Vector2(1700, 800), "map": Rect2(49, 27, 14, 7),
@@ -104,7 +107,8 @@ const ROOMS := {
 			["banner_blue", 330, 250], ["dead_tree", 200, 680], ["dead_tree", 920, 230], ["weapons", 420, 610, 1], ["weapons", 900, 680, 3],
 			["banner_white", 1500, 260], ["dead_tree", 1560, 720],
 		],
-		"enemies": [["cuervo", 380, 560], ["arquero", 900, 600], ["cuervo", 960, 280], ["ashigaru", 1450, 600]],
+		"enemies": [["cuervo", 380, 560], ["arquero", 900, 600], ["cuervo", 960, 280], ["ashigaru", 1450, 600],
+			["mastin", 250, 520], ["farol", 840, 700], ["farol", 1390, 250], ["mastin", 1540, 560]],
 		"chests": [{"id": "barranco", "at": Vector2(1530, 430), "coins": 25, "item": "phoenix", "text": [
 			["OFRENDA DEL BARRANCO", "Alguien cruzó antes que tú y dejó aquí todo lo que llevaba. Una pluma de fénix todavía está tibia."],
 			["OFRENDA DEL BARRANCO", "Más allá solo hay hilos blancos entre los árboles. Se mueven cuando no hay viento."],
@@ -155,7 +159,8 @@ const ROOMS := {
 			["weapons", 1220, 700, 2], ["barricade", 520, 760], ["banner_blue", 1010, 740],
 		],
 		"cover": 2,
-		"enemies": [["ashigaru", 1240, 560], ["cuervo", 940, 260], ["arquero", 560, 580], ["ashigaru", 300, 440], ["cuervo", 1000, 660]],
+		"enemies": [["ashigaru", 1240, 560], ["cuervo", 940, 260], ["arquero", 560, 580], ["ashigaru", 300, 440], ["cuervo", 1000, 660],
+			["mastin", 1180, 680], ["mastin", 1320, 380], ["farol", 790, 700], ["farol", 480, 260]],
 	},
 	"estandarte": {
 		"title": "La Última Bandera", "size": Vector2(1500, 860), "map": Rect2(0, 26, 10, 9),

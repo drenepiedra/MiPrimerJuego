@@ -1,8 +1,8 @@
 extends "res://enemy.gd"
 
-# Tropa del Campo de las Banderas Rotas: ashigaru (lanza), arquero, cuervo y
-# capitán. Esperan quietos hasta que el jugador se acerca o los golpea.
-# Hojas creadas con tools/make_field_enemies.gd.
+# Tropa del Campo de las Banderas Rotas: ashigaru (lanza), arquero, cuervo,
+# capitán, mastín (salta a morder) y farol (escupe fuego azul). Esperan quietos hasta que el jugador se acerca o los golpea.
+# Hojas creadas con tools/make_field_enemies.gd y tools/make_field_beasts.gd.
 
 const AimLine := preload("res://aim_line.gd")
 const FIELD_FRAMES := {
@@ -10,16 +10,21 @@ const FIELD_FRAMES := {
 	"arquero": preload("res://assets/generated/arquero_frames.tres"),
 	"cuervo": preload("res://assets/generated/cuervo_frames.tres"),
 	"capitan": preload("res://assets/generated/capitan_frames.tres"),
+	"mastin": preload("res://assets/generated/mastin_frames.tres"),
+	"farol": preload("res://assets/generated/farol_frames.tres"),
 }
 const STATS := {
-	"ashigaru": {"hp": 74, "speed": 96.0, "damage": 13, "reward": 2, "hit": 17.0, "hurt": 15.0, "shape": Vector2(28, 28), "y": -16.0},
-	"arquero": {"hp": 52, "speed": 84.0, "damage": 13, "reward": 2, "hit": 16.0, "hurt": 14.0, "shape": Vector2(26, 28), "y": -16.0},
+	"ashigaru": {"hp": 74, "speed": 96.0, "damage": 13, "reward": 2, "hit": 17.0, "hurt": 15.0, "shape": Vector2(28, 28), "y": -26.0},
+	"arquero": {"hp": 52, "speed": 84.0, "damage": 13, "reward": 2, "hit": 16.0, "hurt": 14.0, "shape": Vector2(26, 28), "y": -26.0},
 	"cuervo": {"hp": 38, "speed": 158.0, "damage": 10, "reward": 1, "hit": 17.0, "hurt": 15.0, "shape": Vector2(28, 20), "y": 0.0},
 	"capitan": {"hp": 300, "speed": 92.0, "damage": 18, "reward": 14, "hit": 28.0, "hurt": 26.0, "shape": Vector2(46, 34), "y": -39.0},
+	"mastin": {"hp": 46, "speed": 172.0, "damage": 11, "reward": 1, "hit": 18.0, "hurt": 16.0, "shape": Vector2(36, 22), "y": 0.0},
+	"farol": {"hp": 44, "speed": 70.0, "damage": 10, "reward": 2, "hit": 18.0, "hurt": 16.0, "shape": Vector2(28, 30), "y": -6.0},
 }
 const WAKE_RANGE := 470.0
 const THRUST_REACH := 104.0
 const SWEEP_REACH := 128.0
+const BITE_RANGE := 165.0
 
 var awake := false
 var _sweep_next := false
@@ -37,7 +42,7 @@ func setup(p_kind: String, _floor_num: int, _boss_variant := "", _tier := 0) -> 
 	reward = stats["reward"]
 	hit_radius = stats["hit"]
 	hurt_radius = stats["hurt"]
-	flying = kind == "cuervo"
+	flying = kind in ["cuervo", "farol"]
 	_art_faces_left = false
 	_strafe = 1.0 if randf() > 0.5 else -1.0
 	_attack_cd = randf_range(0.4, 1.0)
@@ -77,6 +82,10 @@ func _normal_update(dir: Vector2, dist: float) -> Vector2:
 			return _archer_update(dir, dist)
 		"cuervo":
 			return _bat_update(dir, dist)
+		"mastin":
+			return _hound_update(dir, dist)
+		"farol":
+			return _lamp_update(dir, dist)
 	return _spear_update(dir, dist)
 
 
@@ -106,6 +115,10 @@ func _spear_update(dir: Vector2, dist: float) -> Vector2:
 				_bstate = "sweep" if _sweep_next else "thrust"
 				_btimer = 0.3
 				_play_locked(_bstate, _btimer)
+				if _bstate == "sweep":
+					Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, SWEEP_REACH / 84.0)
+				else:
+					_swing_fx("thrust", _dash_dir, 1.35 if big else 1.0, _dash_dir * 26.0 + Vector2(0, -6))
 				Audio.play_sfx("attack", 0.72 if big else 0.86)
 			return Vector2.ZERO
 		"thrust", "sweep":
@@ -125,6 +138,78 @@ func _spear_update(dir: Vector2, dist: float) -> Vector2:
 				_btimer = 0.45 if big else 0.32
 				_attack_cd = 0.9 if big else 1.5 + randf_range(0.0, 0.4)
 			return lunge
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+	return Vector2.ZERO
+
+
+# Mastín: corre en zigzag, se agacha un momento y salta a morder donde estaba el
+# jugador. Tras el salto se queda vendido.
+func _hound_update(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < BITE_RANGE:
+				_bstate = "windup"
+				_btimer = 0.4
+				_did_hit = false
+				_play_locked("windup", _btimer)
+				return Vector2.ZERO
+			if dist < 110.0:
+				return (dir.orthogonal() * _strafe - dir * 0.5).normalized() * speed * 0.8
+			return (dir + dir.orthogonal() * sin(_time * 4.0) * 0.5 * _strafe).normalized() * speed
+		"windup":
+			if _btimer > 0.14:
+				_dash_dir = dir
+				_face_towards(dir)
+			if _btimer <= 0.0:
+				_bstate = "bite"
+				_btimer = 0.32
+				_play_locked("bite", _btimer)
+				Audio.play_sfx("attack", 1.25)
+			return Vector2.ZERO
+		"bite":
+			if not _did_hit and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 36.0:
+				_player.take_damage(damage, global_position)
+				_did_hit = true
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.5
+				_attack_cd = 1.5 + randf_range(0.0, 0.5)
+				_strafe = -_strafe
+			return _dash_dir * speed * 3.0
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+	return Vector2.ZERO
+
+
+# Farol poseído: ronda sin prisa, se hincha y escupe tres fuegos lentos en abanico.
+func _lamp_update(dir: Vector2, dist: float) -> Vector2:
+	_face_towards(dir)
+	match _bstate:
+		"chase":
+			if _attack_cd <= 0.0 and dist < 430.0:
+				_bstate = "windup"
+				_btimer = 0.6
+				_play_locked("windup", _btimer)
+				return Vector2.ZERO
+			if dist < 170.0:
+				return -dir * speed
+			if dist > 310.0:
+				return dir * speed
+			return dir.orthogonal() * speed * 0.7 * _strafe
+		"windup":
+			if _btimer <= 0.0:
+				_bstate = "recover"
+				_btimer = 0.35
+				_play_locked("spit", _btimer)
+				_attack_cd = 2.3 + randf_range(0.0, 0.7)
+				for spread in [-16.0, 0.0, 16.0]:
+					_shoot(dir, spread, damage, "blue", 210.0, 1.4)
+				Audio.play_sfx("attack", 0.7)
+				_strafe = -_strafe
 		"recover":
 			if _btimer <= 0.0:
 				_bstate = "chase"

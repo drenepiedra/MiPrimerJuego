@@ -5,10 +5,10 @@ extends Node2D
 const Arena := preload("res://arena.gd")
 const Catalog := preload("res://catalog.gd")
 const SHURIKEN_SPIN := 22.0  # radianes por segundo
-const ORB := preload("res://assets/projectiles/orb.png")
-const ORB_VIOLET := preload("res://assets/projectiles/orb_violet.png")
-const ORB_GREEN := preload("res://assets/projectiles/orb_green.png")
-const ORB_BLUE := preload("res://assets/projectiles/orb_blue.png")
+# Orbes de los enemigos: hojas de tools/export_fx.mjs, segun el estilo.
+const Fx := preload("res://fx.gd")
+const ORB_FX := {"": "orb_pink", "violet": "orb_violet", "green": "orb_green", "blue": "orb_blue"}
+const ORB_SIZE := 0.75  # la hoja respecto a orb_scale
 # Fuego de la Bestia: hojas creadas con tools/make_beast_fire.gd.
 const FIREBALL := preload("res://assets/projectiles/fireball.png")
 const FIREBALL_FRAMES := 8
@@ -57,22 +57,18 @@ func _ready() -> void:
 		sprite.region_enabled = true
 		sprite.region_rect = Catalog.icon_rect("shuriken")
 		sprite.scale = Vector2(2.0, 2.0)
-	else:
-		sprite.texture = ORB
-		sprite.scale = Vector2(orb_scale, orb_scale)
+	elif ORB_FX.has(style):
+		_setup_orb()
 	z_index = 4
 	var glow_color := Color(0.2, 1.0, 0.95, 0.95) if friendly else Color(1.0, 0.25, 0.9, 0.95)
 	var glow_scale := 1.1 if friendly else 1.25
 	if not friendly:
 		match style:
 			"violet":
-				sprite.texture = ORB_VIOLET
 				glow_color = Color(0.62, 0.36, 1.0, 0.95)
 			"green":
-				sprite.texture = ORB_GREEN
 				glow_color = Color(0.35, 1.0, 0.42, 0.95)
 			"blue":
-				sprite.texture = ORB_BLUE
 				glow_color = Color(0.4, 0.72, 1.0, 0.95)
 			"fire":
 				_setup_fireball()
@@ -104,6 +100,17 @@ func _ready() -> void:
 	move_child(gl, 0)
 	_glow = gl
 	_glow_scale = glow_scale
+
+
+func _setup_orb() -> void:
+	var data: Dictionary = Fx.Sheets.SHEETS[ORB_FX[style]]
+	sprite.texture = data["tex"]
+	sprite.hframes = data["cols"]
+	sprite.centered = false
+	sprite.offset = -data["pivot"]
+	sprite.scale = Vector2.ONE * maxf(1.0, orb_scale * ORB_SIZE)
+	sprite.rotation = velocity.angle()
+	_age = randf()
 
 
 func _setup_fireball() -> void:
@@ -141,8 +148,10 @@ func _animate_fireball() -> void:
 	_glow.scale = Vector2.ONE * _glow_scale * (1.0 + 0.1 * sin(_age * 23.0))
 
 
-# Fin del disparo: las bolas de fuego estallan, el resto desaparece.
+# Fin del disparo: las bolas de fuego y los orbes estallan, el resto desaparece.
 func _finish() -> void:
+	if not friendly and ORB_FX.has(style):
+		Fx.spawn(get_parent(), ORB_FX[style] + "_pop", position, velocity.angle(), sprite.scale.x)
 	if style != "fire":
 		queue_free()
 		return
@@ -168,6 +177,9 @@ func _process(delta: float) -> void:
 		velocity = _base_dir.rotated(ang) * _base_speed
 	if style == "fire":
 		_animate_fireball()
+	elif not friendly and ORB_FX.has(style):
+		sprite.frame = Fx.frame_at(ORB_FX[style], _age)
+		sprite.rotation = velocity.angle()
 	elif style == "wave":
 		sprite.frame = int(_age * 14.0) % WAVE_FRAMES
 	var from := position
@@ -234,9 +246,10 @@ func _hit_crate(from: Vector2) -> bool:
 	_blocked = true
 	global_position = hit["position"]
 	Audio.play_sfx("hit", 1.7)
-	if style == "fire":
+	if style == "fire" or (not friendly and ORB_FX.has(style)):
 		_finish()
 		return true
+	Fx.spawn(get_parent(), "hit", position, velocity.angle() + PI, 0.8)
 	# Destello corto contra la madera antes de desaparecer.
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "scale", scale * 1.6, 0.12)

@@ -25,6 +25,7 @@ const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguien
 const GHOST_FADE := 0.4
 const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
 const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
+const Fx := preload("res://fx.gd")
 const Arena := preload("res://arena.gd")
 const PROJECTILE := preload("res://projectile.tscn")
 const Powers := preload("res://powers.gd")
@@ -389,6 +390,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	_knockback = (global_position - from_pos).normalized() * 260.0
 	health_changed.emit(health, max_health)
 	Audio.play_sfx("hit", randf_range(0.95, 1.05))
+	Fx.spawn(get_parent(), "hurt", global_position + Vector2(0, -8), _knockback.angle(), 1.2)
 	_flash()
 	if health <= 0:
 		die()
