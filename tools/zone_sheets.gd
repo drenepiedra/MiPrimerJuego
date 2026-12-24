@@ -2,7 +2,7 @@ extends RefCounted
 
 # Hojas de los enemigos y jefes de las zonas nuevas: celda y, por animacion,
 # [primer fotograma, ultimo, por segundo, en bucle]. Siempre 8 columnas.
-# Las dibujan make_zone_enemies.gd y make_zone_bosses.gd, y build_zone_frames.gd
+# Las dibuja tools/pixel/<nombre>.js (node), y build_zone_frames.gd
 # las convierte en assets/generated/<nombre>_frames.tres.
 
 const COLS := 8

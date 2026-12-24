@@ -5,7 +5,7 @@ extends "res://enemy.gd"
 #  Bosque de Seda:   arana (salta encima) y marioneta (gira con dos cuchillas)
 #  Las Forjas:       ascua (corre y revienta) y herrero (mazazo que quema el suelo)
 #  Cumbres Blancas:  yuki (carambanos desde lejos) y guardia (dos tajos seguidos)
-# Hojas creadas con tools/make_zone_enemies.gd.
+# Hojas creadas con tools/pixel/<nombre>.js y tools/build_zone_frames.gd.
 
 const ZONE_FRAMES := {
 	"arana": preload("res://assets/generated/arana_frames.tres"),

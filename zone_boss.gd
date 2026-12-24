@@ -3,7 +3,7 @@ extends "res://enemy.gd"
 # Lo que comparten los jefes de las zonas nuevas (madre_seda.gd, maestro_yunque.gd
 # y dama_nieve.gd): ficha, dibujo, descanso entre ataques y furia a media vida.
 # Cada uno rellena STATS y escribe _boss_update y _begin_rage.
-# Hojas creadas con tools/make_zone_bosses.gd.
+# Hojas creadas con tools/pixel/<jefe>.js y tools/build_zone_frames.gd.
 
 signal enraged
 
