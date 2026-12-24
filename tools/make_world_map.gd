@@ -3,6 +3,7 @@ extends "res://tools/boss_painter.gd"
 # Mapa del mundo (tecla M): un pergamino con el paisaje pintado y, en el sitio
 # de cada sala de rooms.gd, un dibujo del lugar. Se dibuja a 640x360 y se ve a 2x.
 #  - assets/map/scroll.png   pergamino con el terreno, los caminos y los lugares
+#    (los de las demas zonas salen de tools/make_zone_maps.gd, que parte de este)
 #  - assets/map/secret.png   camino secreto, que solo se pinta al descubrirlo
 #  - assets/map/flag.png, fire.png, spirit.png, crow.png, smoke.png, marker.png, purse.png   lo que se mueve
 #  - assets/map/puff.png     bolas de nube que tapan lo que no se ha pisado
@@ -59,7 +60,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	outline = INK
 	line = INK
-	for id in Rooms.ROOMS:
+	for id in Rooms.FIELD:
 		var r: Rect2 = Rooms.ROOMS[id]["map"]
 		_rooms[id] = Rect2(ORIGIN + r.position * CELL, r.size * CELL)
 	_scroll()
@@ -255,16 +256,35 @@ func _door(id: String, exit: Dictionary) -> Vector2:
 
 
 func _trace_roads() -> void:
+	_trace_inner_roads()
+	_trace_ways_out()
+
+
+func _trace_inner_roads() -> void:
 	var done := []
-	for id in Rooms.ROOMS:
+	for id in _rooms:
 		for exit in Rooms.ROOMS[id]["exits"]:
 			var to: String = exit["to"]
-			if to == "" or exit.get("secret", false) or Rooms.exit_of(to, id).get("secret", false) or [to, id] in done:
+			if not _rooms.has(to) or exit.get("secret", false) or Rooms.exit_of(to, id).get("secret", false) or [to, id] in done:
 				continue
 			done.append([id, to])
 			_roads.append(_road_points(id, exit))
-	# Hacia el bosque, donde acaba el Campo.
+
+
+func _trace_ways_out() -> void:
+	# Hacia el bosque y hacia las Forjas, donde acaba el Campo.
+	_way_out("aldea", "e")
 	_roads.append(PackedVector2Array([_in("barranco", 0.86, 0.55), _in("barranco", 1.0, 0.5), _in("barranco", 1.2, 0.62)]))
+
+
+# Camino que se va del pergamino por ese lado de la sala.
+func _way_out(id: String, side: String, far := 90.0) -> void:
+	for exit in Rooms.ROOMS[id]["exits"]:
+		if exit["side"] == side:
+			var a := _door(id, exit)
+			var out := -Rooms.inward(side)
+			var bend := out.orthogonal() * far * 0.12
+			_roads.append(PackedVector2Array([_in(id, 0.5, 0.62), a, a + out * far * 0.4 + bend, a + out * far]))
 
 
 func _road_distance(q: Vector2, roads: Array) -> float:
@@ -287,7 +307,7 @@ func _road_color(d: float, x: int, y: int) -> Color:
 
 func _secret() -> void:
 	_map = Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
-	for id in Rooms.ROOMS:
+	for id in _rooms:
 		for exit in Rooms.ROOMS[id]["exits"]:
 			if not exit.get("secret", false):
 				continue

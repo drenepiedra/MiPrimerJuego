@@ -9,13 +9,18 @@ extends RefCounted
 #  props: [dibujo, x, y de los pies, fotograma, espejo] (ver PROPS en overworld.gd).
 #  cover: cuantas cajas, carros o barricadas se reparten al azar en cada visita.
 
+const ZoneRooms := preload("res://zone_rooms.gd")
 const START := "aldea"
 const EXIT_WIDTH := 150.0
 
-const ROOMS := {
+# La aldea y el Campo. Las demas zonas estan en zone_rooms.gd.
+const FIELD := {
 	"aldea": {
 		"title": "Aldea de los Faroles", "size": Vector2(1700, 900), "ground": "village", "map": Rect2(60, 16, 16, 9),
-		"exits": [{"side": "w", "at": 560.0, "to": "puerta"}],
+		"exits": [
+			{"side": "w", "at": 560.0, "to": "puerta"},
+			{"side": "e", "at": 520.0, "to": "escoria", "needs": "garfio", "shut": "SIN ALGO CON QUE CRUZAR LA LAVA, NO SE PASA A LAS FORJAS"},
+		],
 		"shrine": Vector2(900, 560),
 		"tower": Vector2(1370, 330),
 		"npcs": [
@@ -99,7 +104,7 @@ const ROOMS := {
 		"title": "El Barranco", "size": Vector2(1700, 800), "map": Rect2(49, 27, 14, 7),
 		"exits": [
 			{"side": "w", "at": 400.0, "to": "carros"},
-			{"side": "e", "at": 400.0, "to": "", "needs": "nunca", "shut": "HILOS DE SEDA CIERRAN EL PASO AL BOSQUE"},
+			{"side": "e", "at": 400.0, "to": "linde"},
 		],
 		"pits": [Rect2(540, 0, 240, 800), Rect2(1060, 0, 250, 800)],
 		"hooks": [Vector2(430, 420), Vector2(890, 420), Vector2(960, 420), Vector2(1420, 420)],
@@ -177,6 +182,8 @@ const ROOMS := {
 		"cover": 3,
 	},
 }
+
+static var ROOMS: Dictionary = FIELD.merged(ZoneRooms.ROOMS)
 
 
 static func title_of(id: String) -> String:

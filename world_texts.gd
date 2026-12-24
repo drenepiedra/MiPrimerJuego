@@ -22,6 +22,7 @@ const HANA_AGAIN := [
 const HANA_AFTER := [
 	[HANA, "Anoche se encendió solo un farol que llevaba años apagado. No tiene nombre escrito."],
 	[HANA, "Tobei dice que las banderas ya no se mueven. ¿Has recordado algo? ...No me lo digas todavía. Recuérdalo entero primero."],
+	[HANA, "Con ese garfio ya puedes salir por el este de la aldea: el camino baja a las Forjas. Y pasado el barranco empieza el Bosque de Seda. Allí no sigas las voces."],
 ]
 const TOBEI_FIRST := [
 	[TOBEI, "Ese sombrero... No. Perdona. Conocí a uno que lo llevaba igual, y no era alguien a quien quisieras parecerte."],

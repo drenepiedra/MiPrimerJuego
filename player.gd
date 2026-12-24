@@ -25,6 +25,12 @@ const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguien
 const GHOST_FADE := 0.4
 const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
 const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
+# Lo que enseñan los jefes de las zonas (ver BOSSES en overworld.gd).
+const ABILITIES := ["paso_sombra", "hoja_ardiente", "aliento_helado"]
+const SHADOW_START := Color(0.62, 0.3, 1.0, 1.0)  # estela del Paso de Sombra
+const ICE_GRIP := 520.0   # lo que tarda en obedecer sobre el hielo
+const WEB_SLOW := 0.42
+const Burn := preload("res://burn.gd")
 const Fx := preload("res://fx.gd")
 const Arena := preload("res://arena.gd")
 const PROJECTILE := preload("res://projectile.tscn")
@@ -58,6 +64,10 @@ var _knockback := Vector2.ZERO
 var _dash_timer := 0.0
 var _dash_cd := 0.0
 var _dash_dir := Vector2.ZERO
+var abilities := {}
+var on_ice := false    # lo dice overworld.gd
+var web_time := 0.0    # segundos que sigue enredado (ver web.gd)
+var _walk := Vector2.ZERO
 var _hook_to := Vector2.INF  # a donde tira el Garfio; INF si no esta en uso
 var _last_ghost_pos := Vector2.ZERO
 var _ghost_material := ShaderMaterial.new()
@@ -95,7 +105,11 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dashing := _dash_timer > 0.0
 	_dash_timer = maxf(0.0, _dash_timer - delta)
-	velocity = (_dash_dir * DASH_SPEED if dashing else input * speed) + _knockback
+	web_time = maxf(0.0, web_time - delta)
+	var wanted := input * speed * (WEB_SLOW if web_time > 0.0 else 1.0)
+	# Sobre el hielo cuesta arrancar, girar y pararse.
+	_walk = _walk.move_toward(wanted, ICE_GRIP * delta) if on_ice else wanted
+	velocity = (_dash_dir * DASH_SPEED if dashing else _walk) + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 1800.0 * delta)
 	move_and_slide()
 
@@ -235,7 +249,7 @@ func _spawn_ghost() -> void:
 	ghost.scale = sprite.scale
 	ghost.z_index = z_index - 1
 	ghost.material = _ghost_material
-	ghost.modulate = GHOST_START
+	ghost.modulate = SHADOW_START if has_ability("paso_sombra") else GHOST_START
 	ghost.add_to_group("dash_ghosts")
 	get_parent().add_child(ghost)
 	ghost.global_position = sprite.global_position
@@ -347,12 +361,15 @@ func _hit_enemies(aim: Vector2) -> void:
 			if ang > cone:
 				continue
 		enemy.take_damage(attack_damage, to.normalized() if dist > 0.01 else aim)
+		if has_ability("hoja_ardiente") and enemy.alive and enemy.is_in_group("enemies"):
+			Burn.ignite(enemy)
 
 
 func _throw_shuriken(aim: Vector2) -> void:
 	var p = PROJECTILE.instantiate()
 	p.friendly = true
 	p.damage = shuriken_damage
+	p.chills = has_ability("aliento_helado")
 	p.velocity = aim * SHURIKEN_SPEED
 	p.position = global_position + aim * 20.0
 	get_parent().add_child(p)
@@ -382,6 +399,8 @@ func _lock_nearest() -> void:
 func take_damage(amount: int, from_pos: Vector2) -> void:
 	if dead or _invuln > 0.0 or powers.shield_left > 0.0:
 		return
+	if _dash_timer > 0.0 and has_ability("paso_sombra"):
+		return  # es sombra: lo que venga pasa de largo
 	health = maxi(0, health - maxi(1, roundi(amount * damage_taken)))
 	if health <= 0 and item_count("phoenix") > 0:
 		_rise_from_ashes()
@@ -402,6 +421,18 @@ func _rise_from_ashes() -> void:
 	_invuln = 2.0
 	health_changed.emit(health, max_health)
 	phoenix_used.emit()
+
+
+# Lo aprendido va en las marcas de la partida: vale igual en el mundo y en la torre.
+func learn(flags: Dictionary) -> void:
+	abilities = {}
+	for id in ABILITIES:
+		if flags.has(id):
+			abilities[id] = true
+
+
+func has_ability(id: String) -> bool:
+	return abilities.has(id)
 
 
 func item_count(id: String) -> int:
@@ -467,6 +498,9 @@ func revive(pos: Vector2) -> void:
 
 
 func reset_for_floor(pos: Vector2) -> void:
+	on_ice = false
+	web_time = 0.0
+	_walk = Vector2.ZERO
 	_hook_to = Vector2.INF
 	global_position = pos
 	velocity = Vector2.ZERO
