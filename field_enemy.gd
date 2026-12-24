@@ -2,7 +2,7 @@ extends "res://enemy.gd"
 
 # Tropa del Campo de las Banderas Rotas: ashigaru (lanza), arquero, cuervo,
 # capitán, mastín (salta a morder) y ronin (samurái azul, dos tajos). Esperan quietos hasta que el jugador se acerca o los golpea.
-# Hojas creadas con tools/make_field_enemies.gd, make_field_beasts.gd y make_field_fighters.gd.
+# Hojas creadas con tools/make_field_enemies.gd y tools/pixel/ (mastin, arquero y ronin).
 
 const AimLine := preload("res://aim_line.gd")
 const FIELD_FRAMES := {

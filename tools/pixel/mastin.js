@@ -3,8 +3,8 @@
 const { Cel, hex, lerp, add, joint, sheet } = require("./lib.js");
 
 const C = {
-  o: hex("#150d12"), d: hex("#2a1a15"), D: hex("#4a3029"), E: hex("#67534f"), F: hex("#8f7069"), G: hex("#b9948a"),
-  n: hex("#141733"), N: hex("#2b3050"), m: hex("#565f86"),
+  o: hex("#150d12"), d: hex("#1c151b"), D: hex("#382c34"), E: hex("#594b54"), F: hex("#87767e"), G: hex("#c4b1b2"),
+  n: hex("#141733"), N: hex("#34427c"), m: hex("#6d80c0"),
   k: hex("#0e090c"), P: hex("#8c3b3c"), p: hex("#d08478"), W: hex("#f7eed8"), a: hex("#c75a18"), Y: hex("#ffc53a"), y: hex("#e8a020"),
 };
 const NEAR = [C.D, C.E, C.E], FAR = [C.d, C.d, C.D], HOT = hex("#ffb45a");
@@ -85,7 +85,7 @@ function draw(c, p) {
   // Cola tupida, en alto.
   let q = [-15, y0 + 4 + tilt(-15)];
   for (let i = 0; i < 5; i++) {
-    const a = Math.PI + 0.25 + p.tail * 0.13 + i * 0.05 * p.tail - 0.1 * i, n = add(q, [Math.cos(a) * 2.7, Math.sin(a) * 2.7]);
+    const a = Math.PI + 0.25 + p.tail * 0.09 + i * 0.03 * p.tail - 0.1 * i, n = add(q, [Math.cos(a) * 2.7, Math.sin(a) * 2.7]);
     c.limb(q, n, [2, 2.5, 2.6, 1.9, 1.1][i], [2.5, 2.6, 1.9, 1.1, 0.4][i], NEAR, { sep: null });
     if (i > 0 && i < 4) { c.line1(add(n, [1, -2]), add(n, [-1, -4 + (i % 2)]), C.E); c.line1(add(n, [1, 2]), add(n, [-1, 3 + (i % 2)]), C.D); }
     if (i === 1 || i === 3) c.line1(add(n, [0, -2]), add(n, [0, 1.6]), C.N);
@@ -103,6 +103,9 @@ function draw(c, p) {
   leg(c, [-11, y0 + 8 + tilt(-11)], p.legs[3], false, NEAR);
   const rows = (p.ko ? DEAD : HEAD).concat(p.open ? OPEN : SNARL);
   c.stamp(rows, C, 9 + p.head[0], y0 + 1 + tilt(14) + p.head[1], { sep: null });
+  // Filo de luz en el lomo: sin el, el pelaje se pierde en el suelo del Campo.
+  const fur = [C.D, C.E, C.F];
+  for (let i = c.w; i < c.px.length; i++) if (c.solid[i] && !c.solid[i - c.w] && fur.includes(c.px[i])) c.px[i] = c.px[i] === C.D ? C.F : C.G;
   c.outline();
   if (p.burn) c.dissolve(p.burn, HOT);
 }

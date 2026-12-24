@@ -8,7 +8,7 @@ extends "res://enemy.gd"
 # - Duelo: apunta con la espada y espera. Si lo golpeas, rechaza y contraataca;
 #   si aguantas sin pegarle, se queda vendido.
 # Por debajo de media vida desenvaina tres veces, abre las ondas y cruza la
-# arena de cortes. Hoja creada con tools/make_oni_boss.gd.
+# arena de cortes. Hoja creada con tools/pixel/oni.js.
 
 signal enraged
 
