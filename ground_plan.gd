@@ -8,12 +8,13 @@ extends RefCounted
 const Rooms := preload("res://rooms.gd")
 
 # Lineas de puntos, en medidas de la sala. "stone": losas; si no, tierra pisada.
-const PLAN := {
+const FIELD := {
 	"aldea": {"stone": true, "paths": [
 		[Vector2(-20, 560), Vector2(240, 545), Vector2(470, 570), Vector2(740, 600), Vector2(900, 610)],
 		[Vector2(330, 552), Vector2(306, 440), Vector2(300, 325)],
 		[Vector2(880, 590), Vector2(800, 460), Vector2(770, 305)],
 		[Vector2(900, 610), Vector2(1080, 520), Vector2(1290, 470), Vector2(1370, 325)],
+		[Vector2(1290, 470), Vector2(1480, 505), Vector2(1720, 520)],
 		[Vector2(1000, 580), Vector2(1200, 640), Vector2(1260, 740)],
 	], "plazas": [[Vector2(900, 575), 118.0], [Vector2(1370, 370), 84.0]]},
 	"puerta": {"paths": [[Vector2(1300, 390), Vector2(1000, 400), Vector2(620, 420), Vector2(300, 380), Vector2(-20, 390)]]},
@@ -50,6 +51,7 @@ const PLAN := {
 	], "plazas": [[Vector2(620, 420), 170.0]]},
 }
 const HALF_WIDTH := 46.0
+static var PLAN: Dictionary = FIELD.merged(Rooms.ZoneRooms.PLAN)
 
 
 # Distancia al borde del camino mas cercano: negativa si se esta encima.
