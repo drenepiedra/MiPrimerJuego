@@ -40,6 +40,7 @@ func _ready() -> void:
 	_banner = _sprite(BANNER, Vector2(24, 24 - 60))
 	_banner.hframes = 6
 	_banner.visible = false
+	SeeThrough.attach(_banner, self)
 
 
 func _sprite(tex: Texture2D, at: Vector2) -> Sprite2D:

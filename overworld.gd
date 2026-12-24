@@ -35,17 +35,17 @@ const PLANTS_TEX := preload("res://assets/world/plants.png")
 # Filas de plants.png que crecen en cada suelo; repetida = mas frecuente.
 const PLANTS := {"village": [0, 0, 0, 1, 1, 5], "field": [2, 2, 2, 3, 3, 4]}
 # Escenario: hoja, fotogramas (y filas), si se anima, base solida (ancho y alto a la altura
-# de los pies; cero = se pisa), si para disparos, color de su luz, de donde sale humo
-# y si se aclara cuando el jugador pasa por detras.
+# de los pies; cero = se pisa), si para disparos, color de su luz y de donde sale humo.
+# Todos se aclaran cuando el jugador pasa por detras (see_through.gd).
 const PROPS := {
-	"house_a": {"tex": preload("res://assets/world/house_a.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true, "smoke": Vector2(78, -236)},
-	"house_b": {"tex": preload("res://assets/world/house_b.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true},
-	"house_c": {"tex": preload("res://assets/world/house_c.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true, "smoke": Vector2(-70, -236)},
+	"house_a": {"tex": preload("res://assets/world/house_a.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "smoke": Vector2(78, -236)},
+	"house_b": {"tex": preload("res://assets/world/house_b.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0},
+	"house_c": {"tex": preload("res://assets/world/house_c.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "smoke": Vector2(-70, -236)},
 	"well": {"tex": preload("res://assets/world/well.png"), "base": Vector2(80, 36), "cover": true},
 	"lantern": {"tex": preload("res://assets/world/lantern.png"), "frames": 8, "fps": 9.0, "base": Vector2(38, 16), "glow": Color(1.0, 0.62, 0.28, 0.6), "glow_at": Vector2(0, -36), "glow_size": 4.0},
 	"paper_lanterns": {"tex": preload("res://assets/world/paper_lanterns.png"), "frames": 8, "fps": 6.0, "glow": Color(1.0, 0.55, 0.26, 0.45), "glow_at": Vector2(0, -60), "glow_size": 5.0},
 	"stall": {"tex": preload("res://assets/world/stall.png"), "frames": 6, "fps": 6.0, "base": Vector2(130, 34), "cover": true, "glow": Color(1.0, 0.55, 0.26, 0.45), "glow_at": Vector2(0, -44), "glow_size": 4.4},
-	"maple": {"tex": preload("res://assets/world/maple.png"), "frames": 6, "fps": 5.0, "base": Vector2(34, 18), "tall": true},
+	"maple": {"tex": preload("res://assets/world/maple.png"), "frames": 6, "fps": 5.0, "base": Vector2(34, 18)},
 	"fence": {"tex": preload("res://assets/world/fence.png"), "base": Vector2(104, 14)},
 	"cat": {"tex": preload("res://assets/characters/aldea/gata.png"), "frames": 12, "fps": 6.0},
 	"campfire": {"tex": preload("res://assets/world/campfire.png"), "frames": 6, "fps": 11.0, "base": Vector2(44, 18), "glow": Color(1.0, 0.45, 0.18, 0.7), "glow_at": Vector2(0, -22), "glow_size": 4.6},
@@ -61,7 +61,7 @@ const PROPS := {
 	"sign": {"tex": preload("res://assets/world/sign.png"), "base": Vector2(20, 12)},
 	"chest": {"tex": preload("res://assets/world/chest.png"), "frames": 2, "base": Vector2(40, 18)},
 	"shrine": {"tex": preload("res://assets/world/shrine.png"), "frames": 8, "rows": 2, "fps": 8.0, "base": Vector2(120, 34), "glow": Color(0.3, 0.65, 1.0, 0.6), "glow_at": Vector2(0, -50), "glow_size": 5.4},
-	"tower_gate": {"tex": preload("res://assets/world/tower_gate.png"), "frames": 8, "fps": 7.0, "base": Vector2(212, 70), "cover": true, "glow": Color(0.5, 0.28, 1.0, 0.6), "glow_at": Vector2(0, -60), "glow_size": 5.0, "tall": true},
+	"tower_gate": {"tex": preload("res://assets/world/tower_gate.png"), "frames": 8, "fps": 7.0, "base": Vector2(212, 70), "cover": true, "glow": Color(0.5, 0.28, 1.0, 0.6), "glow_at": Vector2(0, -60), "glow_size": 5.0},
 	"hook_post": {"tex": preload("res://assets/world/hook_post.png"), "base": Vector2(20, 12)},
 }
 const FEET := 24.0  # los pies quedan por debajo del origen de los personajes
@@ -80,7 +80,6 @@ var camera: Camera2D
 var _room_root: Node2D
 var _animated: Array = []      # [sprite, fotogramas, por segundo, desfase, primer fotograma]
 var _flames: Array = []        # [luz, opacidad, desfase]: parpadean
-var _tall: Array[Sprite2D] = []  # se aclaran si tapan al jugador
 var _facing: Array[Sprite2D] = []  # vecinos que miran al jugador
 var _usables: Array = []       # {at, label, action}
 var _hooks: Array[Vector2] = []
@@ -225,7 +224,6 @@ func _enter_room(id: String, at: Vector2) -> void:
 		_room_root.queue_free()
 	_animated.clear()
 	_flames.clear()
-	_tall.clear()
 	_facing.clear()
 	_usables.clear()
 	_hooks.clear()
@@ -490,8 +488,7 @@ func _prop(prop: String, at: Vector2, frame := 0, flip := false, solid := true) 
 		var glow := _add_glow(def["glow_at"], def["glow"], def["glow_size"], 1)
 		glow.reparent(s, false)
 		_flames.append([glow, glow.modulate.a, at.x * 0.37])
-	if def.get("tall", false):
-		_tall.append(s)
+	SeeThrough.attach(s)
 	if def.has("smoke"):
 		var smoke := Sprite2D.new()
 		smoke.texture = SMOKE_TEX
@@ -929,9 +926,6 @@ func _process(delta: float) -> void:
 			anim[0].frame = anim[4] + int((_time + anim[3]) * anim[2]) % anim[1]
 	for flame in _flames:
 		flame[0].modulate.a = flame[1] * (0.9 + 0.07 * sin(_time * 7.0 + flame[2]) + 0.05 * sin(_time * 17.0 + flame[2] * 3.0))
-	for s in _tall:
-		var over: bool = s.get_rect().grow(-18.0).has_point(player.global_position - s.global_position) and player.global_position.y < s.global_position.y
-		s.self_modulate.a = move_toward(s.self_modulate.a, 0.45 if over else 1.0, delta * 3.0)
 	for s in _facing:
 		if absf(player.global_position.x - s.global_position.x) > 12.0:
 			s.flip_h = player.global_position.x < s.global_position.x
