@@ -1,7 +1,7 @@
 extends "res://tools/figure_painter.gd"
 
 # Dibuja a las criaturas del Campo de las Banderas Rotas:
-#  - mastin.png: perro de guerra en los huesos, con barda de samurai
+#  - mastin.png: perro de guerra, lanudo y oscuro, con vendas y correas sueltas
 # Miran a la derecha; el mastin tiene los pies 24 px bajo el centro de la celda.
 # Ejecutar: godot --headless --path . --script res://tools/make_field_beasts.gd
 # y despues tools/build_sprite_frames.gd (alli se repiten las celdas y columnas).
@@ -9,12 +9,13 @@ extends "res://tools/figure_painter.gd"
 const OUT := "res://assets/enemies/campo/"
 const COLS := 8
 
-const HIDE: Array[Color] = [Color8(26, 22, 34), Color8(44, 38, 52), Color8(68, 58, 72), Color8(98, 86, 98), Color8(138, 124, 130)]
-const BONE: Array[Color] = [Color8(104, 90, 88), Color8(152, 138, 124), Color8(204, 192, 168), Color8(242, 234, 212)]
-const RUST: Array[Color] = [Color8(62, 24, 28), Color8(98, 38, 36), Color8(140, 58, 46), Color8(188, 92, 62)]
-const GOLD: Array[Color] = [Color8(94, 54, 24), Color8(150, 94, 34), Color8(208, 148, 52), Color8(246, 204, 96)]
-const EYE := Color8(96, 206, 255)
-const CORE := Color8(226, 248, 255)
+const HIDE: Array[Color] = [Color8(38, 26, 28), Color8(58, 42, 42), Color8(82, 61, 58), Color8(110, 84, 77), Color8(146, 114, 102)]
+const FAR_HIDE: Array[Color] = [Color8(26, 17, 20), Color8(40, 27, 28), Color8(56, 39, 38)]  # patas del otro lado
+const WRAP: Array[Color] = [Color8(22, 24, 46), Color8(36, 41, 70), Color8(58, 66, 100), Color8(92, 102, 138)]
+const BONE: Array[Color] = [Color8(152, 138, 124), Color8(204, 192, 168), Color8(242, 234, 212)]
+const GUMS: Array[Color] = [Color8(70, 18, 28), Color8(126, 36, 42), Color8(178, 66, 62)]
+const EYE := Color8(255, 158, 42)
+const CORE := Color8(255, 236, 150)
 const DARK := Color8(16, 10, 20)
 
 
@@ -60,60 +61,74 @@ func _draw_hound(p: Dictionary) -> void:
 	var b := _at(p["body"], p["lean"])
 	var root := _at(Vector2.ZERO)
 	var l: Array = p["legs"]
-	_hound_leg(b * Vector2(13, 5), root * l[0], true)
-	_hound_leg(b * Vector2(-16, 3), root * l[2], false)
-	# Cola huesuda.
-	var q := Vector2(-21, -5)
-	for i in 5:
-		var n := q + Vector2.from_angle(PI + 0.5 - p["tail"] - 0.3 * i) * 4.6
-		_cone(b, q, n, 2.0 - 0.28 * i, 1.7 - 0.28 * i, HIDE)
-		q = n
-	# Tronco: pecho hondo, vientre hundido y costillas a la vista.
-	_paint(_cones([[b * Vector2(11, -1), b * Vector2(3, -1), 10.5, 9.0], [b * Vector2(3, -2), b * Vector2(-10, -4), 9.0, 5.8], [b * Vector2(-10, -4), b * Vector2(-17, -2), 5.8, 7.6]], 3.0, 0.8), HIDE, 9.0, 0.22)
-	for i in 4:
-		var x := -5.0 + 4.0 * i
-		_cone(b, Vector2(x, -5 - i * 0.4), Vector2(x - 2.0, 4 + i), 1.0, 0.7, BONE)
+	var a: float = TAU * p["phase"]
+	_hound_leg(b * Vector2(13, 5), root * l[0], true, FAR_HIDE)
+	_hound_leg(b * Vector2(-16, 3), root * l[2], false, FAR_HIDE)
+	# Cola gruesa y deshilachada, en alto.
+	var q := Vector2(-20, -6)
 	for i in 6:
-		_cone(b, Vector2(-19 + 5.4 * i, -9 - i * 0.5), Vector2(-21 + 5.4 * i, -13 - i * 0.6), 1.6, 0.4, BONE)
-	_hound_leg(b * Vector2(16, 5), root * l[1], true)
-	_hound_leg(b * Vector2(-14, 3), root * l[3], false)
-	# Barda de laminas sobre el lomo y collar.
+		var n := q + Vector2.from_angle(PI + 0.62 - p["tail"] - (0.16 - 0.1 * sin(a)) * i) * 4.8
+		_paint(_cones([[b * q, b * n, 3.4 - 0.36 * i, 3.1 - 0.36 * i]], 0.0, 0.9), HIDE, 3.0, 0.3)
+		if i % 2:
+			_cone(b, n, n + Vector2(-1, 4), 1.4, 0.4, HIDE)
+		q = n
+	# Tronco lanudo: cruz alta, pecho hondo y grupa caida.
+	_paint(_cones([[b * Vector2(13, -3), b * Vector2(4, -3), 11.0, 9.6], [b * Vector2(4, -3), b * Vector2(-10, -4), 9.6, 7.0], [b * Vector2(-10, -4), b * Vector2(-17, -3), 7.0, 8.2]], 3.0, 1.4), HIDE, 9.0, 0.4)
+	for i in 5:
+		_cone(b, Vector2(15 - 7 * i, -11 + i), Vector2(10 - 7 * i, -16 + i * 1.4), 2.4, 0.4, HIDE)
+	for i in 4:
+		_cone(b, Vector2(12 - 6 * i, 5 - i), Vector2(10 - 6 * i, 10 - i), 2.0, 0.4, HIDE)
+	# Vendas y correas que le cruzan el cuerpo, con los cabos colgando.
+	for i in 5:
+		var x := 12.0 - 7.0 * i
+		var high := 9.6 - 0.9 * i
+		_cone(b, Vector2(x + 2.5, -4 - high), Vector2(x - 0.5, -4), 1.5, 1.7, WRAP)
+		_cone(b, Vector2(x - 0.5, -4), Vector2(x + (2.0 if i % 2 else -2.5), -4 + high), 1.7, 1.4, WRAP)
 	for i in 3:
-		var x := 14.0 - 6.0 * i
-		_shape(b, [Vector2(x - 5, -12 + i), Vector2(x + 4, -13 + i), Vector2(x + 4.5, -2 + i), Vector2(x, 1 + i), Vector2(x - 5, -2 + i)], RUST, 3.4)
-		_dab(b, Vector2(x - 4, -4.0 + i), Vector2(x + 3.6, -4.4 + i), 0.5, GOLD[2])
-	var h := b * Transform2D(p["tilt"], Vector2(25, -14) + p["head"])
-	_paint(_cones([[b * Vector2(14, -6), h * Vector2(-4, 1), 7.6, 5.6]], 0.0, 1.0), HIDE, 6.6, 0.2)
-	_cone(b, Vector2(17, -14), Vector2(22, -2), 2.0, 2.0, GOLD)
+		var top := Vector2(9 - 11 * i, 5 - i)
+		_cone(b, top, top + Vector2(1.6 * sin(a + i * 2.0) - 2.0, 7 + 2 * (i % 2)), 1.0, 0.5, WRAP)
+	_hound_leg(b * Vector2(16, 5), root * l[1], true, HIDE)
+	_hound_leg(b * Vector2(-14, 3), root * l[3], false, HIDE)
+	var h := b * Transform2D(p["tilt"] + 0.12, Vector2(26, -9) + p["head"])
+	_paint(_cones([[b * Vector2(13, -6), h * Vector2(-4, 0), 9.4, 7.0]], 0.0, 1.5), HIDE, 7.0, 0.4)
+	_cone(b, Vector2(17, -14), Vector2(21, 2), 1.8, 1.8, WRAP)
 	_hound_head(h, p)
 	_outline()
 	if p["burn"] > 0.0:
 		_dissolve(p["burn"], CORE, EYE)
 
 
-func _hound_leg(from: Vector2, foot: Vector2, front: bool) -> void:
+func _hound_leg(from: Vector2, foot: Vector2, front: bool, ramp: Array[Color]) -> void:
 	var paw := foot + Vector2(0, -2)
-	var knee := _joint(from, paw, 11.5, 11.5, 1.0 if front else -1.0)
-	_paint(_cones([[from, knee, 4.6, 2.6]], 0.0, 0.0), HIDE, 4.0, 0.15)
-	_paint(_cones([[knee, paw, 2.1, 1.7]], 0.0, 0.0), HIDE, 2.0, 0.0)
-	_paint(_cones([[knee.lerp(paw, 0.35), knee.lerp(paw, 0.8), 2.4, 2.1]], 0.0, 0.0), BONE, 2.0, 0.0)
-	_paint(_cones([[paw, paw + Vector2(3.5, 0.6), 2.3, 1.7]], 0.0, 0.0), HIDE, 2.0, 0.0)
+	var knee := _joint(from, paw, 12.0, 12.0, 1.0 if front else -1.0)
+	_paint(_cones([[from, knee, 5.8, 3.4]], 0.0, 0.7), ramp, 4.6, 0.3)
+	_paint(_cones([[knee, paw, 3.0, 2.3]], 0.0, 0.3), ramp, 2.8, 0.2)
+	for u in [0.35, 0.62]:
+		var at := knee.lerp(paw, u)
+		var across := (paw - knee).normalized().orthogonal() * 2.8
+		_paint(_cones([[at - across, at + across, 0.9, 0.9]], 0.0, 0.0), WRAP, 1.2, 0.0)
+	_paint(_cones([[paw, paw + Vector2(4.5, 0.4), 2.9, 2.2]], 0.0, 0.0), ramp, 2.4, 0.0)
+	for i in 2:
+		_dark(_cones([[paw + Vector2(5 + 1.8 * i, 1.6), paw + Vector2(6.4 + 1.8 * i, 2.2), 0.5, 0.4]], 0.0, 0.0), BONE[1])
 
 
-# Craneo a medio cubrir, con la mandibula suelta.
+# Cabeza ancha y baja, orejas echadas atras y la boca llena de dientes.
 func _hound_head(h: Transform2D, p: Dictionary) -> void:
-	for x in [-5.0, -1.0]:
-		_shape(h, [Vector2(x - 2.5, -4), Vector2(x - 4.5, -13), Vector2(x + 2.5, -5)], HIDE, 2.2)
-	var j := h * Transform2D(0.45 * p["jaw"], Vector2(-1, 4))
-	_shape(j, [Vector2(-3, -1), Vector2(13, 0), Vector2(14, 2.4), Vector2(4, 4), Vector2(-3, 3)], BONE, 2.4)
-	for x in [5, 8.5, 12]:
-		_shape(j, [Vector2(x - 1.2, 0.6), Vector2(x + 1.2, 0.6), Vector2(x + 0.3, -3.2)], BONE, 1.0)
-	_paint(_cones([[h * Vector2(-1, -1), h * Vector2(1, -1), 7.0, 6.4]], 0.0, 0.8), HIDE, 6.0, 0.2)
-	_shape(h, [Vector2(0, -6), Vector2(8, -4), Vector2(17, -1), Vector2(17.5, 2.6), Vector2(8, 4), Vector2(1, 3.4), Vector2(-1, -1)], BONE, 4.0)
-	_dab(h, Vector2(15.5, 0), Vector2(16.4, 0), 1.0, DARK)
-	for x in [6, 10, 14]:
-		_shape(h, [Vector2(x - 1.3, 2.8), Vector2(x + 1.3, 2.8), Vector2(x, 6.6)], BONE, 1.0)
-	_dab(h, Vector2(3.4, -2), Vector2(5.4, -1.4), 2.2, DARK)
+	var j := h * Transform2D(0.5 * p["jaw"], Vector2(0, 4))
+	_shape(j, [Vector2(-3, -2), Vector2(12, -0.6), Vector2(13, 2), Vector2(5, 4), Vector2(-3, 4)], HIDE, 2.4, 0.2)
+	_dab(j, Vector2(3, -0.6), Vector2(11, 0.0), 0.9, GUMS[1])
+	for x in [6.0, 8.8, 11.4]:
+		_shape(j, [Vector2(x - 1.1, 0.4), Vector2(x + 1.1, 0.4), Vector2(x + 0.2, -3.0)], BONE, 1.0)
+	_paint(_cones([[h * Vector2(-2, -1), h * Vector2(3, -1), 8.0, 6.6]], 0.0, 1.0), HIDE, 6.0, 0.3)
+	_shape(h, [Vector2(1, -6), Vector2(8, -4.4), Vector2(16, -2.6), Vector2(17, 1.6), Vector2(9, 3.8), Vector2(1, 4)], HIDE, 4.0, 0.15)
+	_dab(h, Vector2(15, -1.8), Vector2(16.6, -1.2), 1.4, DARK)
+	_dab(h, Vector2(5, 3.4), Vector2(14, 2.2), 0.6, GUMS[0])
+	for x in [7.0, 10.0, 13.4]:
+		_shape(h, [Vector2(x - 1.2, 2.4), Vector2(x + 1.2, 2.4), Vector2(x, 6.0)], BONE, 1.0)
+	for x in [-6.0, -1.5]:
+		_shape(h, [Vector2(x + 4, -6), Vector2(x - 7, -10), Vector2(x - 2, -2.5)], HIDE, 2.0, 0.2)
+	_cone(h, Vector2(-3, -8), Vector2(1, 5), 1.3, 1.3, WRAP)
+	_dab(h, Vector2(3.0, -3.6), Vector2(6.4, -1.8), 1.7, DARK)
 	if p["eyes"] > 0.1:
-		_dab(h, Vector2(3.8 - 1.6 * p["eyes"], -2.4), Vector2(5.2, -1.6), 0.8 + 0.35 * p["eyes"], EYE)
-		_dab(h, Vector2(4.8, -1.6), Vector2(4.8, -1.6), 0.6, CORE)
+		_dab(h, Vector2(4.6 - 1.4 * p["eyes"], -2.8), Vector2(5.6, -2.0), 0.7 + 0.35 * p["eyes"], EYE)
+		_dab(h, Vector2(5.0, -2.2), Vector2(5.0, -2.2), 0.6, CORE)

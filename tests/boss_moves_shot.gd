@@ -21,7 +21,7 @@ func _ready() -> void:
 	player.max_health = 100000
 	player.health = 100000
 	# estado -> [espera hasta la captura, distancia del jugador]
-	for shot in [["slash", 0.1, 110], ["spin", 0.12, 100], ["duel", 0.5, 190], ["dash", 0.12, 260], ["scar", 0.6, 150], ["cross", 1.0, 200], ["wave", 0.45, 300]]:
+	for shot in [["slash", 0.1, 110], ["spin", 0.12, 100], ["duel", 0.5, 190], ["dash", 0.12, 260], ["scar", 0.6, 150], ["cross", 1.0, 200], ["wave", 0.45, 300], ["raise", 1.6, 220]]:
 		get_tree().call_group("hazards", "queue_free")
 		boss.global_position = Vector2(620, 430)
 		boss._dash_dir = Vector2.RIGHT

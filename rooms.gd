@@ -59,7 +59,7 @@ const ROOMS := {
 		],
 		"cover": 4,
 		"enemies": [["ashigaru", 1480, 440], ["ashigaru", 1080, 620], ["arquero", 820, 480], ["ashigaru", 620, 440], ["arquero", 380, 480],
-			["mastin", 1500, 640], ["mastin", 1380, 420], ["cuervo", 720, 520], ["mastin", 260, 420]],
+			["mastin", 1500, 640], ["mastin", 1380, 420], ["cuervo", 720, 520], ["mastin", 260, 420], ["ronin", 1180, 480]],
 	},
 	"colina": {
 		"title": "Colina de los Cuervos", "size": Vector2(1600, 800), "map": Rect2(30, 6, 13, 7),
@@ -75,7 +75,7 @@ const ROOMS := {
 		],
 		"cover": 2,
 		"enemies": [["cuervo", 360, 320], ["cuervo", 760, 420], ["cuervo", 1260, 480], ["cuervo", 1050, 250], ["arquero", 1420, 440], ["ashigaru", 520, 420],
-			["mastin", 1340, 660], ["mastin", 340, 640]],
+			["mastin", 1340, 660], ["mastin", 340, 640], ["ronin", 720, 620], ["ronin", 1120, 560]],
 		"lore": [{"at": Vector2(300, 400), "prop": "grave", "text": [
 			["TUMBA SIN ADORNOS", "«Los cuervos no vienen por los muertos. Vienen por el que sigue de pie al otro lado del muro.»"],
 		]}],
@@ -93,7 +93,7 @@ const ROOMS := {
 		],
 		"cover": 4,
 		"enemies": [["capitan", 920, 560], ["ashigaru", 640, 480], ["ashigaru", 1260, 480], ["arquero", 1560, 560],
-			["mastin", 760, 700], ["mastin", 1080, 400], ["mastin", 1500, 420]],
+			["mastin", 760, 700], ["mastin", 1080, 400], ["mastin", 1500, 420], ["ronin", 1300, 380], ["ronin", 380, 420]],
 	},
 	"barranco": {
 		"title": "El Barranco", "size": Vector2(1700, 800), "map": Rect2(49, 27, 14, 7),
@@ -108,7 +108,7 @@ const ROOMS := {
 			["banner_white", 1500, 260], ["dead_tree", 1560, 720],
 		],
 		"enemies": [["cuervo", 380, 560], ["arquero", 900, 600], ["cuervo", 960, 280], ["ashigaru", 1450, 600],
-			["mastin", 250, 520], ["mastin", 1540, 560]],
+			["mastin", 250, 520], ["mastin", 1540, 560], ["ronin", 1390, 250]],
 		"chests": [{"id": "barranco", "at": Vector2(1530, 430), "coins": 25, "item": "phoenix", "text": [
 			["OFRENDA DEL BARRANCO", "Alguien cruzó antes que tú y dejó aquí todo lo que llevaba. Una pluma de fénix todavía está tibia."],
 			["OFRENDA DEL BARRANCO", "Más allá solo hay hilos blancos entre los árboles. Se mueven cuando no hay viento."],
@@ -160,7 +160,7 @@ const ROOMS := {
 		],
 		"cover": 2,
 		"enemies": [["ashigaru", 1240, 560], ["cuervo", 940, 260], ["arquero", 560, 580], ["ashigaru", 300, 440], ["cuervo", 1000, 660],
-			["mastin", 1180, 680], ["mastin", 1320, 380]],
+			["mastin", 1180, 680], ["mastin", 1320, 380], ["ronin", 790, 700], ["ronin", 480, 260]],
 	},
 	"estandarte": {
 		"title": "La Última Bandera", "size": Vector2(1500, 860), "map": Rect2(0, 26, 10, 9),

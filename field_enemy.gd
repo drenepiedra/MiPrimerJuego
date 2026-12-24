@@ -1,8 +1,8 @@
 extends "res://enemy.gd"
 
 # Tropa del Campo de las Banderas Rotas: ashigaru (lanza), arquero, cuervo,
-# capitán y mastín (salta a morder). Esperan quietos hasta que el jugador se acerca o los golpea.
-# Hojas creadas con tools/make_field_enemies.gd y tools/make_field_beasts.gd.
+# capitán, mastín (salta a morder) y ronin (samurái azul, dos tajos). Esperan quietos hasta que el jugador se acerca o los golpea.
+# Hojas creadas con tools/make_field_enemies.gd, make_field_beasts.gd y make_field_fighters.gd.
 
 const AimLine := preload("res://aim_line.gd")
 const FIELD_FRAMES := {
@@ -11,6 +11,7 @@ const FIELD_FRAMES := {
 	"cuervo": preload("res://assets/generated/cuervo_frames.tres"),
 	"capitan": preload("res://assets/generated/capitan_frames.tres"),
 	"mastin": preload("res://assets/generated/mastin_frames.tres"),
+	"ronin": preload("res://assets/generated/ronin_frames.tres"),
 }
 const STATS := {
 	"ashigaru": {"hp": 74, "speed": 96.0, "damage": 13, "reward": 2, "hit": 17.0, "hurt": 15.0, "shape": Vector2(28, 28), "y": -26.0},
@@ -18,11 +19,15 @@ const STATS := {
 	"cuervo": {"hp": 38, "speed": 158.0, "damage": 10, "reward": 1, "hit": 17.0, "hurt": 15.0, "shape": Vector2(28, 20), "y": 0.0},
 	"capitan": {"hp": 300, "speed": 92.0, "damage": 18, "reward": 14, "hit": 28.0, "hurt": 26.0, "shape": Vector2(46, 34), "y": -39.0},
 	"mastin": {"hp": 46, "speed": 172.0, "damage": 11, "reward": 1, "hit": 18.0, "hurt": 16.0, "shape": Vector2(36, 22), "y": 0.0},
+	"ronin": {"hp": 88, "speed": 104.0, "damage": 14, "reward": 3, "hit": 18.0, "hurt": 16.0, "shape": Vector2(30, 28), "y": -26.0},
 }
 const WAKE_RANGE := 470.0
 const THRUST_REACH := 104.0
 const SWEEP_REACH := 128.0
 const BITE_RANGE := 165.0
+const KATANA_RANGE := 150.0
+const KATANA_REACH := 82.0
+const RONIN_PARRY := 3  # para uno de cada tantos shuriken
 
 var awake := false
 var _sweep_next := false
@@ -82,6 +87,8 @@ func _normal_update(dir: Vector2, dist: float) -> Vector2:
 			return _bat_update(dir, dist)
 		"mastin":
 			return _hound_update(dir, dist)
+		"ronin":
+			return _ronin_update(dir, dist)
 	return _spear_update(dir, dist)
 
 
@@ -179,6 +186,71 @@ func _hound_update(dir: Vector2, dist: float) -> Vector2:
 			if _btimer <= 0.0:
 				_bstate = "chase"
 	return Vector2.ZERO
+
+
+# Ronin: ronda con la katana en alto, entra de un paso largo con el primer tajo
+# y sigue con otro de vuelta. Despues tarda en rehacer la guardia.
+func _ronin_update(dir: Vector2, dist: float) -> Vector2:
+	match _bstate:
+		"chase":
+			_face_towards(dir)
+			if _attack_cd <= 0.0 and dist < KATANA_RANGE:
+				_bstate = "windup"
+				_btimer = 0.45
+				_play_locked("windup", _btimer)
+				return Vector2.ZERO
+			if _attack_cd > 0.0 and dist < 190.0:
+				return (dir.orthogonal() * _strafe - dir * (0.6 if dist < 120.0 else 0.0)).normalized() * speed * 0.7
+			return dir * speed
+		"windup":
+			if _btimer > 0.12:
+				_dash_dir = dir
+				_face_towards(dir)
+			if _btimer <= 0.0:
+				_katana("slash", 0.24)
+		"slash", "slash2":
+			var to_p: Vector2 = _player.global_position - global_position if is_instance_valid(_player) else Vector2.INF
+			if not _did_hit and to_p.length() < KATANA_REACH and (to_p.length() < 30.0 or absf(_dash_dir.angle_to(to_p)) < 1.2):
+				_player.take_damage(damage, global_position)
+				_did_hit = true
+			if _btimer <= 0.0:
+				if _bstate == "slash":
+					_dash_dir = dir
+					_face_towards(dir)
+					_katana("slash2", 0.26)
+				else:
+					_bstate = "recover"
+					_btimer = 0.6
+					_attack_cd = 1.5 + randf_range(0.0, 0.5)
+					_strafe = -_strafe
+				return Vector2.ZERO
+			if _btimer > 0.1 and dist > 44.0:
+				return _dash_dir * (560.0 if _bstate == "slash" else 240.0)
+		"recover":
+			if _btimer <= 0.0:
+				_bstate = "chase"
+	return Vector2.ZERO
+
+
+func _katana(state: String, time: float) -> void:
+	_bstate = state
+	_btimer = time
+	_did_hit = false
+	_play_locked(state, time)
+	Audio.play_sfx("attack", 1.05 if state == "slash" else 1.2)
+
+
+# En guardia desvia algun shuriken; atacando o vendido, ninguno.
+func try_block_shot() -> bool:
+	if kind != "ronin" or _bstate != "chase" or _frozen > 0.0:
+		return false
+	awake = true
+	_shots_taken += 1
+	if _shots_taken < RONIN_PARRY:
+		return false
+	_shots_taken = 0
+	_play_locked("block", 0.25)
+	return true
 
 
 # Arquero: guarda la distancia y tensa el arco marcando la linea del disparo.

@@ -1,7 +1,7 @@
 extends "res://tools/boss_painter.gd"
 
 # Dibuja a los caidos del Campo de las Banderas Rotas:
-#  - assets/enemies/campo/ashigaru.png, arquero.png y capitan.png (soldados sin
+#  - assets/enemies/campo/ashigaru.png y capitan.png (soldados sin
 #    descanso: sombrero de guerra, cara en sombra y ojos azules)
 #  - assets/enemies/campo/cuervo.png
 # Miran a la derecha. Las armas son rigidas: siempre la misma forma, girada.
@@ -14,11 +14,9 @@ const GROUND := 25.0
 
 const IRON: Array[Color] = [Color8(30, 30, 42), Color8(48, 50, 66), Color8(74, 78, 96), Color8(112, 118, 134), Color8(164, 170, 180)]
 const RUST: Array[Color] = [Color8(62, 24, 28), Color8(98, 38, 36), Color8(136, 58, 46), Color8(176, 88, 62)]
-const BLUE: Array[Color] = [Color8(24, 30, 54), Color8(36, 48, 80), Color8(54, 72, 110), Color8(82, 104, 142)]
 const RAG: Array[Color] = [Color8(40, 34, 42), Color8(62, 54, 60), Color8(90, 80, 80), Color8(124, 112, 104)]
 const BONE: Array[Color] = [Color8(104, 90, 88), Color8(152, 138, 124), Color8(200, 188, 164), Color8(236, 228, 206)]
 const WOOD: Array[Color] = [Color8(54, 34, 32), Color8(86, 56, 44), Color8(124, 84, 58), Color8(164, 118, 80)]
-const STRAW: Array[Color] = [Color8(74, 56, 40), Color8(114, 88, 56), Color8(156, 126, 78), Color8(200, 170, 110)]
 const STEEL: Array[Color] = [Color8(94, 104, 124), Color8(150, 160, 176), Color8(208, 216, 226), Color8(250, 252, 255)]
 const GOLD: Array[Color] = [Color8(94, 54, 24), Color8(150, 94, 34), Color8(208, 148, 52), Color8(246, 204, 96)]
 const FEATHER: Array[Color] = [Color8(20, 18, 30), Color8(32, 30, 48), Color8(50, 48, 74), Color8(80, 80, 114), Color8(120, 124, 158)]
@@ -37,7 +35,6 @@ func _initialize() -> void:
 	cell = Vector2i(192, 136)
 	center = Vector2(96, 90)
 	var ok := _write_sheet(ENEMIES + "ashigaru.png", _spear_poses("spear"), COLS, _draw_soldier)
-	ok = _write_sheet(ENEMIES + "arquero.png", _archer_poses(), COLS, _draw_soldier) and ok
 	z = 1.55
 	cell = Vector2i(272, 192)
 	center = Vector2(136, 122)
@@ -53,7 +50,7 @@ func _initialize() -> void:
 func _pose(over := {}) -> Dictionary:
 	var p := {
 		"hip": Vector2(0, 5), "lean": 0.1, "tilt": 0.0, "foot_f": Vector2(7, GROUND), "foot_b": Vector2(-7, GROUND),
-		"grip": Vector2(9, -3), "ang": -1.25, "hold": -11.0, "weapon": "spear", "draw": 0.0, "arrow": false,
+		"grip": Vector2(9, -3), "ang": -1.25, "hold": -11.0, "weapon": "spear",
 		"phase": 0.0, "wind": 0.0, "eyes": 1.0, "burn": 0.0,
 	}
 	p.merge(over, true)
@@ -86,24 +83,6 @@ func _spear_poses(weapon: String) -> Array:
 		out.append(_pose({"weapon": weapon, "hip": Vector2(4, 7), "lean": 0.3, "foot_f": Vector2(14, GROUND), "foot_b": Vector2(-13, GROUND), "grip": Vector2([18, 14][i], [-10, 8][i]), "ang": [-0.8, 0.7][i], "phase": 0.3 * i, "wind": 1.0, "eyes": 1.8}))
 	out.append(_pose({"weapon": weapon, "hip": Vector2(-3, 5), "lean": -0.3, "tilt": -0.2, "grip": Vector2(6, -4), "ang": -1.6, "wind": -0.6, "eyes": 0.5}))
 	return out + _death_poses(weapon)
-
-
-# 0-3 reposo, 4-9 andar, 10-12 tensa, 13-14 suelta, 15 golpe, 16-20 muerte.
-func _archer_poses() -> Array:
-	var out := []
-	for i in 4:
-		var a := TAU * i / 4.0
-		out.append(_pose({"weapon": "bow", "hip": Vector2(0, 5 + 0.8 * sin(a)), "grip": Vector2(12, 1 + 0.8 * sin(a - 0.6)), "ang": 0.35, "phase": i / 4.0}))
-	for i in 6:
-		var u := i / 6.0
-		out.append(_pose({"weapon": "bow", "hip": Vector2(1, 5.0 + cos(TAU * u * 2.0)), "lean": 0.22, "foot_f": _step(u), "foot_b": _step(u + 0.5), "grip": Vector2(11, 2), "ang": 0.5, "phase": u, "wind": 0.6}))
-	for i in 3:
-		var t := (i + 1) / 3.0
-		out.append(_pose({"weapon": "bow", "hip": Vector2(-1, 6), "lean": -0.06 * t, "foot_f": Vector2(10, GROUND), "foot_b": Vector2(-10, GROUND), "grip": Vector2(12, 1).lerp(Vector2(19, -11), t), "ang": lerpf(0.35, 0.0, t), "draw": 13.0 * t, "arrow": true, "phase": 0.1 * i, "eyes": 1.0 + t}))
-	for i in 2:
-		out.append(_pose({"weapon": "bow", "hip": Vector2(0, 6), "lean": 0.02, "foot_f": Vector2(10, GROUND), "foot_b": Vector2(-10, GROUND), "grip": Vector2(20, -11), "ang": 0.0, "phase": 0.3, "wind": 0.4, "eyes": 1.5}))
-	out.append(_pose({"weapon": "bow", "hip": Vector2(-3, 5), "lean": -0.3, "tilt": -0.2, "grip": Vector2(10, 0), "ang": 0.2, "wind": -0.6, "eyes": 0.5}))
-	return out + _death_poses("bow")
 
 
 func _death_poses(weapon: String) -> Array:
@@ -140,16 +119,12 @@ func _draw_soldier(p: Dictionary) -> void:
 	var root := _frame(Vector2.ZERO)
 	var w := _frame(p["grip"], p["ang"])
 	var captain := z > 1.2
-	var armor: Array[Color] = RUST if captain or p["weapon"] == "spear" else BLUE
+	var armor := RUST
 	if captain:
 		_draw_back_banner(b, p)
-	elif p["weapon"] == "spear":
-		_draw_pennant(b, p)
 	else:
-		_draw_quiver(b)
+		_draw_pennant(b, p)
 	var back_hand: Vector2 = w * Vector2(p["hold"], 0)
-	if p["weapon"] == "bow":
-		back_hand = w * Vector2(-6.0 - p["draw"], 0) if p["arrow"] else b * Vector2(-7, 3)
 	_soldier_leg(b * Vector2(-3, 0), root * p["foot_b"], armor)
 	_soldier_arm(b * Vector2(-6, -15), back_hand, armor)
 	_soldier_leg(b * Vector2(3, 0), root * p["foot_f"], armor)
@@ -168,11 +143,8 @@ func _draw_soldier(p: Dictionary) -> void:
 		_d(b, q, q, 0.6, GOLD[2])
 	_c(b, Vector2(4, 0), Vector2(5 - 2.0 * p["wind"], 9), 0.9, 0.7, BONE)
 	_c(b, Vector2(-7, -19), Vector2(6, -19), 2.8, 2.6, RAG, 0.1)
-	if p["weapon"] == "bow":
-		for i in 5:
-			_c(b, Vector2(-7 + 2.4 * i, -20), Vector2(-14 + 3.4 * i - 3.0 * p["wind"], -7 + (i % 2) * 3), 2.3, 1.0, STRAW, 0.15)
 	_soldier_head(b * Transform2D(p["tilt"], Vector2(1.5, -25)), p, captain)
-	_draw_weapon(w, p, back_hand)
+	_draw_weapon(w, p)
 	_soldier_arm(b * Vector2(6, -15), w.origin, armor)
 	_outline()
 	if p["burn"] > 0.0:
@@ -227,7 +199,7 @@ func _soldier_head(h: Transform2D, p: Dictionary, captain: bool) -> void:
 		_c(h, Vector2(-3, 2), Vector2(-1, 7), 0.6, 0.5, BONE)
 
 
-func _draw_weapon(w: Transform2D, p: Dictionary, back_hand: Vector2) -> void:
+func _draw_weapon(w: Transform2D, p: Dictionary) -> void:
 	match p["weapon"]:
 		"spear":
 			_c(w, Vector2(-26, 0), Vector2(33, 0), 1.1, 1.1, WOOD)
@@ -237,17 +209,6 @@ func _draw_weapon(w: Transform2D, p: Dictionary, back_hand: Vector2) -> void:
 			_c(w, Vector2(-28, 0), Vector2(27, 0), 1.2, 1.2, WOOD)
 			_c(w, Vector2(27, -2), Vector2(27, 2), 1.4, 1.4, GOLD)
 			_p(w, [Vector2(28, -2), Vector2(40, -3.5), Vector2(52, -9), Vector2(48, -1.5), Vector2(40, 3), Vector2(28, 2.4)], STEEL, 2.6)
-		"bow":
-			var pts := [Vector2(-4, -21), Vector2(0, -13), Vector2(2, 0), Vector2(0, 11), Vector2(-4, 17)]
-			for i in 4:
-				_c(w, pts[i], pts[i + 1], [0.8, 1.4, 1.4, 1.1][i], [1.4, 1.5, 1.2, 0.8][i], WOOD)
-			var nock: Vector2 = back_hand if p["arrow"] else w * Vector2(-4, 0)
-			for tip in [pts[0], pts[4]]:
-				_dark(_cones([[w * tip, nock, 0.4, 0.4]], 0.0, 0.0), BONE[3])
-			if p["arrow"]:
-				var tip := w * Vector2(16, 0)
-				_dark(_cones([[nock, tip, 0.7, 0.7]], 0.0, 0.0), WOOD[3])
-				_dark(_cones([[tip, w * Vector2(20, 0), 1.6, 0.4]], 0.0, 0.0), STEEL[3])
 
 
 # Banderin roto de la tropa, con el asta a la espalda.
@@ -256,15 +217,6 @@ func _draw_pennant(b: Transform2D, p: Dictionary) -> void:
 	var sway: float = 1.2 * sin(TAU * p["phase"]) - 4.0 * p["wind"]
 	_p(b, [Vector2(-10, -44), Vector2(-19 + sway, -42), Vector2(-20 + sway, -31), Vector2(-17 + sway, -33), Vector2(-15 + sway, -25), Vector2(-12 + sway * 0.5, -30), Vector2(-9, -26)], RUST, 4.0)
 	_d(b, Vector2(-14.5 + sway * 0.6, -37), Vector2(-14.5 + sway * 0.6, -37), 1.8, BONE[2])
-
-
-func _draw_quiver(b: Transform2D) -> void:
-	for i in 4:
-		var top := Vector2(-15 + 2.4 * i, -31 - (i % 2) * 2)
-		_c(b, Vector2(-9 + i, -14), top, 0.6, 0.6, WOOD)
-		_c(b, top, top + Vector2(-0.8, -4), 1.5, 0.9, BONE)
-	_c(b, Vector2(-11, -21), Vector2(-5, -5), 3.6, 3.0, WOOD, 0.15)
-	_c(b, Vector2(-12.4, -21.6), Vector2(-8.4, -23), 1.2, 1.2, GOLD)
 
 
 # El estandarte roto que el capitan lleva a la espalda.

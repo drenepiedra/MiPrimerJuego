@@ -746,7 +746,7 @@ func _spawn_room_enemies() -> void:
 		boss_enemy.set_physics_process(false)  # espera a que el jugador se acerque
 		boss_enemy.health_changed.connect(hud.update_boss)
 		boss_enemy.enraged.connect(func() -> void:
-			hud.show_message("¡LA BANDERA NO CAE!", Color(0.6, 0.82, 1.0), 1.4)
+			hud.show_message("¡LA BANDERA NO CAE!", Color(1.0, 0.62, 0.35), 1.4)
 			Audio.play_sfx("boss", 0.8))
 		boss_enemy.died.connect(_on_boss_died)
 

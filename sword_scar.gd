@@ -5,6 +5,7 @@ extends Node2D
 
 const AimLine := preload("res://aim_line.gd")
 const Fx := preload("res://fx.gd")
+const EMBER := preload("res://ember.tres")
 const CUT_PIECE := 190.0  # largo util de la hoja light_cut
 const HALF_WIDTH := 26.0
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	add_to_group("hazards")
 	_line = AimLine.new()
 	_line.length = length
+	_line.material = EMBER
 	add_child(_line)
 
 
@@ -30,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		return
 	# Parpadea justo antes de cortar.
 	var left := delay - _age
-	_line.modulate = Color(2.2, 2.4, 2.8) if left < 0.24 and int(_age * 22.0) % 2 == 0 else Color.WHITE
+	_line.modulate = Color(2.8, 2.4, 2.0) if left < 0.24 and int(_age * 22.0) % 2 == 0 else Color.WHITE
 	if left <= 0.0:
 		_slice()
 
@@ -42,7 +44,7 @@ func _slice() -> void:
 	var pieces := maxi(1, ceili(length / CUT_PIECE))
 	for i in pieces:
 		var fx := Fx.spawn(self, "light_cut", Vector2(length / pieces * i, 0), 0.0, 1.0)
-		fx.modulate = Color(0.62, 0.86, 1.25)
+		fx.modulate = Color(1.3, 0.72, 0.5)
 	var player = get_tree().get_first_node_in_group("player")
 	if player != null and not player.dead and touches(player.global_position):
 		player.take_damage(damage, global_position)

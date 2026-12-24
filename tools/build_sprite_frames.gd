@@ -197,7 +197,7 @@ func _initialize() -> void:
 	_add_grid(golem, "dead", golem_png, 224, 200, 8, 7.0, false, range(23, 30))
 	_save(golem, "res://assets/generated/boss_golem_frames.tres")
 
-	# Campo de las Banderas Rotas (tools/make_field_enemies.gd y make_standard_bearer_boss.gd).
+	# Campo de las Banderas Rotas (tools/make_field_enemies.gd, make_field_fighters.gd y make_oni_boss.gd).
 	for soldier in [["ashigaru", 192, 136], ["capitan", 272, 192]]:
 		var foot := SpriteFrames.new()
 		var fp := "res://assets/enemies/campo/%s.png" % soldier[0]
@@ -214,11 +214,23 @@ func _initialize() -> void:
 	var arp := "res://assets/enemies/campo/arquero.png"
 	_add_grid(archer, "idle", arp, 192, 136, 6, 6.0, true, range(0, 4))
 	_add_grid(archer, "walk", arp, 192, 136, 6, 11.0, true, range(4, 10))
-	_add_grid(archer, "windup", arp, 192, 136, 6, 6.0, false, range(10, 13))
-	_add_grid(archer, "loose", arp, 192, 136, 6, 9.0, false, range(13, 15))
-	_add_grid(archer, "hit", arp, 192, 136, 6, 8.0, false, [15])
-	_add_grid(archer, "dead", arp, 192, 136, 6, 8.0, false, range(16, 21))
+	_add_grid(archer, "windup", arp, 192, 136, 6, 7.0, false, range(10, 14))
+	_add_grid(archer, "loose", arp, 192, 136, 6, 9.0, false, range(14, 16))
+	_add_grid(archer, "hit", arp, 192, 136, 6, 8.0, false, [16])
+	_add_grid(archer, "dead", arp, 192, 136, 6, 8.0, false, range(17, 22))
 	_save(archer, "res://assets/generated/arquero_frames.tres")
+
+	var ronin := SpriteFrames.new()
+	var rop := "res://assets/enemies/campo/ronin.png"
+	_add_grid(ronin, "idle", rop, 192, 136, 6, 6.0, true, range(0, 4))
+	_add_grid(ronin, "walk", rop, 192, 136, 6, 11.0, true, range(4, 10))
+	_add_grid(ronin, "windup", rop, 192, 136, 6, 8.0, false, range(10, 13))
+	_add_grid(ronin, "slash", rop, 192, 136, 6, 13.0, false, range(13, 16))
+	_add_grid(ronin, "slash2", rop, 192, 136, 6, 13.0, false, range(16, 19))
+	_add_grid(ronin, "block", rop, 192, 136, 6, 8.0, false, [19])
+	_add_grid(ronin, "hit", rop, 192, 136, 6, 8.0, false, [20])
+	_add_grid(ronin, "dead", rop, 192, 136, 6, 8.0, false, range(21, 26))
+	_save(ronin, "res://assets/generated/ronin_frames.tres")
 
 	var crow := SpriteFrames.new()
 	var crp := "res://assets/enemies/campo/cuervo.png"
@@ -241,18 +253,20 @@ func _initialize() -> void:
 
 	var bearer := SpriteFrames.new()
 	var pbp := "res://assets/enemies/portaestandarte/portaestandarte.png"
-	# Celdas de 320x224, 8 columnas.
-	_add_grid(bearer, "idle", pbp, 320, 224, 8, 7.0, true, range(0, 6))
-	_add_grid(bearer, "walk", pbp, 320, 224, 8, 11.0, true, range(6, 14))
-	_add_grid(bearer, "windup", pbp, 320, 224, 8, 8.0, false, range(14, 17))
-	_add_grid(bearer, "slash", pbp, 320, 224, 8, 15.0, false, range(17, 21))
-	_add_grid(bearer, "slash2", pbp, 320, 224, 8, 15.0, false, range(21, 25))
-	_add_grid(bearer, "sheathe", pbp, 320, 224, 8, 8.0, false, range(25, 29))
-	_add_grid(bearer, "dash", pbp, 320, 224, 8, 14.0, false, range(29, 32))
-	_add_grid(bearer, "raise", pbp, 320, 224, 8, 8.0, false, range(32, 36))
-	_add_grid(bearer, "command", pbp, 320, 224, 8, 6.0, false, range(36, 38))
-	_add_grid(bearer, "hit", pbp, 320, 224, 8, 8.0, false, [38])
-	_add_grid(bearer, "dead", pbp, 320, 224, 8, 6.5, false, range(39, 47))
+	# Celdas de 320x240, 8 columnas.
+	_add_grid(bearer, "idle", pbp, 320, 240, 8, 7.0, true, range(0, 6))
+	_add_grid(bearer, "walk", pbp, 320, 240, 8, 11.0, true, range(6, 14))
+	_add_grid(bearer, "windup", pbp, 320, 240, 8, 8.0, false, range(14, 17))
+	_add_grid(bearer, "slash", pbp, 320, 240, 8, 15.0, false, range(17, 21))
+	_add_grid(bearer, "slash2", pbp, 320, 240, 8, 15.0, false, range(21, 25))
+	_add_grid(bearer, "sheathe", pbp, 320, 240, 8, 8.0, false, range(25, 29))
+	_add_grid(bearer, "dash", pbp, 320, 240, 8, 14.0, false, range(29, 32))
+	_add_grid(bearer, "raise", pbp, 320, 240, 8, 8.0, false, range(32, 36))
+	_add_grid(bearer, "command", pbp, 320, 240, 8, 6.0, false, range(36, 38))
+	_add_grid(bearer, "hit", pbp, 320, 240, 8, 8.0, false, [38])
+	_add_grid(bearer, "dead", pbp, 320, 240, 8, 6.5, false, range(39, 47))
+	_add_grid(bearer, "duel", pbp, 320, 240, 8, 7.0, true, range(47, 51))
+	_add_grid(bearer, "spin", pbp, 320, 240, 8, 11.0, false, range(51, 54))
 	_save(bearer, "res://assets/generated/portaestandarte_frames.tres")
 
 	print("SPRITE FRAMES OK")

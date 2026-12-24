@@ -1,6 +1,6 @@
 extends "res://enemy.gd"
 
-# El Portaestandarte, jefe del Campo de las Banderas Rotas. Pelea con la espada:
+# El Portaestandarte, jefe del Campo de las Banderas Rotas. Un oni con espadon:
 # - De cerca, tres tajos: dos avanzando y un giro completo.
 # - A media distancia entra de un salto con el primer tajo.
 # - De lejos alterna el desenvaine (deja un corte en el aire que taja despues),
@@ -8,7 +8,7 @@ extends "res://enemy.gd"
 # - Duelo: apunta con la espada y espera. Si lo golpeas, rechaza y contraataca;
 #   si aguantas sin pegarle, se queda vendido.
 # Por debajo de media vida desenvaina tres veces, abre las ondas y cruza la
-# arena de cortes. Hoja creada con tools/make_standard_bearer_boss.gd.
+# arena de cortes. Hoja creada con tools/make_oni_boss.gd.
 
 signal enraged
 
@@ -16,7 +16,8 @@ const AimLine := preload("res://aim_line.gd")
 const WarBanner := preload("res://war_banner.gd")
 const SwordScar := preload("res://sword_scar.gd")
 const BEARER_FRAMES := preload("res://assets/generated/portaestandarte_frames.tres")
-const SPRITE_AT := Vector2(10, -62)  # deja los pies a la altura de los del jugador
+const SPRITE_AT := Vector2(10, -70)  # deja los pies a la altura de los del jugador
+const EMBER := preload("res://ember.tres")
 const FAR_ATTACKS := ["sheathe", "raise", "windup_wave"]
 const RAGE_ATTACKS := ["sheathe", "cross", "raise", "windup_wave"]
 const SLASH_RANGE := 150.0
@@ -25,7 +26,7 @@ const LUNGE_RANGE := 310.0  # hasta aqui entra saltando con el primer tajo
 const SPIN_REACH := 134.0
 const DUEL_TIME := 1.15
 const DUEL_WAIT := 7.0
-const DUEL_COL := Color(1.25, 1.55, 2.1)
+const DUEL_COL := Color(1.9, 1.35, 1.0)
 const DASH_RATE := 1350.0
 const DASH_WIDTH := 46.0
 const MAX_BANNERS := 6
@@ -264,18 +265,21 @@ func _enter(state: String) -> void:
 		"windup_spin":
 			_btimer = 0.34
 			_play_locked("windup", _btimer)
-			Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, 0.5).modulate.a = 0.5
+			var hint := Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, 0.5)
+			hint.material = EMBER
+			hint.modulate.a = 0.5
 		"spin":
 			_btimer = 0.3
-			_play_locked("slash2", _btimer)
+			_play_locked("spin", _btimer)
 			var fx := Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, SPIN_REACH / 84.0)
-			fx.modulate = Color(0.7, 0.95, 1.4)
+			fx.material = EMBER
 			Audio.play_sfx("attack", 0.62)
 		"duel":
 			_btimer = DUEL_TIME
-			_play_locked("command", _btimer)
+			_play_locked("duel", _btimer)
 			_duel_glow = Fx.spawn(self, "charge", Vector2(0, FEET_Y), 0.0, 1.7, -1)
 			_duel_glow.life = DUEL_TIME
+			_duel_glow.material = EMBER
 			Audio.play_sfx("hit", 1.6)
 		"cross":
 			_btimer = 0.95
@@ -341,6 +345,7 @@ func _start_sheathe(time: float) -> void:
 	_play_locked("sheathe", time)
 	Audio.play_sfx("hit", 1.6)
 	_line = AimLine.new()
+	_line.material = EMBER
 	add_child(_line)
 	if is_instance_valid(_player):
 		var to: Vector2 = _player.global_position - global_position
