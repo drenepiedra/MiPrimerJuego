@@ -38,7 +38,7 @@ func _ready() -> void:
 	_mark.scale = Vector2(1.5, 1.5)
 	_mark.z_index = -1
 	_banner = _sprite(BANNER, Vector2(24, 24 - 60))
-	_banner.hframes = 6
+	_banner.hframes = 8
 	_banner.visible = false
 	SeeThrough.attach(_banner, self)
 
@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 		if _age >= delay:
 			_plant()
 		return
-	_banner.frame = int(_age * 9.0) % 6
+	_banner.frame = int(_age * 9.0) % 8
 	var left := _boom - _age
 	for i in _wisps.size():
 		_wisps[i].frame = int(_age * 11.0 + i * 2) % 6
