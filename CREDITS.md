@@ -16,7 +16,7 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
 ## Personaje jugador (samurái)
 
 Dibujo proporcionado por el usuario: figura negra con sombrero cónico verde,
-adornos blancos colgando, capa gris rasgada y cola. Se recuperó a su resolución
+adornos blancos colgando, capa gris rasgada y espada envainada. Se recuperó a su resolución
 nativa sin el fondo ni el reflejo (`assets/characters/samurai/samurai_base.png`,
 54×61) y `tools/make_samurai.gd` lo separa en piezas y monta los 51 frames de
 `samurai.png` (reposo, caminar, tajo y lanzar, en 3 vistas; celda 160×160).

@@ -540,11 +540,6 @@ func _fire(img: Image, base: Vector2, width: int, frame: int) -> void:
 func _samurai() -> Image:
 	_base = _load_image(BASE)
 	_split()
-	# La espada sigue por debajo de la capa, para que no se separen cuando ondea.
-	for p: Vector2i in _tail.keys():
-		if p.x == 16:
-			for x in range(17, 24):
-				_tail[Vector2i(x, p.y)] = BLACK
 	var cell := FIGURE_RECT.size * 2
 	var sheet := Image.create_empty(cell.x * SHEET_COLUMNS, cell.y * FRAMES / SHEET_COLUMNS, false, Image.FORMAT_RGBA8)
 	for frame in FRAMES:
@@ -554,7 +549,6 @@ func _samurai() -> Image:
 			"flutter": 2.4,
 			"charm": 1.3,
 			"drag": 1.6,
-			"tail": 0.0,  # es la espada envainada: rigida, no ondea con la capa
 		}).get_region(FIGURE_RECT)
 		var big := _smooth_double(figure)
 		_sun_rim(big)
