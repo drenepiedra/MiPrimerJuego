@@ -158,6 +158,8 @@ func _build_spikes() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(follow) and follow.is_frozen():
+		return  # el tajo se congela con su dueño
 	_age += delta
 	_phase += delta
 	match mode:

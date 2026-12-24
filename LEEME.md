@@ -126,8 +126,8 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
      girando. De lejos alterna tres ataques: **lanza la guadaña** (va y vuelve
      como un bumerán), clava el asta y hace brotar una **hilera de huesos** hacia
      ti (la grieta roja avisa) o **salta** sobre la diana roja. Rechaza todos los
-     shuriken mientras gira y uno de cada tres el resto del tiempo, y entonces
-     contraataca. Con media vida ataca más seguido y los huesos salen en abanico.
+     shuriken mientras gira o embiste y uno de cada tres cuando camina hacia ti,
+     y entonces contraataca; la guadaña en vuelo también desvía los que toca. Con media vida ataca más seguido y los huesos salen en abanico.
      Las cajas paran la guadaña y los huesos.
    - Piso 25: **Ángel Celestial**: vuela por toda la arena batiendo las alas y
      desata una lluvia de **espadas de luz** doradas: cada una marca un pasillo

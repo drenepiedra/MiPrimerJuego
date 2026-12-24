@@ -649,6 +649,15 @@ func _in_crates(pos: Vector2, margin: float) -> bool:
 	return false
 
 
+# Mira tambien entre los dos puntos, por si solo se corta la esquina de una caja.
+func _crate_between(from: Vector2, to: Vector2) -> bool:
+	var steps := ceili(from.distance_to(to) / 6.0)
+	for i in range(1, steps):
+		if _in_crates(from.lerp(to, float(i) / steps), 0.0):
+			return true
+	return false
+
+
 func _spawn_hazard(pos: Vector2, mode: String, radius: float, delay: float, duration: float, tick: float, dmg: int, color: Color, variant := "crystal", angle := 0.0, length := 180.0, width := 40.0, spin_dir := 1.0, avoid_crates := true) -> Node2D:
 	var h = HAZARD.instantiate()
 	h.mode = mode
@@ -1164,10 +1173,12 @@ func _raise_bones(dir: Vector2) -> void:
 		spreads = [0.0, -0.42, 0.42]
 	for spread: float in spreads:
 		var step := dir.rotated(spread) * BONE_STEP
+		var last := global_position
 		for i in 11:
 			var pos := global_position + step * (i + 1.2)
-			if pos.x < 80.0 or pos.x > 1200.0 or pos.y < 80.0 or pos.y > 645.0 or _in_crates(pos + Vector2(0, 10), 16.0):
+			if pos.x < 80.0 or pos.x > 1200.0 or pos.y < 80.0 or pos.y > 645.0 or _in_crates(pos + Vector2(0, 10), 16.0) or _crate_between(last, pos):
 				break
+			last = pos
 			_spawn_hazard(pos, "bones", 40.0, 0.5 + 0.055 * i, 0.0, 0.0, int(damage * 0.7), BONE_COL, "", 0.0, 0.0, 0.0, 1.0, false)
 
 
@@ -1575,6 +1586,10 @@ func freeze(seconds: float) -> void:
 	velocity = Vector2.ZERO
 	modulate = Color(0.45, 0.85, 1.6)
 	sprite.speed_scale = 0.0
+
+
+func is_frozen() -> bool:
+	return _frozen > 0.0
 
 
 func _thaw() -> void:

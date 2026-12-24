@@ -18,12 +18,15 @@ const BONES_RISE := [0.0, 0.0, 0.0, 0.0, 0.7, 1.12, 1.0, 1.0, 0.8, 0.45, 0.12]
 func _initialize() -> void:
 	outline = Color8(14, 8, 18)
 	line = Color8(44, 30, 42)
-	cell = Vector2i(156, 156)
-	_save_sheet("res://assets/projectiles/boss_scythe.png", range(SPIN_FRAMES), SPIN_FRAMES, _draw_thrown)
-	cell = Vector2i(164, 128)
-	_save_sheet("res://assets/environment/scythe_slash.png", range(SLASH_LOOP + SLASH_FADE), SLASH_LOOP + SLASH_FADE, _draw_slash_ring)
-	cell = Vector2i(96, 104)
-	_save_sheet("res://assets/environment/bone_spikes.png", range(BONES_RISE.size()), BONES_RISE.size(), _draw_bones)
+	var ok := _sheet("res://assets/projectiles/boss_scythe.png", Vector2i(156, 156), SPIN_FRAMES, _draw_thrown)
+	ok = ok and _sheet("res://assets/environment/scythe_slash.png", Vector2i(164, 128), SLASH_LOOP + SLASH_FADE, _draw_slash_ring)
+	ok = ok and _sheet("res://assets/environment/bone_spikes.png", Vector2i(96, 104), BONES_RISE.size(), _draw_bones)
+	quit(0 if ok else 1)
+
+
+func _sheet(path: String, size: Vector2i, frames: int, draw: Callable) -> bool:
+	cell = size
+	return _write_sheet(path, range(frames), frames, draw)
 
 
 func _draw_thrown(i: int) -> void:
