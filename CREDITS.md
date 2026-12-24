@@ -93,7 +93,7 @@ Los de la torre (cieno, trasgo, cultista y murciélago) salen de
 **pixelfx**, de Patch
 - Fuente: https://github.com/patch-gg/pixelfx
 - Licencia: MIT (`assets/licenses/pixelfx-MIT.txt`); algunos efectos adaptan
-  obras de otros autores, citados en `.claude/skills/pixelfx/NOTICE`.
+  obras de otros autores, citados en `.claude/skills/pixelfx/NOTICE.md`.
 - Usado: las hojas de `assets/fx/`, exportadas con paletas y medidas propias con
   `tools/export_fx.mjs`. Las reproduce `fx.gd`.
 
