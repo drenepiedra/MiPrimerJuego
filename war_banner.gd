@@ -4,7 +4,8 @@ extends Node2D
 # suelo y se queda ardiendo hasta que estalla (solo o cuando él lo ordena).
 # Hojas creadas con tools/make_field_props.gd.
 
-const BANNER := preload("res://assets/world/banner_blue.png")
+const BANNER := preload("res://assets/world/banner_red.png")
+const EMBER := preload("res://ember.tres")
 const BURST := preload("res://assets/world/spirit_burst.png")
 const WISP := preload("res://assets/world/wisp.png")
 const MARK := preload("res://assets/environment/strike_mark.png")
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		# Las llamas crecen al avisar.
 		_wisps[i].scale = Vector2.ONE * (0.6 if left > WARN_TIME else 0.6 + 0.8 * (1.0 - left / WARN_TIME))
 	if left < WARN_TIME:
-		_banner.modulate = Color(1.8, 2.0, 2.6) if int(_age * 14.0) % 2 == 0 else Color.WHITE
+		_banner.modulate = Color(2.6, 2.0, 1.6) if int(_age * 14.0) % 2 == 0 else Color.WHITE
 	if left <= 0.0:
 		_burst()
 
@@ -91,6 +92,7 @@ func _plant() -> void:
 	for x in [-20, 0, 20]:
 		var flame := _sprite(WISP, FEET + Vector2(x, -10 + absf(x) * 0.2))
 		flame.hframes = 6
+		flame.material = EMBER
 		_wisps.append(flame)
 	_hurt(Vector2(LAND_RADIUS, LAND_RADIUS * 0.7))
 
@@ -104,6 +106,7 @@ func _burst() -> void:
 	_hurt(BURST_SIZE)
 	var fire := _sprite(BURST, FEET + Vector2(0, -18))
 	fire.hframes = 9
+	fire.material = EMBER
 	var tween := create_tween()
 	tween.tween_property(fire, "frame", 8, BURST_TIME)
 	tween.finished.connect(queue_free)

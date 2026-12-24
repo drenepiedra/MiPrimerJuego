@@ -21,6 +21,7 @@ const FIRE_BURST_TIME := 0.32
 const ARROW := preload("res://assets/world/arrow.png")
 const WAVE := preload("res://assets/world/wave.png")
 const WAVE_FRAMES := 4
+const EMBER := preload("res://ember.tres")
 const GLOW := preload("res://assets/environment/glow.png")
 const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
@@ -81,9 +82,10 @@ func _ready() -> void:
 			"wave":
 				sprite.texture = WAVE
 				sprite.hframes = WAVE_FRAMES
+				sprite.material = EMBER
 				sprite.scale = Vector2.ONE
 				sprite.rotation = velocity.angle()
-				glow_color = Color(0.3, 0.62, 1.0, 0.7)
+				glow_color = Color(1.0, 0.45, 0.2, 0.7)
 				reach = 40.0
 		glow_scale = 3.2 if style == "wave" else maxf(1.25, orb_scale * 0.95)
 
