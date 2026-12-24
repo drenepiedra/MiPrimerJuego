@@ -2,7 +2,7 @@ extends Control
 
 # Pantalla de inicio: continuar partida, nueva partida, volumen y salir.
 
-const HERO_FRAMES := preload("res://assets/generated/hero_knight_frames.tres")
+const HERO_FRAMES := preload("res://assets/generated/samurai_frames.tres")
 const SNAIL_FRAMES := preload("res://assets/generated/slime_frames.tres")
 const BRICK := preload("res://assets/environment/floor_dark.png")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
@@ -159,7 +159,7 @@ func _build_decor() -> void:
 	hero.sprite_frames = HERO_FRAMES
 	hero.animation = "idle_down"
 	hero.position = Vector2(196, 600)
-	hero.scale = Vector2(3.6, 3.6)
+	hero.scale = Vector2(2, 2)
 	hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(hero)
 	hero.play("idle_down")
