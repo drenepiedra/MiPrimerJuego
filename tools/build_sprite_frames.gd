@@ -195,6 +195,53 @@ func _initialize() -> void:
 	_add_grid(golem, "dead", gp, 586, 150, 4, 6.0, false, [9, 10])
 	_save(golem, "res://assets/generated/boss_golem_frames.tres")
 
+	# Campo de las Banderas Rotas (tools/make_field_enemies.gd y make_standard_bearer_boss.gd).
+	for soldier in [["ashigaru", 160, 112], ["capitan", 272, 192]]:
+		var foot := SpriteFrames.new()
+		var fp := "res://assets/enemies/campo/%s.png" % soldier[0]
+		_add_grid(foot, "idle", fp, soldier[1], soldier[2], 6, 6.0, true, range(0, 4))
+		_add_grid(foot, "walk", fp, soldier[1], soldier[2], 6, 11.0, true, range(4, 10))
+		_add_grid(foot, "windup", fp, soldier[1], soldier[2], 6, 9.0, false, range(10, 13))
+		_add_grid(foot, "thrust", fp, soldier[1], soldier[2], 6, 14.0, false, range(13, 16))
+		_add_grid(foot, "sweep", fp, soldier[1], soldier[2], 6, 9.0, false, range(16, 18))
+		_add_grid(foot, "hit", fp, soldier[1], soldier[2], 6, 8.0, false, [18])
+		_add_grid(foot, "dead", fp, soldier[1], soldier[2], 6, 8.0, false, range(19, 24))
+		_save(foot, "res://assets/generated/%s_frames.tres" % soldier[0])
+
+	var archer := SpriteFrames.new()
+	var arp := "res://assets/enemies/campo/arquero.png"
+	_add_grid(archer, "idle", arp, 160, 112, 6, 6.0, true, range(0, 4))
+	_add_grid(archer, "walk", arp, 160, 112, 6, 11.0, true, range(4, 10))
+	_add_grid(archer, "windup", arp, 160, 112, 6, 6.0, false, range(10, 13))
+	_add_grid(archer, "loose", arp, 160, 112, 6, 9.0, false, range(13, 15))
+	_add_grid(archer, "hit", arp, 160, 112, 6, 8.0, false, [15])
+	_add_grid(archer, "dead", arp, 160, 112, 6, 8.0, false, range(16, 21))
+	_save(archer, "res://assets/generated/arquero_frames.tres")
+
+	var crow := SpriteFrames.new()
+	var crp := "res://assets/enemies/campo/cuervo.png"
+	_add_grid(crow, "fly", crp, 96, 80, 6, 13.0, true, range(0, 6))
+	_add_grid(crow, "attack", crp, 96, 80, 6, 8.0, false, range(6, 8))
+	_add_grid(crow, "hit", crp, 96, 80, 6, 8.0, false, [8])
+	_add_grid(crow, "dead", crp, 96, 80, 6, 7.0, false, range(9, 12))
+	_save(crow, "res://assets/generated/cuervo_frames.tres")
+
+	var bearer := SpriteFrames.new()
+	var pbp := "res://assets/enemies/portaestandarte/portaestandarte.png"
+	# Celdas de 320x224, 8 columnas.
+	_add_grid(bearer, "idle", pbp, 320, 224, 8, 7.0, true, range(0, 6))
+	_add_grid(bearer, "walk", pbp, 320, 224, 8, 11.0, true, range(6, 14))
+	_add_grid(bearer, "windup", pbp, 320, 224, 8, 8.0, false, range(14, 17))
+	_add_grid(bearer, "slash", pbp, 320, 224, 8, 15.0, false, range(17, 21))
+	_add_grid(bearer, "slash2", pbp, 320, 224, 8, 15.0, false, range(21, 25))
+	_add_grid(bearer, "sheathe", pbp, 320, 224, 8, 8.0, false, range(25, 29))
+	_add_grid(bearer, "dash", pbp, 320, 224, 8, 14.0, false, range(29, 32))
+	_add_grid(bearer, "raise", pbp, 320, 224, 8, 8.0, false, range(32, 36))
+	_add_grid(bearer, "command", pbp, 320, 224, 8, 6.0, false, range(36, 38))
+	_add_grid(bearer, "hit", pbp, 320, 224, 8, 8.0, false, [38])
+	_add_grid(bearer, "dead", pbp, 320, 224, 8, 6.5, false, range(39, 47))
+	_save(bearer, "res://assets/generated/portaestandarte_frames.tres")
+
 	print("SPRITE FRAMES OK")
 	quit(0)
 

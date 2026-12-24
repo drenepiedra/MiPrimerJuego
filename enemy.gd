@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal died(reward: int, pos: Vector2, was_boss: bool)
 signal health_changed(current: int, maximum: int)
 
+const Arena := preload("res://arena.gd")
 const PROJECTILE := preload("res://projectile.tscn")
 const HAZARD := preload("res://hazard.tscn")
 const BossScythe := preload("res://boss_scythe.gd")
@@ -387,8 +388,7 @@ func _physics_process(delta: float) -> void:
 	if _detour_t <= 0.0 and _bstate == "chase" and get_slide_collision_count() > 0:
 		if get_real_velocity().length() < move.length() * 0.35:
 			_start_detour()
-	global_position.x = clampf(global_position.x, 62.0, 1218.0)
-	global_position.y = clampf(global_position.y, 62.0, 658.0)
+	global_position = Arena.keep_inside(global_position)
 	_update_anim()
 
 
@@ -554,7 +554,7 @@ func _magic_blink() -> void:
 			break
 		var a := randf_range(0.0, TAU)
 		var cand: Vector2 = _player.global_position + Vector2(cos(a), sin(a)) * randf_range(185.0, 245.0)
-		if cand.x < 90.0 or cand.x > 1190.0 or cand.y < 100.0 or cand.y > 630.0:
+		if not Arena.inner(90, 100, 90, 90).has_point(cand):
 			continue
 		if _in_crates(cand, 42.0):
 			continue
@@ -577,7 +577,7 @@ func _bat_update(dir: Vector2, dist: float) -> Vector2:
 				_attack_cd = 1.9 + randf_range(0.0, 0.4)
 				_play_locked("attack", 0.34 + 0.32)
 				return Vector2.ZERO
-			if global_position.x < 95.0 or global_position.x > 1185.0 or global_position.y < 105.0 or global_position.y > 625.0:
+			if not Arena.inner(95, 105, 95, 95).has_point(global_position):
 				_strafe = -_strafe
 			elif randf() < 0.006:
 				_strafe = -_strafe
@@ -628,7 +628,8 @@ func _shoot(dir: Vector2, spread_deg := 0.0, dmg := -1, style := "", spd := 300.
 
 
 func _safe_pos(pos: Vector2) -> Vector2:
-	var p := pos.clamp(Vector2(95, 105), Vector2(1185, 645))
+	var area := Arena.inner(95, 105, 95, 75)
+	var p := pos.clamp(area.position, area.end)
 	for r in obstacles:
 		var rr: Rect2 = r.grow(58.0)
 		if rr.has_point(p):
@@ -638,7 +639,7 @@ func _safe_pos(pos: Vector2) -> Vector2:
 				p.x = rr.position.x - 2.0 if p.x < cx else rr.end.x + 2.0
 			else:
 				p.y = rr.position.y - 2.0 if p.y < cy else rr.end.y + 2.0
-			p = p.clamp(Vector2(95, 105), Vector2(1185, 645))
+			p = p.clamp(area.position, area.end)
 	return p
 
 
@@ -1564,6 +1565,8 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		match boss_kind:
 			"knight":
 				pass
+			"portaestandarte":
+				_play_hit()
 			"esqueleto":
 				# El golpe no corta los gestos de ataque, que avisan al jugador.
 				if _bstate == "chase":
@@ -1574,8 +1577,15 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		match kind:
 			"boar", "bee", "slime", "mage", "goblin", "bat":
 				_play_locked("hit", 0.18)
+			_:
+				_play_hit()
 	if health <= 0:
 		_die()
+
+
+# Gesto de dolor de los enemigos con script propio (field_enemy.gd, portaestandarte.gd).
+func _play_hit() -> void:
+	_play_locked("hit", 0.18)
 
 
 # Hielo del jugador: quieto y azul. A los jefes les dura la mitad.
@@ -1616,7 +1626,7 @@ func _die() -> void:
 	var goblin_dies := kind == "goblin"
 	var bat_dies := kind == "bat"
 	var beast_dies := is_boss and boss_kind == "cranial"
-	var new_boss_dies := is_boss and boss_kind in BOSS_ORDER_NEW
+	var new_boss_dies := is_boss and (boss_kind in BOSS_ORDER_NEW or boss_kind == "portaestandarte")
 	if new_boss_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.95).timeout
@@ -1632,7 +1642,7 @@ func _die() -> void:
 	elif beast_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.9).timeout
-	elif goblin_dies or bat_dies:
+	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan"]:
 		sprite.play("dead")
 		await get_tree().create_timer(0.55).timeout
 	elif is_boss and boss_kind == "knight":

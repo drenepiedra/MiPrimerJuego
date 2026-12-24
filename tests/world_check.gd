@@ -1,0 +1,278 @@
+extends Node
+
+# Prueba del mundo: todas las salas y sus salidas, vecinos, santuario, muerte y
+# monedas perdidas, muro secreto, garfio, jefe, ida y vuelta a la torre y guardado.
+# Ejecutar: godot --headless --path . res://tests/world_check.tscn
+
+var main
+var player
+var failed := 0
+
+
+func check(ok: bool, what: String) -> void:
+	print("  %s %s" % ["ok   " if ok else "FALLA", what])
+	if not ok:
+		failed += 1
+
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+# Cierra el texto que haya, pagina a pagina.
+func close_talk() -> int:
+	var pages := 0
+	while get_tree().paused and pages < 30:
+		await press(KEY_F)
+		pages += 1
+	return pages
+
+
+func start(scene: String) -> void:
+	if main:
+		main.queue_free()
+		await get_tree().process_frame
+	main = load(scene).instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	player = get_tree().get_first_node_in_group("player")
+
+
+func _ready() -> void:
+	GameState.save_path = "user://test_world.json"
+	GameState.save_enabled = true
+	GameState.delete_save()
+
+	# Las salidas van y vienen entre las mismas salas, y todo queda dentro.
+	var rooms: Dictionary = load("res://rooms.gd").ROOMS
+	for id in rooms:
+		for exit in rooms[id]["exits"]:
+			if exit["to"] != "":
+				var back: Dictionary = load("res://rooms.gd").exit_of(exit["to"], id)
+				check(not back.is_empty(), "%s <-> %s" % [id, exit["to"]])
+
+	# Partida nueva: empieza en la aldea con la introduccion.
+	check(GameState.start_scene() == GameState.WORLD_SCENE, "la partida nueva empieza en el mundo")
+	GameState.start_mode = "new"
+	await start("res://overworld.tscn")
+	check(main.room_id == "aldea", "empieza en la aldea")
+	check(get_tree().paused, "la introduccion pausa el juego")
+	check(await close_talk() > 0 and not get_tree().paused, "la introduccion se cierra")
+
+	# Hablar con Hana con F.
+	player.global_position = main.room["npcs"][0]["at"] + Vector2(0, 20)
+	await press(KEY_F)
+	check(get_tree().paused, "F habla con Hana")
+	await close_talk()
+	check(main.has_flag("hana"), "Hana recuerda que ya hablaron")
+
+	# Mapa.
+	await press(KEY_M)
+	check(get_tree().paused, "M abre el mapa")
+	await press(KEY_M)
+	check(not get_tree().paused, "M lo cierra")
+
+	# Andar por la salida del oeste.
+	player.global_position = Vector2(80, 560)
+	Input.action_press("move_left")
+	await wait(0.7)
+	Input.action_release("move_left")
+	check(main.room_id == "puerta", "salir por el oeste lleva a la Puerta Caída")
+	check(player.global_position.x > 1000.0, "y se entra por su lado este")
+
+	# Cada sala se construye y no deja a nadie dentro de un obstaculo.
+	for id in rooms:
+		main._enter_room(id, load("res://rooms.gd").exit_point(id, rooms[id]["exits"][0]) + load("res://rooms.gd").inward(rooms[id]["exits"][0]["side"]) * 112.0)
+		await wait(0.05)
+		await close_talk()
+		var stuck := false
+		for r in main._obstacles:
+			for exit in rooms[id]["exits"]:
+				var door: Vector2 = load("res://rooms.gd").exit_point(id, exit) + load("res://rooms.gd").inward(exit["side"]) * 112.0
+				if r.grow(16.0).has_point(door):
+					stuck = true
+			for foe in rooms[id].get("enemies", []):
+				if r.grow(12.0).has_point(Vector2(foe[1], foe[2])):
+					stuck = true
+		check(not stuck, "%s: entradas y enemigos despejados" % id)
+
+	# Enemigos vencidos: no vuelven hasta descansar.
+	main._enter_room("puerta", Vector2(1150, 390))
+	await wait(0.1)
+	var before := get_tree().get_nodes_in_group("enemies").size()
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.take_damage(9999, Vector2.ZERO)
+	await wait(1.4)
+	main._enter_room("puerta", Vector2(1150, 390))
+	await wait(0.1)
+	check(before == 3 and get_tree().get_nodes_in_group("enemies").is_empty(), "los vencidos no vuelven")
+
+	# Santuario del Campo: cura, guarda y hace volver a los enemigos.
+	main._enter_room("santuario", main._shrine_spot("santuario"))
+	player.health = 20
+	await wait(0.05)
+	await press(KEY_F)
+	check(player.health == player.max_health, "descansar cura")
+	check(main.world_data["shrine"] == "santuario" and main._killed.is_empty(), "y fija el santuario")
+
+	# Morir deja la mitad de las monedas donde se cayo.
+	main._enter_room("trincheras", Vector2(1880, 450))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(false)
+	await wait(0.05)
+	main.coins = 21
+	player._invuln = 0.0
+	player.take_damage(9999, Vector2.ZERO)
+	await wait(2.9)
+	check(main.room_id == "santuario" and not player.dead, "al caer se vuelve al santuario")
+	check(main.coins == 10, "se pierde la mitad de las monedas (%d)" % main.coins)
+	main._enter_room("trincheras", Vector2(1880, 450))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(false)
+	await wait(0.1)
+	await press(KEY_F)
+	check(main.coins == 21 and main.world_data["lost"].is_empty(), "y se recuperan (%d)" % main.coins)
+
+	# Caer otra vez sin monedas borra la bolsa que quedaba.
+	main.world_data["lost"] = {"room": "puerta", "x": 600.0, "y": 400.0, "coins": 5}
+	main.coins = 0
+	player._invuln = 0.0
+	player.take_damage(9999, Vector2.ZERO)
+	await wait(2.9)
+	check(main.world_data["lost"].is_empty(), "una segunda caida borra la bolsa anterior")
+
+	# Cerrar un texto dos veces a la vez solo cuenta una.
+	var closings := [0]
+	main._talk([["", "a"]], func() -> void: closings[0] += 1)
+	var talk = main.get_child(-1)
+	for i in 4:
+		talk.advance()
+	await wait(0.1)
+	check(closings[0] == 1, "un texto se cierra una sola vez")
+
+	# Muro secreto de la colina: solo cede a la espada.
+	main._enter_room("colina", Vector2(90, 400))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	await wait(0.1)
+	check(main.room_id == "colina", "el muro agrietado no deja pasar")
+	player.set_weapon("sword")
+	for i in 3:
+		player._attack_cd = 0.0
+		player._hit_enemies(Vector2.LEFT)
+	check(main.has_flag("muro_roto"), "tres tajos rompen el muro")
+	Input.action_press("move_left")
+	await wait(0.7)
+	Input.action_release("move_left")
+	check(main.room_id == "tumba", "y lleva a la Tumba sin Nombre")
+	player.global_position = Vector2(640, 390)
+	var coins0: int = main.coins
+	await wait(0.4)
+	await press(KEY_F)
+	await close_talk()
+	check(main.coins == coins0 + 40, "la tumba guarda 40 monedas")
+	await press(KEY_F)
+	await close_talk()
+	check(main.coins == coins0 + 40, "pero solo una vez")
+
+	# El atajo esta cerrado antes del jefe; el barranco no se cruza sin garfio.
+	player.global_position = Vector2(640, 655)
+	await wait(0.2)
+	check(main.room_id == "tumba", "el atajo esta cerrado")
+	main._enter_room("barranco", Vector2(480, 400))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	player.target = null
+	await wait(0.1)
+	Input.action_press("move_right")
+	await wait(0.2)
+	player.dash()
+	await wait(0.6)
+	Input.action_release("move_right")
+	check(player.global_position.x < 545.0, "ni andando ni con dash se cruza el barranco (x=%d)" % player.global_position.x)
+
+	# Portaestandarte.
+	main._enter_room("estandarte", Vector2(1390, 430))
+	await wait(0.2)
+	var boss = main.boss_enemy
+	check(boss != null and not boss.is_physics_processing(), "el jefe espera")
+	player.global_position = boss.global_position + Vector2(420, 0)
+	await wait(0.2)
+	await close_talk()
+	check(boss.is_physics_processing() and main._boss_fight, "la pelea empieza al acercarse")
+	check(main._seals.size() == 2, "las salidas se cierran")
+	var seen := {}
+	player.max_health = 100000
+	player.health = 100000
+	for i in 340:
+		player.global_position = main.boss_enemy.global_position.clamp(Vector2(500, 300), Vector2(900, 600)) + Vector2(330, 30).rotated(i * 0.01) if i % 40 == 0 and i < 260 else player.global_position
+		seen[boss._bstate] = true
+		await wait(0.05)
+	print("  estados del jefe: ", seen.keys())
+	check(player.health < 100000, "el jefe hace daño")
+	for state in ["sheathe", "dash", "raise", "wave"]:
+		check(seen.has(state), "usa %s" % state)
+	boss.take_damage(boss.health - 150, Vector2.ZERO)
+	check(boss._raging and boss.alive, "a media vida se enfurece")
+	boss.take_damage(9999, Vector2.ZERO)
+	await wait(2.9)
+	check(get_tree().paused, "al caer, un recuerdo")
+	await close_talk()
+	check(main.has_flag("garfio") and main._hook_btn.visible, "y se consigue el Garfio")
+	check(main._seals.is_empty(), "se abren las dos salidas")
+	player.global_position = Vector2(750, 66)
+	await wait(0.7)
+	check(main.room_id == "tumba", "el atajo da a la tumba")
+
+	# Garfio.
+	main._enter_room("barranco", Vector2(480, 400))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	player._facing = "side"
+	player._side_sign = 1.0
+	player._using_pad = true
+	await wait(0.1)
+	await press(KEY_SPACE)
+	check(player.is_hooked(), "Espacio lanza el Garfio")
+	await wait(0.6)
+	check(player.global_position.x > 780.0 and player.global_position.x < 1060.0, "y cruza el barranco (x=%d)" % player.global_position.x)
+
+	# Guardar, ir a la torre y volver.
+	player.max_health = 100
+	player.health = 80
+	main.floor_number = 7
+	var saved: Dictionary = main.save_data()
+	GameState.write_save(saved)
+	GameState.start_mode = "continue"
+	check(GameState.start_scene() == GameState.WORLD_SCENE, "la partida continua en el mundo")
+	saved["place"] = "tower"
+	GameState.travel = saved
+	await start("res://main.tscn")
+	check(main.floor_number == 7 and main.world_data["flags"].has("garfio"), "la torre sigue en su piso y conserva lo hecho")
+	check(GameState.start_scene() == GameState.TOWER_SCENE, "guardar en la torre continua en la torre")
+	var back_data: Dictionary = main.save_data()
+	back_data["arrive"] = "tower"
+	GameState.travel = back_data
+	await start("res://overworld.tscn")
+	check(main.room_id == "aldea" and main.floor_number == 7 and main.has_flag("garfio"), "de la torre se sale a la aldea")
+
+	# Una partida de antes del mundo conserva piso, monedas y mejoras.
+	GameState.write_save({"floor": 12, "coins": 34, "health": 90, "upgrades": {"damage": 2}, "weapon": "sword"})
+	check(GameState.start_scene() == GameState.WORLD_SCENE, "las partidas viejas empiezan en la aldea")
+	await start("res://overworld.tscn")
+	await close_talk()
+	check(main.floor_number == 12 and main.coins == 34 and player.attack_damage == 50, "con su piso, monedas y mejoras")
+
+	GameState.delete_save()
+	print("WORLD CHECK ", "OK" if failed == 0 else "FAIL (%d)" % failed)
+	get_tree().quit(0 if failed == 0 else 1)
