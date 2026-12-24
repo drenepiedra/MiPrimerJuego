@@ -5,6 +5,7 @@ signal health_changed(current: int, maximum: int)
 
 const PROJECTILE := preload("res://projectile.tscn")
 const HAZARD := preload("res://hazard.tscn")
+const BossScythe := preload("res://boss_scythe.gd")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const FIRE_COL := Color(1.0, 0.45, 0.14)
 const TOXIC_COL := Color(0.32, 1.0, 0.45)
@@ -47,9 +48,9 @@ const BOSS_DEFS := {
 		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
 	},
 	"esqueleto": {
-		"name": "ESQUELETO ESPECTRAL", "frames": "boss_esqueleto", "scale": 0.92, "shape": Vector2(40, 50),
+		"name": "ESQUELETO ESPECTRAL", "frames": "boss_esqueleto", "scale": 1.0, "shape": Vector2(40, 50),
 		"hp": 280, "speed": 124.0, "damage": 20, "reward": 48, "hit_radius": 36.0,
-		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
+		"tint": Color(1, 1, 1), "flying": false, "art_left": false,
 	},
 	"angel": {
 		"name": "ÁNGEL CELESTIAL", "frames": "boss_angel", "scale": 1.0, "shape": Vector2(48, 48),
@@ -69,6 +70,16 @@ const STRIKES := {
 	"luna": {"variant": "moon", "damage": 14, "color": TOXIC_COL},
 	"golem": {"variant": "rock", "damage": 18, "color": Color(1.0, 0.72, 0.4)},
 }
+# Esqueleto: de lejos alterna estos ataques, para que no baste con alejarse.
+const SKELETON_FAR := ["throw_windup", "bones_windup", "leap_windup"]
+const SKELETON_MELEE := 150.0  # por debajo, giro
+const SKELETON_NEAR := 250.0  # por debajo, embestida o huesos
+const SKELETON_PARRY := 3  # rechaza uno de cada tantos shuriken
+const LEAP_TIME := 0.62
+const LEAP_HEIGHT := 150.0
+const LEAP_RADIUS := 84.0
+const BONE_STEP := 62.0
+const BONE_COL := Color(1.0, 0.2, 0.18)
 const STRIKE_DELAY := 1.0
 const STRIKE_GAP := 0.16
 
@@ -124,6 +135,11 @@ var _strike_next := false  # alterna con el ataque propio del jefe
 var _strikes_left := 0
 var _strike_idx := 0
 var _strike_t := 0.0
+# Esqueleto
+var _far_idx := 0
+var _near_bones := false
+var _shots_taken := 0
+var _scythe: Node2D = null  # en vuelo; sin ella no puede atacar
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -161,6 +177,9 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 	_flames.clear()
 	_strike_next = false
 	_strikes_left = 0
+	_far_idx = 0
+	_near_bones = false
+	_shots_taken = 0
 	_wander_t = 0.0
 	_wander_target = global_position
 	_boss_invuln = false
@@ -630,7 +649,7 @@ func _in_crates(pos: Vector2, margin: float) -> bool:
 	return false
 
 
-func _spawn_hazard(pos: Vector2, mode: String, radius: float, delay: float, duration: float, tick: float, dmg: int, color: Color, variant := "crystal", angle := 0.0, length := 180.0, width := 40.0, spin_dir := 1.0) -> void:
+func _spawn_hazard(pos: Vector2, mode: String, radius: float, delay: float, duration: float, tick: float, dmg: int, color: Color, variant := "crystal", angle := 0.0, length := 180.0, width := 40.0, spin_dir := 1.0, avoid_crates := true) -> Node2D:
 	var h = HAZARD.instantiate()
 	h.mode = mode
 	h.variant = variant
@@ -644,8 +663,9 @@ func _spawn_hazard(pos: Vector2, mode: String, radius: float, delay: float, dura
 	h.length = length
 	h.width = width
 	h.spin_dir = spin_dir
-	h.position = _safe_pos(pos)
+	h.position = _safe_pos(pos) if avoid_crates else pos
 	get_parent().add_child(h)
+	return h
 
 
 func _ensure_aura(col: Color, sc: float) -> void:
@@ -997,74 +1017,208 @@ func _luna_wave(_wave_idx: int) -> void:
 		_spawn_hazard(p, "vortex", randf_range(42.0, 54.0), randf_range(0.72, 1.0), 1.4, 0.45, int(dmg * 0.75), TOXIC_COL)
 
 
-# Esqueleto Espectral: persigue para atacar cuerpo a cuerpo, gira su guadaña
-# en 360° y hace embestidas giratorias con tajos amplios.
-func _boss_esqueleto(delta: float, dir: Vector2, dist: float) -> Vector2:
+# Esqueleto Espectral: de cerca gira la guadaña en 360° o embiste girando; de
+# lejos la lanza como un bumerán, hace brotar huesos en línea hacia el jugador
+# o salta sobre él. La guadaña rechaza parte de los shuriken (try_block_shot).
+func _boss_esqueleto(_delta: float, dir: Vector2, dist: float) -> Vector2:
 	match _bstate:
 		"chase":
 			_face_towards(dir)
-			if _attack_cd <= 0.0 and dist < 250.0 and is_instance_valid(_player):
-				if dist < 150.0:
-					_bstate = "spin_windup"
-					_btimer = 0.3
-					_attack_cd = 1.55 - boss_tier * 0.12
-					_did_hit = false
-					_play_locked("spin", 0.92)
-					return Vector2.ZERO
-				else:
-					_bstate = "dash_windup"
-					_btimer = 0.32
-					_attack_cd = 1.7 - boss_tier * 0.12
-					_dash_dir = dir
-					_did_hit = false
-					_play_locked("spin", 0.72)
-					return Vector2.ZERO
+			if _attack_cd <= 0.0 and is_instance_valid(_player):
+				_skeleton_pick_attack(dir, dist)
+				return Vector2.ZERO
 			return dir * speed
 		"spin_windup":
 			_face_towards(dir)
 			if _btimer <= 0.0:
 				_bstate = "spin"
 				_btimer = 0.62
-				_fx_timer = 0.0
+				_play_locked("spin", 0.62)
+				_skeleton_slash(SKELETON_MELEE, 0.66)
 			return Vector2.ZERO
 		"spin":
-			if not _did_hit and is_instance_valid(_player):
-				if global_position.distance_to(_player.global_position) < 150.0:
-					_player.take_damage(damage, global_position)
-					_did_hit = true
-			if _fx_timer <= 0.0:
-				_fx_timer = 0.1
-				_spawn_hazard(global_position, "slash", 150.0, 0.0, 0.28, 0.0, 0, Color(1.0, 0.26, 0.22), "", 0.0, 0.0, 0.0, _strafe)
+			_skeleton_hit(SKELETON_MELEE)
 			if _btimer <= 0.0:
-				_bstate = "recover"
-				_btimer = 0.32
+				_skeleton_rest(1.55, 0.32)
 			return dir * speed * 0.45
 		"dash_windup":
 			_face_towards(_dash_dir)
 			if _btimer <= 0.0:
 				_bstate = "dash"
 				_btimer = 0.36
-				_fx_timer = 0.0
+				_play_locked("spin", 0.36)
+				_skeleton_slash(118.0, 0.46)
 			return Vector2.ZERO
 		"dash":
-			_face_towards(_dash_dir)
-			if not _did_hit and is_instance_valid(_player):
-				if global_position.distance_to(_player.global_position) < 118.0:
-					_player.take_damage(damage, global_position)
-					_did_hit = true
-			if _fx_timer <= 0.0:
-				_fx_timer = 0.07
-				_spawn_hazard(global_position, "slash", 112.0, 0.0, 0.24, 0.0, 0, Color(1.0, 0.3, 0.24), "", 0.0, 0.0, 0.0, _strafe)
+			_skeleton_hit(118.0)
 			if _btimer <= 0.0:
-				_spawn_hazard(global_position, "slash", 140.0, 0.0, 0.3, 0.0, 0, Color(1.0, 0.38, 0.3), "", 0.0, 0.0, 0.0, _strafe)
-				_bstate = "recover"
-				_btimer = 0.3
+				_skeleton_rest(1.7, 0.3)
 			return _dash_dir * speed * 5.2
+		"throw_windup":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_bstate = "disarmed"
+				_btimer = 0.24
+				_play_locked("release", 0.24)
+				_throw_scythe(dir)
+			return Vector2.ZERO
+		"disarmed":
+			if not is_instance_valid(_scythe):
+				_play_locked("catch", 0.24)
+				_skeleton_rest(0.7, 0.24)
+			return Vector2.ZERO
+		"bones_windup":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_bstate = "bones"
+				_btimer = 0.34
+				_play_locked("stab", 0.34)
+				_raise_bones(dir)
+			return Vector2.ZERO
+		"bones":
+			if _btimer <= 0.0:
+				_skeleton_rest(0.75, 0.2)
+			return Vector2.ZERO
+		"leap_windup":
+			_face_towards(dir)
+			if _btimer <= 0.0:
+				_start_leap()
+			return Vector2.ZERO
+		"leap":
+			var t := clampf(1.0 - _btimer / LEAP_TIME, 0.0, 1.0)
+			sprite.position.y = -LEAP_HEIGHT * 4.0 * t * (1.0 - t)
+			if _btimer <= 0.0:
+				_end_leap()
+				return Vector2.ZERO
+			return _dash_dir
 		"recover":
 			if _btimer <= 0.0:
 				_bstate = "chase"
 			return Vector2.ZERO
 	return Vector2.ZERO
+
+
+func _skeleton_pick_attack(dir: Vector2, dist: float) -> void:
+	_did_hit = false
+	if dist < SKELETON_MELEE:
+		_bstate = "spin_windup"
+	elif dist < SKELETON_NEAR:
+		_near_bones = not _near_bones
+		_bstate = "bones_windup" if _near_bones else "dash_windup"
+	else:
+		_bstate = SKELETON_FAR[_far_idx % SKELETON_FAR.size()]
+		_far_idx += 1
+	match _bstate:
+		"spin_windup", "dash_windup":
+			_btimer = 0.3
+			_dash_dir = dir
+			_play_locked("windup", 0.3)
+		"throw_windup":
+			_btimer = 0.42
+			_play_locked("throw", 0.42)
+		"bones_windup":
+			_btimer = 0.4
+			_play_locked("raise", 0.4)
+		"leap_windup":
+			_btimer = 0.38
+			_play_locked("crouch", 0.38)
+
+
+# Pausa entre ataques: mas corta en las versiones II, III... y con poca vida.
+func _skeleton_rest(cooldown: float, pause: float) -> void:
+	_bstate = "recover"
+	_btimer = pause
+	_attack_cd = maxf(0.4, cooldown - boss_tier * 0.12) * (0.65 if _skeleton_enraged() else 1.0)
+
+
+func _skeleton_enraged() -> bool:
+	return health * 2 <= max_health
+
+
+func _skeleton_hit(reach: float) -> void:
+	if _did_hit or not is_instance_valid(_player):
+		return
+	if global_position.distance_to(_player.global_position) < reach:
+		_player.take_damage(damage, global_position)
+		_did_hit = true
+
+
+func _skeleton_slash(radius: float, duration: float) -> void:
+	var h = _spawn_hazard(global_position, "slash", radius, 0.0, duration, 0.0, 0, BONE_COL)
+	h.follow = self
+
+
+func _throw_scythe(dir: Vector2) -> void:
+	Audio.play_sfx("attack", 0.6)
+	_scythe = BossScythe.new()
+	_scythe.setup(self, dir, int(damage * 0.9))
+	get_parent().add_child(_scythe)
+
+
+# Hileras de huesos que avanzan hacia el jugador y siguen de largo; las cajas
+# las frenan. Con poca vida (o desde la version II) salen tres en abanico.
+func _raise_bones(dir: Vector2) -> void:
+	Audio.play_sfx("door", 0.75)
+	var spreads := [0.0]
+	if boss_tier >= 1 or _skeleton_enraged():
+		spreads = [0.0, -0.42, 0.42]
+	for spread: float in spreads:
+		var step := dir.rotated(spread) * BONE_STEP
+		for i in 11:
+			var pos := global_position + step * (i + 1.2)
+			if pos.x < 80.0 or pos.x > 1200.0 or pos.y < 80.0 or pos.y > 645.0 or _in_crates(pos + Vector2(0, 10), 16.0):
+				break
+			_spawn_hazard(pos, "bones", 40.0, 0.5 + 0.055 * i, 0.0, 0.0, int(damage * 0.7), BONE_COL, "", 0.0, 0.0, 0.0, 1.0, false)
+
+
+# Salto hasta donde esta el jugador: la diana marca la caida y en el aire no
+# se le puede golpear.
+func _start_leap() -> void:
+	_bstate = "leap"
+	_btimer = LEAP_TIME
+	_dash_target = _safe_pos(_player.global_position + _player.velocity * 0.2) if is_instance_valid(_player) else global_position
+	_dash_dir = (_dash_target - global_position) / LEAP_TIME
+	_boss_invuln = true
+	_knockback = Vector2.ZERO
+	collision_mask = 0  # pasa por encima de las cajas
+	z_index = 5
+	_play_locked("leap", LEAP_TIME)
+	Audio.play_sfx("jump", 0.7)
+	_spawn_hazard(_dash_target, "leap", LEAP_RADIUS, LEAP_TIME, 0.0, 0.0, int(damage * 1.2), BONE_COL)
+
+
+func _end_leap() -> void:
+	global_position = _dash_target
+	sprite.position.y = 0.0
+	collision_mask = 4
+	z_index = 1
+	_boss_invuln = false
+	_play_locked("land", 0.36)
+	Audio.play_sfx("door", 0.6)
+	_skeleton_slash(LEAP_RADIUS * 1.2, 0.3)
+	_skeleton_rest(0.9, 0.5)
+	if boss_tier >= 1 or _skeleton_enraged():
+		for i in 8:
+			var pos := global_position + Vector2.RIGHT.rotated(TAU * i / 8.0) * Vector2(135, 105)
+			if not _in_crates(pos + Vector2(0, 10), 16.0):
+				_spawn_hazard(pos.clamp(Vector2(80, 80), Vector2(1200, 645)), "bones", 40.0, 0.45, 0.0, 0.0, int(damage * 0.7), BONE_COL, "", 0.0, 0.0, 0.0, 1.0, false)
+
+
+# Lo llama cada shuriken que lo alcanza: true si lo rechaza. Girando los para
+# todos; el resto del tiempo, uno de cada tres, y contraataca al momento.
+func try_block_shot() -> bool:
+	if boss_kind != "esqueleto" or _frozen > 0.0:
+		return false
+	if _bstate in ["spin", "dash"]:
+		return true
+	if _bstate != "chase":
+		return false
+	_shots_taken += 1
+	if _shots_taken < SKELETON_PARRY:
+		return false
+	_shots_taken = 0
+	_attack_cd = 0.0
+	return true
 
 
 # Ángel Celestial: vuela por toda la arena batiendo las alas y desata una
@@ -1356,6 +1510,11 @@ func _update_anim() -> void:
 					_play_anim("raise")
 				else:
 					_play_anim("cast")
+			"esqueleto":
+				if _bstate == "disarmed":
+					_play_anim("unarmed")
+				else:
+					_play_anim("walk" if velocity.length() > 24.0 else "idle")
 			_:
 				if velocity.length() > 24.0:
 					_play_anim("walk")
@@ -1394,6 +1553,10 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		match boss_kind:
 			"knight":
 				pass
+			"esqueleto":
+				# El golpe no corta los gestos de ataque, que avisan al jugador.
+				if _bstate == "chase":
+					_play_locked("hit", 0.2)
 			_:
 				_play_locked("hit", 0.2)
 	else:

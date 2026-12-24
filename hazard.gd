@@ -10,6 +10,9 @@ extends Node2D
 #  - "strike": diana roja en el piso y algo que cae encima (tools/make_ground_strike.gd):
 #        variant "rock" (Gólem), "arcane" (Espectro) o "moon" (Luna)
 #  - "slash": efecto visual de tajos/giros de guadaña (Esqueleto Espectral).
+#  - "bones": huesos que brotan del piso tras una grieta roja (Esqueleto Espectral).
+#    Las hojas de estos dos salen de tools/make_skeleton_fx.gd.
+#  - "leap": diana donde va a caer el salto del Esqueleto; el golpe lo da al aterrizar.
 
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 # Fuego de la Bestia: hojas creadas con tools/make_beast_fire.gd.
@@ -41,6 +44,19 @@ const STRIKE_BURST_CELL := Vector2(88, 72)
 const STRIKE_BURST_GROUND := Vector2(44, 46)
 const STRIKE_BURST_FRAMES := 10
 const STRIKE_BURST_TIME := 0.55
+const SLASH_TEX := preload("res://assets/environment/scythe_slash.png")
+const SLASH_CELL := Vector2(164, 128)
+const SLASH_FRAMES := 11  # 8 del giro y 3 en las que se deshace
+const SLASH_LOOP := 8
+const SLASH_RADIUS := 76.0
+const SLASH_FPS := 26.0
+const BONES_TEX := preload("res://assets/environment/bone_spikes.png")
+const BONES_CELL := Vector2(96, 104)
+const BONES_GROUND := Vector2(48, 82)
+const BONES_WARN := 4  # fotogramas de grieta antes de brotar
+const BONES_FRAMES := 11
+const BONES_TIME := 0.55
+const BONES_RADIUS := 40.0
 const STRIKE_FEET := Vector2(0, 10)  # los pies quedan por debajo del origen
 
 var mode := "vortex"
@@ -55,6 +71,7 @@ var angle := 0.0
 var length := 200.0
 var width := 42.0
 var spin_dir := 1.0
+var follow: Node2D = null  # el tajo acompaña a quien lo da
 
 var _age := 0.0
 var _tick_t := 0.0
@@ -113,6 +130,17 @@ func _ready() -> void:
 			_glow.position = Vector2(0, 6)
 			_glow.scale = Vector2.ONE * (radius / 24.0)
 			_glow.modulate = Color(color.r, color.g, color.b, 0.35)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		"bones":
+			_glow.position = STRIKE_FEET
+			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 14.0)
+			_glow.modulate = Color(color, 0.0)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		"leap":
+			_glow.position = STRIKE_FEET
+			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 16.0)
+			_glow.modulate = Color(1.0, 0.3, 0.18, 0.0)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _build_spikes() -> void:
@@ -191,7 +219,29 @@ func _process(delta: float) -> void:
 				queue_free()
 				return
 			_air.queue_redraw()
+		"bones":
+			if _age < delay:
+				_glow.modulate.a = 0.5 * (_age / maxf(delay, 0.01))
+			else:
+				_glow.modulate.a = maxf(0.0, 0.8 - (_age - delay) * 1.8)
+			if not _erupted and _age >= delay:
+				_erupted = true
+				z_index = 1  # los huesos tapan a quien esta detras
+				_damage_ellipse()
+			if _age >= delay + BONES_TIME:
+				queue_free()
+				return
+		"leap":
+			_glow.modulate.a = 0.35 * (_age / maxf(delay, 0.01))
+			if _age >= delay:
+				if not _erupted:
+					_erupted = true
+					_damage_ellipse()
+				queue_free()
+				return
 		"slash":
+			if is_instance_valid(follow):
+				position = follow.position
 			_glow.modulate.a = maxf(0.0, 0.4 * (1.0 - _age / maxf(duration, 0.01)))
 			if _age >= duration:
 				queue_free()
@@ -243,8 +293,10 @@ func _draw() -> void:
 			_draw_portal()
 		"sword":
 			_draw_sword()
-		"strike":
+		"strike", "leap":
 			_draw_strike_mark()
+		"bones":
+			_draw_bones()
 		"slash":
 			_draw_slash()
 
@@ -455,16 +507,29 @@ func _draw_sword() -> void:
 
 # ---------------------------------------------------------------- TAJO / GIRO
 func _draw_slash() -> void:
-	var t := clampf(_age / maxf(duration, 0.01), 0.0, 1.0)
-	var fade := 1.0 - t
-	var rr := radius * (0.72 + 0.32 * t)
-	draw_set_transform(Vector2(0, 4), 0.0, Vector2(1.0, 0.78))
-	draw_arc(Vector2.ZERO, rr * 0.94, 0.0, TAU, 40, Color(color.r, color.g, color.b, 0.28 * fade), 4.0, true)
-	for i in 3:
-		var base := spin_dir * _phase * 7.0 + float(i) * TAU / 3.0
-		draw_arc(Vector2.ZERO, rr * 0.86, base, base + 1.15, 16, Color(1.0, 0.28, 0.24, 0.9 * fade), 2.0 + 7.0 * fade, true)
-		draw_arc(Vector2.ZERO, rr * 0.8, base + 0.08, base + 1.02, 14, Color(1.0, 0.72, 0.62, 0.95 * fade), 1.0 + 3.0 * fade, true)
-		var tip_a := base + 1.15
-		var tip_p := Vector2(cos(tip_a), sin(tip_a)) * rr * 0.86
-		draw_circle(tip_p, 1.0 + 4.5 * fade, Color(1.0, 0.85, 0.8, 0.9 * fade))
+	var left := duration - _age
+	var frame := int(_age * SLASH_FPS) % SLASH_LOOP
+	var fading := SLASH_FRAMES - SLASH_LOOP
+	if left < fading / SLASH_FPS:
+		frame = SLASH_FRAMES - 1 - clampi(int(left * SLASH_FPS), 0, fading - 1)
+	var sc := radius / SLASH_RADIUS
+	draw_set_transform(Vector2(0, 4), 0.0, Vector2(sc * spin_dir, sc))
+	draw_texture_rect_region(SLASH_TEX, Rect2(-SLASH_CELL * 0.5, SLASH_CELL),
+		Rect2(Vector2(frame * SLASH_CELL.x, 0), SLASH_CELL))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ---------------------------------------------------------------- HUESOS
+func _draw_bones() -> void:
+	var t := _age - delay
+	var frame := 0
+	if t < 0.0:
+		frame = mini(int(_age / maxf(delay, 0.01) * BONES_WARN), BONES_WARN - 1)
+	else:
+		var rise := BONES_FRAMES - BONES_WARN
+		frame = BONES_WARN + mini(int(t / BONES_TIME * rise), rise - 1)
+	var sc := radius / BONES_RADIUS
+	draw_set_transform(STRIKE_FEET, 0.0, Vector2(sc * (-1.0 if _seed % 2 == 0 else 1.0), sc))
+	draw_texture_rect_region(BONES_TEX, Rect2(-BONES_GROUND, BONES_CELL),
+		Rect2(Vector2(frame * BONES_CELL.x, 0), BONES_CELL))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

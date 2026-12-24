@@ -170,6 +170,9 @@ func _process(delta: float) -> void:
 			if not e.alive:
 				continue
 			if position.distance_to(e.global_position) < 18.0 + float(e.hit_radius):
+				if e.try_block_shot():
+					deflect(e.global_position)
+					return
 				e.take_damage(damage, velocity.normalized())
 				queue_free()
 				return
@@ -183,6 +186,20 @@ func _process(delta: float) -> void:
 
 	if lifetime <= 0.0:
 		_finish()
+
+
+# La guadaña del Esqueleto lo rechaza: sale rebotado y se apaga sin hacer daño.
+func deflect(from_pos: Vector2) -> void:
+	if _blocked:
+		return
+	_blocked = true
+	Audio.play_sfx("hit", 1.9)
+	var away := (position - from_pos).normalized().rotated(randf_range(-0.7, 0.7))
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "position", position + away * 110.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(self, "rotation", rotation + 14.0, 0.28)
+	tween.tween_property(self, "modulate:a", 0.0, 0.28)
+	tween.finished.connect(queue_free)
 
 
 # Mira todo el tramo recorrido, para que ni los disparos rapidos se cuelen.
