@@ -23,7 +23,7 @@ static var _masks := {}  # silueta de cada fotograma, compartida entre copias
 
 var _sprite: Sprite2D
 var _sorter: Node2D
-var _mask: BitMap
+var _mask: BitMap  # la del dibujo al empezar: si siguiera a la tela que ondea, parpadearia
 
 
 static func attach(sprite: Sprite2D, sorter: Node2D = null) -> void:
@@ -35,7 +35,7 @@ static func attach(sprite: Sprite2D, sorter: Node2D = null) -> void:
 
 
 static func _mask_of(sprite: Sprite2D) -> BitMap:
-	var key := "%s#%d" % [sprite.texture.get_rid().get_id(), sprite.frame]
+	var key := "%d#%dx%d#%d" % [sprite.texture.get_rid().get_id(), sprite.hframes, sprite.vframes, sprite.frame]
 	if not _masks.has(key):
 		var image := sprite.texture.get_image()
 		if image.is_compressed():
