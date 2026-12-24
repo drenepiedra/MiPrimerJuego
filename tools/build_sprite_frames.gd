@@ -109,6 +109,18 @@ func _initialize() -> void:
 	_add_grid(knight_throw, "throw_up", tp, 76, 48, 3, 14.0, false, [6, 7, 8])
 	_save(knight_throw, "res://assets/generated/hero_knight_throw_frames.tres")
 
+	# Samurai, el jugador (hoja de tools/make_samurai.gd): una fila por direccion.
+	var samurai := SpriteFrames.new()
+	var samp := "res://assets/characters/samurai/samurai.png"
+	for row in 3:
+		var facing: String = ["side", "down", "up"][row]
+		var first := row * 17
+		_add_grid(samurai, "idle_" + facing, samp, 160, 160, 17, 5.0, true, range(first, first + 4))
+		_add_grid(samurai, "walk_" + facing, samp, 160, 160, 17, 12.0, true, range(first + 4, first + 10))
+		_add_grid(samurai, "attack_" + facing, samp, 160, 160, 17, 16.0, false, range(first + 10, first + 14))
+		_add_grid(samurai, "throw_" + facing, samp, 160, 160, 17, 14.0, false, range(first + 14, first + 17))
+	_save(samurai, "res://assets/generated/samurai_frames.tres")
+
 	# Seis jefes nuevos (hoja de referencia de monstruos pixel art).
 	# Cada jefe tiene su propia hoja empaquetada con celdas propias.
 	var espectro := SpriteFrames.new()
@@ -123,11 +135,14 @@ func _initialize() -> void:
 
 	var bestia := SpriteFrames.new()
 	var bp := "res://assets/enemies/bestia/bestia.png"
-	_add_grid(bestia, "idle", bp, 276, 150, 4, 4.0, true, [0])
-	_add_grid(bestia, "walk", bp, 276, 150, 4, 5.0, true, [0, 1])
-	_add_grid(bestia, "attack", bp, 276, 150, 4, 1.0, false, [2])
-	_add_grid(bestia, "hit", bp, 276, 150, 4, 8.0, false, [4])
-	_add_grid(bestia, "dead", bp, 276, 150, 4, 6.0, false, [5, 6])
+	# Hoja de tools/make_beast_boss.gd: celdas de 264x236, 6 columnas.
+	_add_grid(bestia, "idle", bp, 264, 236, 6, 8.0, true, range(0, 6))
+	_add_grid(bestia, "walk", bp, 264, 236, 6, 11.0, true, range(6, 12))
+	_add_grid(bestia, "attack", bp, 264, 236, 6, 11.5, false, range(12, 18))
+	_add_grid(bestia, "slam", bp, 264, 236, 6, 11.0, false, range(18, 22))
+	_add_grid(bestia, "slam_hit", bp, 264, 236, 6, 10.0, false, [22, 23])
+	_add_grid(bestia, "hit", bp, 264, 236, 6, 8.0, false, [24])
+	_add_grid(bestia, "dead", bp, 264, 236, 6, 6.5, false, range(25, 31))
 	_save(bestia, "res://assets/generated/boss_bestia_frames.tres")
 
 	var luna := SpriteFrames.new()

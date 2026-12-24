@@ -13,7 +13,18 @@ Este proyecto usa los siguientes packs de la **Godot Asset Store**. Todos permit
   Cranial Beast, el entorno oscuro, la moneda/poción y los proyectiles se
   generan proceduralmente con los scripts de `tools/`.
 
-## Personaje jugador (caballero blanco)
+## Personaje jugador (samurái)
+
+Dibujo proporcionado por el usuario: figura negra con sombrero cónico verde,
+adornos blancos colgando, capa gris rasgada y cola. Se recuperó a su resolución
+nativa sin el fondo ni el reflejo (`assets/characters/samurai/samurai_base.png`,
+54×61) y `tools/make_samurai.gd` lo separa en piezas y monta los 51 frames de
+`samurai.png` (reposo, caminar, tajo y lanzar, en 3 vistas; celda 160×160).
+
+## Personaje jugador anterior (caballero blanco)
+
+Ya no se usa en el juego; se conserva por si se reutiliza.
+
 
 Hoja de sprites proporcionada por el usuario como referencia: caballero de
 sombrero/casco blanco con capa roja y espada, en 4 direcciones (abajo, arriba,
@@ -57,7 +68,8 @@ transparente de 150 px de alto y empaquetar en cuadrícula) y se guarda en
 charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
 proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1`.
 El fuego de la Bestia (bolas, estallido, llamaradas y grietas de lava) es pixel
-art animado generado con `tools/make_beast_fire.gd`.
+art animado generado con `tools/make_beast_fire.gd`. El propio jefe Bestia Voraz ya
+no usa la hoja de referencia: se dibuja con `tools/make_beast_boss.gd`.
 
 ## Boss (arte anterior)
 

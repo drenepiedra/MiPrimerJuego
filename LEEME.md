@@ -2,7 +2,7 @@
 
 Juego 2D **cenital** (estilo Soul Knight) para PC con estética de mazmorra y
 bosque oscuro: empedrado agrietado con enredaderas, un anillo de ladrillo con musgo, antorchas,
-héroe encapuchado con capa cian y magia neón. Limpia la sala, derrota al
+samurái de sombrero verde, capa gris rasgada y cola. Limpia la sala, derrota al
 guardián y sube por la puerta del fondo para pasar de piso.
 
 ## Pantalla de inicio
@@ -148,7 +148,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 - `pickup.tscn` / `pickup.gd`: monedas y pociones.
 - `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
 - `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
-- `player.tscn` / `player.gd`: caballero blanco cenital (4 direcciones y espadazo de 3 frames), armas, mejoras y vida.
+- `player.tscn` / `player.gd`: samurái (4 direcciones, tajo de katana y lanzar shuriken), armas, mejoras y vida.
 - `dash_ghost.gdshader`: color de la estela del dash.
 - `enemy.tscn` / `enemy.gd`: enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío) y los 6 jefes con sus patrones de ataque.
 - `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
@@ -211,8 +211,15 @@ godot --headless --path . --script res://tools/make_ruin_patch.gd
 # Cajas de mazmorra (3 variantes de 60x60) -> assets/environment/crates.png
 godot --headless --path . --script res://tools/make_crates.gd
 
-# Caballero lanzando shuriken -> assets/characters/hero_knight/hero_knight_throw.png
+# Samurái (el jugador) -> assets/characters/samurai/samurai.png
+godot --headless --path . --script res://tools/make_samurai.gd
+
+# (Legacy) Caballero lanzando shuriken -> assets/characters/hero_knight/hero_knight_throw.png
 godot --headless --path . --script res://tools/make_hero_throw.gd
+
+# Jefe Bestia Voraz -> assets/enemies/bestia/bestia.png
+godot --headless --path . --script res://tools/make_beast_boss.gd
+godot --headless --path . --import
 
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
 # goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,

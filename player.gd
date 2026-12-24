@@ -24,8 +24,6 @@ const GHOST_SPACING := 40.0  # pixeles entre una copia de la estela y la siguien
 const GHOST_FADE := 0.4
 const GHOST_START := Color(0.45, 0.85, 1.0, 0.95)
 const GHOST_END := Color(0.5, 0.25, 1.0, 0.0)
-const KNIGHT_FRAMES := preload("res://assets/generated/hero_knight_frames.tres")
-const THROW_FRAMES := preload("res://assets/generated/hero_knight_throw_frames.tres")
 const PROJECTILE := preload("res://projectile.tscn")
 const Powers := preload("res://powers.gd")
 const GHOST_SHADER := preload("res://dash_ghost.gdshader")
@@ -105,7 +103,6 @@ func _physics_process(delta: float) -> void:
 			_throw_shuriken(_throw_aim)
 
 	if _attack_timer <= 0.0:
-		sprite.flip_h = false
 		if dashing:
 			_set_facing_from(_dash_dir)
 			_play_anim(_move_anim("walk"))
@@ -114,6 +111,7 @@ func _physics_process(delta: float) -> void:
 			_play_anim(_move_anim("walk"))
 		else:
 			_play_anim(_move_anim("idle"))
+		_update_flip()
 
 	if is_instance_valid(target) and not target.alive:
 		target = null
@@ -234,9 +232,12 @@ func _set_facing_from(vec: Vector2) -> void:
 
 
 func _move_anim(prefix: String) -> String:
-	if _facing == "side":
-		return prefix + ("_right" if _side_sign > 0.0 else "_left")
 	return prefix + "_" + _facing
+
+
+# De lado solo hay dibujos hacia la derecha; hacia la izquierda se ven en espejo.
+func _update_flip() -> void:
+	sprite.flip_h = _facing == "side" and _side_sign < 0.0
 
 
 func _facing_vector() -> Vector2:
@@ -284,7 +285,7 @@ func _attack() -> void:
 
 	var aim := _aim_vector()
 	_set_facing_from(aim)
-	sprite.flip_h = _facing == "side" and _side_sign < 0.0
+	_update_flip()
 	_play_anim(("attack_" if with_sword else "throw_") + _facing, true)
 	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
@@ -326,7 +327,6 @@ func _play_anim(anim_name: String, force := false) -> void:
 	if not force and _current_anim == anim_name:
 		return
 	_current_anim = anim_name
-	sprite.sprite_frames = THROW_FRAMES if THROW_FRAMES.has_animation(anim_name) else KNIGHT_FRAMES
 	sprite.play(anim_name)
 
 

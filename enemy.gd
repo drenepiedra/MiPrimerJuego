@@ -37,7 +37,7 @@ const BOSS_DEFS := {
 		"tint": Color(1, 1, 1), "flying": true, "art_left": false,
 	},
 	"bestia": {
-		"name": "BESTIA VORAZ", "frames": "boss_bestia", "scale": 0.72, "shape": Vector2(120, 66),
+		"name": "BESTIA VORAZ", "frames": "boss_bestia", "scale": 1.0, "shape": Vector2(120, 66),
 		"hp": 260, "speed": 104.0, "damage": 24, "reward": 45, "hit_radius": 54.0,
 		"tint": Color(1, 1, 1), "flying": false, "art_left": true,
 	},
@@ -848,7 +848,7 @@ func _boss_bestia(delta: float, dir: Vector2, dist: float) -> Vector2:
 				_btimer = 0.36
 				_attack_cd = 2.9
 				_did_hit = false
-				_play_locked("attack", 0.36)
+				_play_locked("slam", 0.36)
 				return Vector2.ZERO
 			if _extra_cd <= 0.0 and dist < 340.0 and dist > 85.0 and is_instance_valid(_player):
 				_bstate = "lunge_windup"
@@ -865,7 +865,7 @@ func _boss_bestia(delta: float, dir: Vector2, dist: float) -> Vector2:
 				_bstate = "fissure"
 				_btimer = 0.62
 				_did_hit = false
-				_play_locked("attack", 0.2)
+				_play_locked("slam_hit", 0.2)
 				_bestia_open_fissures(dir)
 			return Vector2.ZERO
 		"fissure":
