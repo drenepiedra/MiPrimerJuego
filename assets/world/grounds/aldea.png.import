@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1hy4nf3c22ug"
-path="res://.godot/imported/ground_field.png-8c5a9f75d3d3b0926902f660da905a90.ctex"
+uid="uid://bvmq3qh4reutd"
+path="res://.godot/imported/aldea.png-b7186014813c1f80890cf9bbb7e600b2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/ground_field.png"
-dest_files=["res://.godot/imported/ground_field.png-8c5a9f75d3d3b0926902f660da905a90.ctex"]
+source_file="res://assets/world/grounds/aldea.png"
+dest_files=["res://.godot/imported/aldea.png-b7186014813c1f80890cf9bbb7e600b2.ctex"]
 
 [params]
 
