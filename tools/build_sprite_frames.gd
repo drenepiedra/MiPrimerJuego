@@ -123,11 +123,14 @@ func _initialize() -> void:
 
 	var bestia := SpriteFrames.new()
 	var bp := "res://assets/enemies/bestia/bestia.png"
-	_add_grid(bestia, "idle", bp, 276, 150, 4, 4.0, true, [0])
-	_add_grid(bestia, "walk", bp, 276, 150, 4, 5.0, true, [0, 1])
-	_add_grid(bestia, "attack", bp, 276, 150, 4, 1.0, false, [2])
-	_add_grid(bestia, "hit", bp, 276, 150, 4, 8.0, false, [4])
-	_add_grid(bestia, "dead", bp, 276, 150, 4, 6.0, false, [5, 6])
+	# Hoja de tools/make_beast_boss.gd: celdas de 264x236, 6 columnas.
+	_add_grid(bestia, "idle", bp, 264, 236, 6, 8.0, true, range(0, 6))
+	_add_grid(bestia, "walk", bp, 264, 236, 6, 11.0, true, range(6, 12))
+	_add_grid(bestia, "attack", bp, 264, 236, 6, 11.5, false, range(12, 18))
+	_add_grid(bestia, "slam", bp, 264, 236, 6, 11.0, false, range(18, 22))
+	_add_grid(bestia, "slam_hit", bp, 264, 236, 6, 10.0, false, [22, 23])
+	_add_grid(bestia, "hit", bp, 264, 236, 6, 8.0, false, [24])
+	_add_grid(bestia, "dead", bp, 264, 236, 6, 6.5, false, range(25, 31))
 	_save(bestia, "res://assets/generated/boss_bestia_frames.tres")
 
 	var luna := SpriteFrames.new()

@@ -57,7 +57,8 @@ transparente de 150 px de alto y empaquetar en cuadrícula) y se guarda en
 charcos tóxicos, tajos, espadas de luz y cristales) se dibujan
 proceduralmente en `hazard.gd` y los orbes de colores en `tools/make_topdown.ps1`.
 El fuego de la Bestia (bolas, estallido, llamaradas y grietas de lava) es pixel
-art animado generado con `tools/make_beast_fire.gd`.
+art animado generado con `tools/make_beast_fire.gd`. El propio jefe Bestia Voraz ya
+no usa la hoja de referencia: se dibuja con `tools/make_beast_boss.gd`.
 
 ## Boss (arte anterior)
 
