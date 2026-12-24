@@ -239,15 +239,6 @@ func _initialize() -> void:
 	_add_grid(hound, "dead", hound_png, 128, 96, 8, 10.0, false, range(21, 27))
 	_save(hound, "res://assets/generated/mastin_frames.tres")
 
-	var lamp := SpriteFrames.new()
-	var lamp_png := "res://assets/enemies/campo/farol.png"
-	_add_grid(lamp, "fly", lamp_png, 96, 104, 8, 9.0, true, range(0, 8))
-	_add_grid(lamp, "windup", lamp_png, 96, 104, 8, 7.0, false, range(8, 12))
-	_add_grid(lamp, "spit", lamp_png, 96, 104, 8, 9.0, false, range(12, 15))
-	_add_grid(lamp, "hit", lamp_png, 96, 104, 8, 10.0, false, range(15, 16))
-	_add_grid(lamp, "dead", lamp_png, 96, 104, 8, 10.0, false, range(16, 22))
-	_save(lamp, "res://assets/generated/farol_frames.tres")
-
 	var bearer := SpriteFrames.new()
 	var pbp := "res://assets/enemies/portaestandarte/portaestandarte.png"
 	# Celdas de 320x224, 8 columnas.

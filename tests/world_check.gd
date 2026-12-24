@@ -221,14 +221,47 @@ func _ready() -> void:
 	var seen := {}
 	player.max_health = 100000
 	player.health = 100000
-	for i in 340:
-		player.global_position = main.boss_enemy.global_position.clamp(Vector2(500, 300), Vector2(900, 600)) + Vector2(330, 30).rotated(i * 0.01) if i % 40 == 0 and i < 260 else player.global_position
+	var wanted := ["sheathe", "dash", "raise", "wave", "duel", "spin"]
+	for i in 700:
+		# Se le aleja cada dos segundos, para ver tambien los ataques de lejos.
+		if i % 40 == 0:
+			player.global_position = boss.global_position.clamp(Vector2(500, 300), Vector2(900, 600)) + Vector2(380, 30).rotated(i * 0.01)
 		seen[boss._bstate] = true
+		if i > 100 and wanted.all(func(st: String) -> bool: return seen.has(st)):
+			break
 		await wait(0.05)
 	print("  estados del jefe: ", seen.keys())
 	check(player.health < 100000, "el jefe hace daño")
-	for state in ["sheathe", "dash", "raise", "wave"]:
+	for state in wanted:
 		check(seen.has(state), "usa %s" % state)
+	# Duelo: rechaza el golpe y contraataca; el corte del aire taja despues.
+	boss._drop_line()
+	boss._enter("duel")
+	var boss_hp: int = boss.health
+	boss.take_damage(50, Vector2.LEFT)
+	check(boss.health == boss_hp and boss._bstate == "sheathe", "en duelo rechaza el golpe y contraataca")
+	boss._drop_line()
+	boss._enter("duel")
+	check(boss.try_block_shot() and boss._bstate == "sheathe", "y tambien los shuriken")
+	boss._drop_line()
+	boss._enter("duel")
+	boss._btimer = 0.02
+	await wait(0.1)
+	boss.take_damage(5, Vector2.ZERO)
+	check(boss.health == boss_hp - 5, "si aguantas el duelo, queda vendido")
+	boss._bstate = "rest"
+	boss._btimer = 3.0
+	get_tree().call_group("projectiles", "queue_free")
+	get_tree().call_group("hazards", "queue_free")
+	await wait(0.1)
+	player.global_position = boss.global_position + Vector2(200, 0)
+	player._invuln = 0.0
+	var hp0: int = player.health
+	boss._leave_scar(boss.global_position, Vector2.RIGHT, 400.0, 0.3)
+	await wait(0.15)
+	check(player.health == hp0, "el corte del aire avisa antes")
+	await wait(0.35)
+	check(player.health < hp0, "y despues taja")
 	boss.take_damage(boss.health - 150, Vector2.ZERO)
 	check(boss._raging and boss.alive, "a media vida se enfurece")
 	boss.take_damage(9999, Vector2.ZERO)

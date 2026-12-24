@@ -86,7 +86,7 @@ El Gólem Cristalino (`tools/make_golem_boss.gd`) y la Luna Maldita
 
 Los de la torre (cieno, trasgo, cultista y murciélago) salen de
 `tools/make_tower_enemies.gd`; los soldados y el cuervo del Campo, de
-`tools/make_field_enemies.gd`; el mastín y el farol, de `tools/make_field_beasts.gd`.
+`tools/make_field_enemies.gd`; el mastín, de `tools/make_field_beasts.gd`.
 
 ## Efectos de ataque
 

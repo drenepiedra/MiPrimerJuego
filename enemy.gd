@@ -1659,7 +1659,7 @@ func _die() -> void:
 	elif beast_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.9).timeout
-	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan", "mastin", "farol"]:
+	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan", "mastin"]:
 		sprite.play("dead")
 		await get_tree().create_timer(0.55).timeout
 	elif is_boss and boss_kind == "knight":

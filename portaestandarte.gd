@@ -1,20 +1,31 @@
 extends "res://enemy.gd"
 
-# El Portaestandarte, jefe del Campo de las Banderas Rotas. De cerca encadena
-# dos tajos; de lejos alterna el desenvaine (una linea avisa por donde pasa),
-# los estandartes que caen y luego estallan, y las ondas de corte.
-# Por debajo de media vida desenvaina tres veces seguidas y abre las ondas.
-# Hoja creada con tools/make_standard_bearer_boss.gd.
+# El Portaestandarte, jefe del Campo de las Banderas Rotas. Pelea con la espada:
+# - De cerca, tres tajos: dos avanzando y un giro completo.
+# - A media distancia entra de un salto con el primer tajo.
+# - De lejos alterna el desenvaine (deja un corte en el aire que taja despues),
+#   los estandartes que caen y estallan, y las ondas de corte.
+# - Duelo: apunta con la espada y espera. Si lo golpeas, rechaza y contraataca;
+#   si aguantas sin pegarle, se queda vendido.
+# Por debajo de media vida desenvaina tres veces, abre las ondas y cruza la
+# arena de cortes. Hoja creada con tools/make_standard_bearer_boss.gd.
 
 signal enraged
 
 const AimLine := preload("res://aim_line.gd")
 const WarBanner := preload("res://war_banner.gd")
+const SwordScar := preload("res://sword_scar.gd")
 const BEARER_FRAMES := preload("res://assets/generated/portaestandarte_frames.tres")
 const SPRITE_AT := Vector2(10, -62)  # deja los pies a la altura de los del jugador
 const FAR_ATTACKS := ["sheathe", "raise", "windup_wave"]
+const RAGE_ATTACKS := ["sheathe", "cross", "raise", "windup_wave"]
 const SLASH_RANGE := 150.0
 const SLASH_REACH := 142.0
+const LUNGE_RANGE := 310.0  # hasta aqui entra saltando con el primer tajo
+const SPIN_REACH := 134.0
+const DUEL_TIME := 1.15
+const DUEL_WAIT := 7.0
+const DUEL_COL := Color(1.25, 1.55, 2.1)
 const DASH_RATE := 1350.0
 const DASH_WIDTH := 46.0
 const MAX_BANNERS := 6
@@ -22,6 +33,10 @@ const MAX_BANNERS := 6
 var _line: Node2D
 var _dashes_left := 0
 var _raging := false
+var _duel_cd := 5.0
+var _lunging := false
+var _duel_glow: Node2D
+var _dash_from := Vector2.ZERO
 
 
 func setup(_kind: String, _floor_num: int, _boss_variant := "", _tier := 0) -> void:
@@ -59,6 +74,9 @@ func _play_hit() -> void:
 
 
 func take_damage(amount: int, dir: Vector2) -> void:
+	if alive and _bstate == "duel" and _frozen <= 0.0:
+		_counter()
+		return
 	super(amount, dir)
 	if alive and not _raging and health * 2 <= max_health:
 		_raging = true
@@ -67,12 +85,31 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		enraged.emit()
 
 
+# En duelo tambien rechaza los shuriken, y va a por quien los lanza.
+func try_block_shot() -> bool:
+	if not alive or _bstate != "duel" or _frozen > 0.0:
+		return false
+	_counter()
+	return true
+
+
+func _counter() -> void:
+	Fx.spawn(self, "hit", Vector2(24.0 * _facing, -20), 0.0, 1.8)
+	Audio.play_sfx("hit", 1.9)
+	sprite.modulate = _base_tint
+	if is_instance_valid(_duel_glow):
+		_duel_glow.queue_free()
+	_dashes_left = 1
+	_start_sheathe(0.34)
+
+
 func _die() -> void:
 	_drop_line()
 	super()
 
 
-func _boss_update(_delta: float, dir: Vector2, dist: float) -> Vector2:
+func _boss_update(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_duel_cd = maxf(0.0, _duel_cd - delta)
 	match _bstate:
 		"chase":
 			return _choose(dir, dist)
@@ -87,14 +124,39 @@ func _boss_update(_delta: float, dir: Vector2, dist: float) -> Vector2:
 					_face_towards(dir)
 					_enter("slash2")
 				else:
-					_rest(0.45, 0.8)
-			return _dash_dir * (260.0 if _btimer > 0.12 else 0.0)
+					_enter("windup_spin")
+			if _btimer <= 0.12:
+				return Vector2.ZERO
+			return _dash_dir * (980.0 if _lunging and _bstate == "slash" else 300.0)
+		"windup_spin":
+			if _btimer <= 0.0:
+				_enter("spin")
+			return dir * speed * 0.9 if dist > 60.0 else Vector2.ZERO
+		"spin":
+			if not _did_hit and is_instance_valid(_player) and dist < SPIN_REACH:
+				_player.take_damage(damage + 2, global_position)
+				_did_hit = true
+			if _btimer <= 0.0:
+				_rest(0.5, 0.45)
+		"duel":
+			_face_towards(dir)
+			sprite.modulate = _base_tint.lerp(DUEL_COL, 0.5 + 0.5 * sin(_time * 12.0))
+			if _btimer <= 0.0:
+				sprite.modulate = _base_tint
+				_rest(1.1, 0.3)
+		"cross":
+			if not _did_hit and _btimer <= 0.55:
+				_did_hit = true
+				_cross_cuts()
+			if _btimer <= 0.0:
+				_rest(0.5, 0.6)
 		"sheathe":
 			# Apunta al jugador hasta justo antes de salir.
 			if _btimer > 0.2:
 				_aim(dir, dist)
 			if _btimer <= 0.0:
 				_drop_line()
+				_dash_from = global_position
 				_enter("dash")
 				_btimer = _dash_target.length() / DASH_RATE
 				_dash_dir = _dash_target.normalized()
@@ -103,6 +165,7 @@ func _boss_update(_delta: float, dir: Vector2, dist: float) -> Vector2:
 				_player.take_damage(damage + 3, global_position)
 				_did_hit = true
 			if _btimer <= 0.0:
+				_leave_scar(_dash_from, _dash_dir, _dash_from.distance_to(global_position), 0.55)
 				_dashes_left -= 1
 				if _dashes_left > 0:
 					_start_sheathe(0.42)
@@ -146,16 +209,23 @@ func _boss_update(_delta: float, dir: Vector2, dist: float) -> Vector2:
 func _choose(dir: Vector2, dist: float) -> Vector2:
 	_face_towards(dir)
 	if _attack_cd > 0.0 or not is_instance_valid(_player) or _player.dead:
-		return dir * speed * (0.8 if _raging else 0.55) if dist > SLASH_RANGE * 0.7 else Vector2.ZERO
+		return dir * speed * (1.25 if _raging else 0.95) if dist > SLASH_RANGE * 0.7 else Vector2.ZERO
 	_dash_dir = dir
-	if dist < SLASH_RANGE:
+	if _duel_cd <= 0.0 and dist < 420.0:
+		_duel_cd = DUEL_WAIT
+		_enter("duel")
+		return Vector2.ZERO
+	# De un lado a otro: a media distancia salta uno de cada dos ataques.
+	_lunging = dist >= SLASH_RANGE and dist < LUNGE_RANGE and not _lunging
+	if dist < SLASH_RANGE or _lunging:
 		_enter("windup")
 		return Vector2.ZERO
 	if _banners().size() >= 3 and _extra_cd <= 0.0:
 		_extra_cd = 4.0
 		_enter("command")
 		return Vector2.ZERO
-	var attack: String = FAR_ATTACKS[_far_idx % FAR_ATTACKS.size()]
+	var attacks: Array = RAGE_ATTACKS if _raging else FAR_ATTACKS
+	var attack: String = attacks[_far_idx % attacks.size()]
 	_far_idx += 1
 	_cast_wave = 0
 	if attack == "sheathe":
@@ -191,6 +261,26 @@ func _enter(state: String) -> void:
 			_btimer = 0.27
 			_play_locked(state, _btimer)
 			Audio.play_sfx("attack", 0.75 if state == "slash" else 0.85)
+		"windup_spin":
+			_btimer = 0.34
+			_play_locked("windup", _btimer)
+			Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, 0.5).modulate.a = 0.5
+		"spin":
+			_btimer = 0.3
+			_play_locked("slash2", _btimer)
+			var fx := Fx.spawn(self, "sweep", Vector2(0, 14), 0.0, SPIN_REACH / 84.0)
+			fx.modulate = Color(0.7, 0.95, 1.4)
+			Audio.play_sfx("attack", 0.62)
+		"duel":
+			_btimer = DUEL_TIME
+			_play_locked("command", _btimer)
+			_duel_glow = Fx.spawn(self, "charge", Vector2(0, FEET_Y), 0.0, 1.7, -1)
+			_duel_glow.life = DUEL_TIME
+			Audio.play_sfx("hit", 1.6)
+		"cross":
+			_btimer = 0.95
+			_play_locked("sheathe", _btimer)
+			Audio.play_sfx("boss", 1.4)
 		"wave":
 			_btimer = 0.27
 			_play_locked("slash" if _cast_wave == 0 else "slash2", _btimer)
@@ -212,6 +302,27 @@ func _rest(time: float, cooldown: float) -> void:
 	_btimer = time * (0.7 if _raging else 1.0)
 	_attack_cd = _btimer + cooldown * (0.55 if _raging else 1.0)
 	_anim_lock = 0.0
+
+
+func _leave_scar(from: Vector2, dir: Vector2, length: float, delay: float) -> void:
+	var scar := SwordScar.new()
+	scar.damage = damage - 4
+	scar.delay = delay
+	scar.length = length
+	scar.position = from
+	scar.rotation = dir.angle()
+	get_parent().add_child(scar)
+
+
+# Cuatro cortes que pasan cerca del jugador y tajan uno tras otro.
+func _cross_cuts() -> void:
+	if not is_instance_valid(_player):
+		return
+	var turn := randf() * PI
+	for i in 4:
+		var dir := Vector2.from_angle(turn + PI * i / 4.0)
+		var middle: Vector2 = _player.global_position + dir.orthogonal() * randf_range(-45.0, 45.0)
+		_leave_scar(middle - dir * 330.0, dir, 660.0, 0.8 + 0.2 * i)
 
 
 func _cut() -> void:
