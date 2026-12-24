@@ -4,15 +4,15 @@ const ENEMY_SCENE := preload("res://enemy.tscn")
 const PICKUP_SCENE := preload("res://pickup.tscn")
 const Projectile := preload("res://projectile.gd")
 const SHOP_SCENE := preload("res://shop.tscn")
-const FLOOR_TEX := preload("res://assets/environment/floor_dark.png")
+# Suelo de ruinas en dos capas (tools/make_ruin_floor.gd), dibujadas a 2x.
+const FLOOR_TEX := preload("res://assets/environment/ruin_floor.png")
+const MOSS_TEX := preload("res://assets/environment/ruin_moss.png")
 const WALL_TEX := preload("res://assets/environment/wall_dark.png")
 const CRATES_TEX := preload("res://assets/environment/crates.png")
-const RUIN_PATCH_TEX := preload("res://assets/environment/ruin_patch.png")
 const GRATE_TEX := preload("res://assets/environment/grate_door.png")
 const BRAZIER_TEX := preload("res://assets/environment/brazier.png")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const VIGNETTE_TEX := preload("res://assets/ui/vignette.png")
-const LEAF_TEX := preload("res://assets/environment/leaf.png")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 
 const BOSS_EVERY := 5
@@ -55,6 +55,7 @@ var boss_key := "slime_king"
 var shop_open := false
 
 var _floor_rect: TextureRect
+var _moss_rect: TextureRect
 var _door_panel: Node2D
 var _door_glow: ColorRect
 var _door_blocker: StaticBody2D
@@ -103,17 +104,8 @@ func _apply_start_data() -> void:
 
 # ------------------------------------------------------------------ ARENA
 func _build_arena() -> void:
-	_floor_rect = TextureRect.new()
-	_floor_rect.texture = FLOOR_TEX
-	_floor_rect.stretch_mode = TextureRect.STRETCH_TILE
-	_floor_rect.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_floor_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_floor_rect.position = Vector2.ZERO
-	_floor_rect.size = Vector2(1280, 720)
-	_floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(_floor_rect)
-
-	_add_decor()
+	_floor_rect = _floor_layer(FLOOR_TEX)
+	_moss_rect = _floor_layer(MOSS_TEX)
 
 	# Muros exteriores (dejan hueco para la puerta arriba)
 	_wall(Rect2(0, 0, 580, 48))
@@ -171,30 +163,16 @@ func _add_glow(pos: Vector2, color: Color, glow_scale: float, z: int = 1) -> Spr
 	return gl
 
 
-func _add_decor() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var patch_positions := [
-		Vector2(58, 56), Vector2(820, 72), Vector2(468, 292), Vector2(1020, 380),
-		Vector2(140, 470), Vector2(660, 520), Vector2(900, 560),
-	]
-	for i in patch_positions.size():
-		var sp := Sprite2D.new()
-		sp.texture = RUIN_PATCH_TEX
-		sp.position = patch_positions[i]
-		sp.flip_h = i % 2 == 1
-		sp.modulate = Color(0.82, 0.88, 0.86, 0.95)
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		world.add_child(sp)
-	for i in 46:
-		var leaf := Sprite2D.new()
-		leaf.texture = LEAF_TEX
-		leaf.position = Vector2(rng.randf_range(70, 1210), rng.randf_range(90, 650))
-		leaf.rotation = rng.randf_range(0, TAU)
-		leaf.scale = Vector2(rng.randf_range(0.8, 1.5), rng.randf_range(0.8, 1.5))
-		leaf.modulate = Color(0.75 + rng.randf_range(-0.15, 0.2), 0.95, 0.82)
-		leaf.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		world.add_child(leaf)
+func _floor_layer(tex: Texture2D) -> TextureRect:
+	var layer := TextureRect.new()
+	layer.texture = tex
+	layer.stretch_mode = TextureRect.STRETCH_SCALE
+	layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.size = Vector2(1280, 720)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(layer)
+	return layer
 
 
 func _add_braziers() -> void:
@@ -212,7 +190,7 @@ func _add_braziers() -> void:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		s.z_index = 2
 		world.add_child(s)
-		_add_glow(p, Color(1.0, 0.55, 0.25, 0.72), 4.6, 1)
+		_add_glow(p, Color(1.0, 0.45, 0.2, 0.85), 6.0, 1)
 
 
 func _add_vignette() -> void:
@@ -460,8 +438,12 @@ func _build_floor() -> void:
 	_door_glow.visible = false
 	if _door_beam:
 		_door_beam.visible = false
-	if _floor_rect:
-		_floor_rect.modulate = FLOOR_TINTS[(floor_number - 1) % FLOOR_TINTS.size()]
+	var tint: Color = FLOOR_TINTS[(floor_number - 1) % FLOOR_TINTS.size()]
+	_floor_rect.modulate = tint
+	_moss_rect.modulate = tint
+	# Voltear cada capa por su lado da cuatro suelos distintos.
+	_floor_rect.flip_h = floor_number % 2 == 0
+	_moss_rect.flip_h = floori(floor_number / 2.0) % 2 == 1
 	player.reset_for_floor(SPAWN)
 	_place_crates()
 	var boss_floor := floor_number % BOSS_EVERY == 0

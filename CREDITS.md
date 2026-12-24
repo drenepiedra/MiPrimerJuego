@@ -42,7 +42,7 @@ con `tools/make_hero_throw.gd`.
 - Licencia: CC0 1.0 Universal
 - Usado: fuente Alagard. Las texturas de suelo, muros, ruinas, puerta, antorchas
   y efectos de luz del tema oscuro se generan proceduralmente con
-  `tools/make_dark_env.ps1` y `tools/make_ruin_patch.gd`.
+  `tools/make_dark_env.ps1`, `tools/make_ruin_floor.gd` y `tools/make_ground_strike.gd`.
 
 ## Enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío)
 

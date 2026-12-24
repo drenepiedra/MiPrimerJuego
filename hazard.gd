@@ -7,6 +7,8 @@ extends Node2D
 #        variant "fire"    -> llamarada y grieta de lava (Bestia Voraz)
 #  - "portal": efecto visual de portal violeta (Espectro Arcano).
 #  - "sword": espada de luz con pasillo telegrafiado y tajo (Ángel Celestial).
+#  - "strike": diana roja en el piso y algo que cae encima (tools/make_ground_strike.gd):
+#        variant "rock" (Gólem), "arcane" (Espectro) o "moon" (Luna)
 #  - "slash": efecto visual de tajos/giros de guadaña (Esqueleto Espectral).
 
 const GLOW_TEX := preload("res://assets/environment/glow.png")
@@ -21,6 +23,25 @@ const CRACK_TEX := preload("res://assets/environment/lava_crack.png")
 const CRACK_CELL := Vector2(104, 62)
 const CRACK_FRAMES := 8
 const CRACK_RADIUS := 49.0
+# Ataques que caen al piso: hojas creadas con tools/make_ground_strike.gd.
+const STRIKE_KINDS := ["rock", "arcane", "moon"]  # filas de las hojas
+const STRIKE_MARK_TEX := preload("res://assets/environment/strike_mark.png")
+const STRIKE_MARK_CELL := Vector2(72, 44)
+const STRIKE_MARK_OPEN := 6  # fotogramas en los que se abre; luego parpadea entre 2
+const STRIKE_MARK_RADIUS := 28.0
+const STRIKE_SQUASH := 0.58
+const STRIKE_FALL_TEX := preload("res://assets/projectiles/strike_fall.png")
+const STRIKE_FALL_CELL := Vector2(28, 56)
+const STRIKE_FALL_HEAD := Vector2(14, 50)  # punto que toca el piso
+const STRIKE_FALL_FRAMES := 4
+const STRIKE_FALL_TIME := 0.42
+const STRIKE_FALL_HEIGHT := 460.0
+const STRIKE_BURST_TEX := preload("res://assets/environment/strike_burst.png")
+const STRIKE_BURST_CELL := Vector2(88, 72)
+const STRIKE_BURST_GROUND := Vector2(44, 46)
+const STRIKE_BURST_FRAMES := 10
+const STRIKE_BURST_TIME := 0.55
+const STRIKE_FEET := Vector2(0, 10)  # los pies quedan por debajo del origen
 
 var mode := "vortex"
 var variant := "crystal"
@@ -42,6 +63,7 @@ var _phase := 0.0
 var _seed := 0
 var _spikes: Array = []
 var _glow: Sprite2D
+var _air: Node2D  # lo que va por encima de los personajes
 
 
 func _ready() -> void:
@@ -78,6 +100,15 @@ func _ready() -> void:
 			_glow.position = Vector2.ZERO
 			_glow.scale = Vector2.ONE * (length / 48.0)
 			_glow.modulate = Color(color.r, color.g, color.b, 0.35)
+		"strike":
+			_glow.position = STRIKE_FEET
+			_glow.scale = Vector2(1.0, STRIKE_SQUASH) * (radius / 16.0)
+			_glow.modulate = Color(1.0, 0.3, 0.18, 0.0)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_air = Node2D.new()
+			_air.z_index = 5
+			_air.draw.connect(_draw_strike_air)
+			add_child(_air)
 		"slash":
 			_glow.position = Vector2(0, 6)
 			_glow.scale = Vector2.ONE * (radius / 24.0)
@@ -148,6 +179,18 @@ func _process(delta: float) -> void:
 			if _age >= total:
 				queue_free()
 				return
+		"strike":
+			if _age < delay:
+				_glow.modulate.a = 0.3 * (_age / maxf(delay, 0.01))
+			else:
+				_glow.modulate = Color(color, maxf(0.0, 0.9 - (_age - delay) * 2.4))
+			if not _erupted and _age >= delay:
+				_erupted = true
+				_damage_ellipse()
+			if _age >= delay + STRIKE_BURST_TIME:
+				queue_free()
+				return
+			_air.queue_redraw()
 		"slash":
 			_glow.modulate.a = maxf(0.0, 0.4 * (1.0 - _age / maxf(duration, 0.01)))
 			if _age >= duration:
@@ -162,6 +205,18 @@ func _damage_player(r: float) -> void:
 	var pl = get_tree().get_first_node_in_group("player")
 	if is_instance_valid(pl) and not pl.dead:
 		if global_position.distance_to(pl.global_position) < r + 14.0:
+			pl.take_damage(damage, global_position)
+
+
+# Golpea solo si los pies pisan la diana dibujada.
+func _damage_ellipse() -> void:
+	if damage <= 0:
+		return
+	var pl = get_tree().get_first_node_in_group("player")
+	if is_instance_valid(pl) and not pl.dead:
+		var off: Vector2 = pl.global_position - global_position
+		off.y /= STRIKE_SQUASH
+		if off.length() < radius + 6.0:
 			pl.take_damage(damage, global_position)
 
 
@@ -188,6 +243,8 @@ func _draw() -> void:
 			_draw_portal()
 		"sword":
 			_draw_sword()
+		"strike":
+			_draw_strike_mark()
 		"slash":
 			_draw_slash()
 
@@ -293,6 +350,41 @@ func _draw_fire_eruption() -> void:
 		draw_texture_rect_region(FLAME_TEX, Rect2(Vector2(-FLAME_CELL.x * 0.5, -FLAME_GROUND), FLAME_CELL),
 			Rect2(cell * FLAME_CELL, FLAME_CELL))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ---------------------------------------------------------------- GOLPE AL PISO
+func _draw_strike_mark() -> void:
+	if _age >= delay:
+		return
+	var frame := int(_age / 0.04)
+	if frame >= STRIKE_MARK_OPEN:
+		# Parpadea mas deprisa cuando esta a punto de caer.
+		var rate := 9.0 if delay - _age > STRIKE_FALL_TIME else 20.0
+		frame = STRIKE_MARK_OPEN + int(_age * rate) % 2
+	var sc := radius / STRIKE_MARK_RADIUS
+	draw_set_transform(STRIKE_FEET, 0.0, Vector2(sc, sc))
+	draw_texture_rect_region(STRIKE_MARK_TEX, Rect2(-STRIKE_MARK_CELL * 0.5, STRIKE_MARK_CELL),
+		Rect2(Vector2(frame * STRIKE_MARK_CELL.x, 0), STRIKE_MARK_CELL))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_strike_air() -> void:
+	var row := STRIKE_KINDS.find(variant)
+	var sc := radius / STRIKE_MARK_RADIUS
+	var left := delay - _age
+	if left > STRIKE_FALL_TIME:
+		return
+	if left > 0.0:
+		var k := left / STRIKE_FALL_TIME
+		var frame := int(_age * 14.0) % STRIKE_FALL_FRAMES
+		_air.draw_set_transform(STRIKE_FEET - Vector2(0, STRIKE_FALL_HEIGHT * k), 0.0, Vector2(sc, sc))
+		_air.draw_texture_rect_region(STRIKE_FALL_TEX, Rect2(-STRIKE_FALL_HEAD, STRIKE_FALL_CELL),
+			Rect2(Vector2(frame, row) * STRIKE_FALL_CELL, STRIKE_FALL_CELL))
+	else:
+		var frame := mini(int(-left / STRIKE_BURST_TIME * STRIKE_BURST_FRAMES), STRIKE_BURST_FRAMES - 1)
+		_air.draw_set_transform(STRIKE_FEET, 0.0, Vector2(sc, sc))
+		_air.draw_texture_rect_region(STRIKE_BURST_TEX, Rect2(-STRIKE_BURST_GROUND, STRIKE_BURST_CELL),
+			Rect2(Vector2(frame, row) * STRIKE_BURST_CELL, STRIKE_BURST_CELL))
 
 
 # ---------------------------------------------------------------- PORTAL
