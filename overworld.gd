@@ -17,13 +17,11 @@ const CrackedWall := preload("res://cracked_wall.gd")
 const Dialogue := preload("res://dialogue.gd")
 const MapScreen := preload("res://map_screen.gd")
 const CircleButton := preload("res://circle_button.gd")
-const GROUNDS := {
-	"field": preload("res://assets/world/ground_field.png"),
-	"village": preload("res://assets/world/ground_village.png"),
-}
-const BANK_TEX := preload("res://assets/world/bank.png")
+const GroundPlan := preload("res://ground_plan.gd")
+const GROUND_PATH := "res://assets/world/grounds/%s.png"  # uno por sala (tools/make_room_grounds.gd)
+const BANKS := {"field": preload("res://assets/world/bank.png"), "village": preload("res://assets/world/bank_village.png")}
+const RIMS := {"field": preload("res://assets/world/rim.png"), "village": preload("res://assets/world/rim_village.png")}
 const ABYSS_TEX := preload("res://assets/world/abyss.png")
-const RIM_TEX := preload("res://assets/world/rim.png")
 const PIT_RIM_TEX := preload("res://assets/world/rim_pit.png")
 const WISP_TEX := preload("res://assets/world/wisp.png")
 const CHAIN_TEX := preload("res://assets/world/chain.png")
@@ -31,26 +29,39 @@ const NPC_TEX := {
 	"hana": preload("res://assets/characters/aldea/hana.png"),
 	"tobei": preload("res://assets/characters/aldea/tobei.png"),
 }
-# Escenario: hoja, fotogramas, si se anima, base solida (ancho y alto a la altura
-# de los pies; cero = se pisa), si para disparos y color de su luz.
+const NPC_FRAMES := 12
+const SMOKE_TEX := preload("res://assets/world/smoke.png")
+const PLANTS_TEX := preload("res://assets/world/plants.png")
+# Filas de plants.png que crecen en cada suelo; repetida = mas frecuente.
+const PLANTS := {"village": [0, 0, 0, 1, 1, 5], "field": [2, 2, 2, 3, 3, 4]}
+# Escenario: hoja, fotogramas (y filas), si se anima, base solida (ancho y alto a la altura
+# de los pies; cero = se pisa), si para disparos, color de su luz, de donde sale humo
+# y si se aclara cuando el jugador pasa por detras.
 const PROPS := {
-	"house": {"tex": preload("res://assets/world/house.png"), "frames": 2, "base": Vector2(208, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.4), "glow_at": Vector2(0, -40), "glow_size": 7.0},
-	"well": {"tex": preload("res://assets/world/well.png"), "base": Vector2(68, 34), "cover": true},
-	"lantern": {"tex": preload("res://assets/world/lantern.png"), "frames": 4, "fps": 7.0, "base": Vector2(26, 14), "glow": Color(1.0, 0.62, 0.28, 0.6), "glow_at": Vector2(0, -46), "glow_size": 3.6},
+	"house_a": {"tex": preload("res://assets/world/house_a.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true, "smoke": Vector2(78, -236)},
+	"house_b": {"tex": preload("res://assets/world/house_b.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true},
+	"house_c": {"tex": preload("res://assets/world/house_c.png"), "frames": 6, "fps": 5.0, "base": Vector2(216, 84), "cover": true, "glow": Color(1.0, 0.6, 0.28, 0.42), "glow_at": Vector2(0, -40), "glow_size": 7.0, "tall": true, "smoke": Vector2(-70, -236)},
+	"well": {"tex": preload("res://assets/world/well.png"), "base": Vector2(80, 36), "cover": true},
+	"lantern": {"tex": preload("res://assets/world/lantern.png"), "frames": 8, "fps": 9.0, "base": Vector2(38, 16), "glow": Color(1.0, 0.62, 0.28, 0.6), "glow_at": Vector2(0, -36), "glow_size": 4.0},
+	"paper_lanterns": {"tex": preload("res://assets/world/paper_lanterns.png"), "frames": 8, "fps": 6.0, "glow": Color(1.0, 0.55, 0.26, 0.45), "glow_at": Vector2(0, -60), "glow_size": 5.0},
+	"stall": {"tex": preload("res://assets/world/stall.png"), "frames": 6, "fps": 6.0, "base": Vector2(130, 34), "cover": true, "glow": Color(1.0, 0.55, 0.26, 0.45), "glow_at": Vector2(0, -44), "glow_size": 4.4},
+	"maple": {"tex": preload("res://assets/world/maple.png"), "frames": 6, "fps": 5.0, "base": Vector2(34, 18), "tall": true},
+	"fence": {"tex": preload("res://assets/world/fence.png"), "base": Vector2(104, 14)},
+	"cat": {"tex": preload("res://assets/characters/aldea/gata.png"), "frames": 12, "fps": 6.0},
 	"campfire": {"tex": preload("res://assets/world/campfire.png"), "frames": 6, "fps": 11.0, "base": Vector2(44, 18), "glow": Color(1.0, 0.45, 0.18, 0.7), "glow_at": Vector2(0, -22), "glow_size": 4.6},
 	"palisade": {"tex": preload("res://assets/world/palisade.png"), "base": Vector2(96, 24), "cover": true},
 	"barricade": {"tex": preload("res://assets/world/barricade.png"), "base": Vector2(116, 28), "cover": true},
 	"cart": {"tex": preload("res://assets/world/cart.png"), "base": Vector2(112, 40), "cover": true},
 	"dead_tree": {"tex": preload("res://assets/world/dead_tree.png"), "base": Vector2(26, 16)},
-	"banner_red": {"tex": preload("res://assets/world/banner_red.png"), "frames": 6, "fps": 8.0},
-	"banner_white": {"tex": preload("res://assets/world/banner_white.png"), "frames": 6, "fps": 8.0},
-	"banner_blue": {"tex": preload("res://assets/world/banner_blue.png"), "frames": 6, "fps": 8.0},
+	"banner_red": {"tex": preload("res://assets/world/banner_red.png"), "frames": 8, "fps": 8.0},
+	"banner_white": {"tex": preload("res://assets/world/banner_white.png"), "frames": 8, "fps": 8.0},
+	"banner_blue": {"tex": preload("res://assets/world/banner_blue.png"), "frames": 8, "fps": 8.0},
 	"weapons": {"tex": preload("res://assets/world/weapons.png"), "frames": 4},
 	"grave": {"tex": preload("res://assets/world/grave.png"), "frames": 2, "base": Vector2(32, 14)},
 	"sign": {"tex": preload("res://assets/world/sign.png"), "base": Vector2(20, 12)},
 	"chest": {"tex": preload("res://assets/world/chest.png"), "frames": 2, "base": Vector2(40, 18)},
-	"shrine": {"tex": preload("res://assets/world/shrine.png"), "frames": 2, "base": Vector2(74, 26), "glow": Color(0.3, 0.65, 1.0, 0.55), "glow_at": Vector2(0, -40), "glow_size": 4.4},
-	"tower_gate": {"tex": preload("res://assets/world/tower_gate.png"), "base": Vector2(212, 70), "cover": true, "glow": Color(0.5, 0.28, 1.0, 0.6), "glow_at": Vector2(0, -60), "glow_size": 5.0},
+	"shrine": {"tex": preload("res://assets/world/shrine.png"), "frames": 8, "rows": 2, "fps": 8.0, "base": Vector2(120, 34), "glow": Color(0.3, 0.65, 1.0, 0.6), "glow_at": Vector2(0, -50), "glow_size": 5.4},
+	"tower_gate": {"tex": preload("res://assets/world/tower_gate.png"), "frames": 8, "fps": 7.0, "base": Vector2(212, 70), "cover": true, "glow": Color(0.5, 0.28, 1.0, 0.6), "glow_at": Vector2(0, -60), "glow_size": 5.0, "tall": true},
 	"hook_post": {"tex": preload("res://assets/world/hook_post.png"), "base": Vector2(20, 12)},
 }
 const FEET := 24.0  # los pies quedan por debajo del origen de los personajes
@@ -67,7 +78,10 @@ var room: Dictionary
 var camera: Camera2D
 
 var _room_root: Node2D
-var _animated: Array = []      # [sprite, fotogramas, por segundo, desfase]
+var _animated: Array = []      # [sprite, fotogramas, por segundo, desfase, primer fotograma]
+var _flames: Array = []        # [luz, opacidad, desfase]: parpadean
+var _tall: Array[Sprite2D] = []  # se aclaran si tapan al jugador
+var _facing: Array[Sprite2D] = []  # vecinos que miran al jugador
 var _usables: Array = []       # {at, label, action}
 var _hooks: Array[Vector2] = []
 var _killed := {}              # sala -> enemigos vencidos desde el ultimo descanso
@@ -210,6 +224,9 @@ func _enter_room(id: String, at: Vector2) -> void:
 	if _room_root:
 		_room_root.queue_free()
 	_animated.clear()
+	_flames.clear()
+	_tall.clear()
+	_facing.clear()
 	_usables.clear()
 	_hooks.clear()
 	_seals.clear()
@@ -222,9 +239,13 @@ func _enter_room(id: String, at: Vector2) -> void:
 	_build_exits()
 	_build_scenery()
 	_place_cover()
+	_plant()
 	_spawn_room_enemies()
 	_build_lost_coins()
-	_build_embers()
+	if _is_village():
+		_build_village_air()
+	else:
+		_build_embers()
 
 	player.reset_for_floor(at)
 	camera.limit_left = 0
@@ -278,7 +299,7 @@ func _tiled(tex: Texture2D, rect: Rect2, z: int, zoom := 2.0) -> TextureRect:
 
 
 # Canto roto a lo largo de un lado; "out" es hacia donde se deshace.
-func _rim(from: Vector2, length: float, out: Vector2, z: int, tex := RIM_TEX) -> void:
+func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D) -> void:
 	if length <= 0.0:
 		return
 	var t := _tiled(tex, Rect2(from, Vector2(length, 28)), z)
@@ -291,16 +312,28 @@ func _rim(from: Vector2, length: float, out: Vector2, z: int, tex := RIM_TEX) ->
 			t.position.y += length
 
 
-func _rim_around(rect: Rect2, z: int, tex := RIM_TEX) -> void:
+func _rim_around(rect: Rect2, z: int, tex: Texture2D) -> void:
 	_rim(rect.position, rect.size.x, Vector2.UP, z, tex)
 	_rim(Vector2(rect.position.x, rect.end.y), rect.size.x, Vector2.DOWN, z, tex)
 	_rim(rect.position, rect.size.y, Vector2.LEFT, z, tex)
 	_rim(Vector2(rect.end.x, rect.position.y), rect.size.y, Vector2.RIGHT, z, tex)
 
 
+func _is_village() -> bool:
+	return room.get("ground", "field") == "village"
+
+
+func _bank_tex() -> Texture2D:
+	return BANKS[room.get("ground", "field")]
+
+
+func _rim_tex() -> Texture2D:
+	return RIMS[room.get("ground", "field")]
+
+
 func _build_ground() -> void:
 	var size := Arena.size
-	_tiled(GROUNDS[room.get("ground", "field")], Rect2(Vector2.ZERO, size + Vector2(0, BELOW)), -20)
+	_tiled(load(GROUND_PATH % room_id), Rect2(Vector2.ZERO, size + Vector2(0, BELOW)), -20)
 	# Bordes de tierra, abiertos en cada salida.
 	for side in ["n", "s", "w", "e"]:
 		var across: bool = side in ["n", "s"]
@@ -327,8 +360,8 @@ func _build_ground() -> void:
 		_collider(pit, _room_root)
 		_obstacles.append(pit)
 	for wall: Rect2 in room.get("walls", []):
-		_tiled(BANK_TEX, wall.grow(8), -10)
-		_rim_around(wall, -10)
+		_tiled(_bank_tex(), wall.grow(8), -10)
+		_rim_around(wall, -10, _rim_tex())
 		_solid(wall, true)
 
 
@@ -337,17 +370,17 @@ func _bank_piece(side: String, start: float, end: float) -> void:
 	var length := end - start
 	match side:
 		"n":
-			_tiled(BANK_TEX, Rect2(start, 0, length, BANK), -10)
-			_rim(Vector2(start, BANK), length, Vector2.DOWN, -10)
+			_tiled(_bank_tex(), Rect2(start, 0, length, BANK), -10)
+			_rim(Vector2(start, BANK), length, Vector2.DOWN, -10, _rim_tex())
 		"s":
-			_tiled(BANK_TEX, Rect2(start, size.y - BANK, length, BANK + BELOW), -10)
-			_rim(Vector2(start, size.y - BANK), length, Vector2.UP, -10)
+			_tiled(_bank_tex(), Rect2(start, size.y - BANK, length, BANK + BELOW), -10)
+			_rim(Vector2(start, size.y - BANK), length, Vector2.UP, -10, _rim_tex())
 		"w":
-			_tiled(BANK_TEX, Rect2(0, start, BANK, length), -10)
-			_rim(Vector2(BANK, start), length, Vector2.RIGHT, -10)
+			_tiled(_bank_tex(), Rect2(0, start, BANK, length), -10)
+			_rim(Vector2(BANK, start), length, Vector2.RIGHT, -10, _rim_tex())
 		"e":
-			_tiled(BANK_TEX, Rect2(size.x - BANK, start, BANK, length), -10)
-			_rim(Vector2(size.x - BANK, start), length, Vector2.LEFT, -10)
+			_tiled(_bank_tex(), Rect2(size.x - BANK, start, BANK, length), -10)
+			_rim(Vector2(size.x - BANK, start), length, Vector2.LEFT, -10, _rim_tex())
 
 
 func _solid(rect: Rect2, cover: bool) -> void:
@@ -394,7 +427,7 @@ func _seal(exit: Dictionary) -> void:
 		flame.scale = Vector2(1.5, 1.5)
 		flame.position = center + inward.orthogonal() * (i - 2) * 32.0
 		root.add_child(flame)
-		_animated.append([flame, 6, 11.0, i * 0.17])
+		_animate(flame, 6, 11.0, i * 0.17)
 
 
 func _open_seals() -> void:
@@ -409,7 +442,10 @@ func _on_wall_broken(exit: Dictionary) -> void:
 	hud.show_message("UN PASO OCULTO", Color(0.7, 0.88, 1.0), 1.6)
 	# El hueco se ve ya, sin salir de la sala.
 	var at := Rooms.exit_point(room_id, exit) + Vector2(0, -Rooms.EXIT_WIDTH * 0.5)
-	_tiled(GROUNDS["field"], Rect2(at, Vector2(BANK + 28, Rooms.EXIT_WIDTH)), -9)
+	var gap := AtlasTexture.new()
+	gap.atlas = load(GROUND_PATH % room_id)
+	gap.region = Rect2(at * 0.5, Vector2(BANK + 28, Rooms.EXIT_WIDTH) * 0.5)
+	_tiled(gap, Rect2(at, Vector2(BANK + 28, Rooms.EXIT_WIDTH)), -9)
 	GameState.write_save(save_data())
 
 
@@ -432,22 +468,37 @@ func _check_exits() -> void:
 
 
 # --- Escenario
+func _animate(s: Sprite2D, frames: int, fps: float, phase := 0.0, first := 0) -> void:
+	_animated.append([s, frames, fps, phase, first])
+
+
 # at son los pies. Todo se ordena por la misma altura que los personajes.
 func _prop(prop: String, at: Vector2, frame := 0, flip := false, solid := true) -> Sprite2D:
 	var def: Dictionary = PROPS[prop]
 	var s := Sprite2D.new()
 	s.texture = def["tex"]
 	s.hframes = def.get("frames", 1)
+	s.vframes = def.get("rows", 1)
 	s.frame = frame
 	s.flip_h = flip
 	s.position = at - Vector2(0, FEET)
-	s.offset = Vector2(0, FEET - s.texture.get_height() * 0.5 + 4.0)
+	s.offset = Vector2(0, FEET - s.texture.get_height() * 0.5 / s.vframes + 4.0)
 	_room_root.add_child(s)
 	if def.has("fps"):
-		_animated.append([s, s.hframes, def["fps"], fmod(at.x * 0.013, 1.0)])
+		_animate(s, s.hframes, def["fps"], fmod(at.x * 0.013, 1.0), frame)
 	if def.has("glow"):
 		var glow := _add_glow(def["glow_at"], def["glow"], def["glow_size"], 1)
 		glow.reparent(s, false)
+		_flames.append([glow, glow.modulate.a, at.x * 0.37])
+	if def.get("tall", false):
+		_tall.append(s)
+	if def.has("smoke"):
+		var smoke := Sprite2D.new()
+		smoke.texture = SMOKE_TEX
+		smoke.hframes = 8
+		smoke.position = def["smoke"] * Vector2(-1.0 if flip else 1.0, 1.0)
+		s.add_child(smoke)
+		_animate(smoke, 8, 6.0, fmod(at.x * 0.021, 1.0))
 	if solid and def.has("base"):
 		var base: Vector2 = def["base"]
 		# La colision de los personajes es mas alta que sus pies: se sube la base.
@@ -472,7 +523,11 @@ func _build_scenery() -> void:
 		_prop("hook_post", at)
 		_hooks.append(at - Vector2(0, FEET))
 	if room.has("shrine"):
-		var shrine := _prop("shrine", room["shrine"], 1)
+		var shrine := _prop("shrine", room["shrine"])
+		if world_data["shrine"] == room_id:
+			_light_shrine(shrine)
+		else:
+			shrine.get_child(0).visible = false
 		_use(room["shrine"], "DESCANSAR", _rest.bind(shrine))
 	if room.has("tower"):
 		_prop("tower_gate", room["tower"])
@@ -489,12 +544,15 @@ func _build_scenery() -> void:
 func _build_npc(npc: Dictionary) -> void:
 	var s := Sprite2D.new()
 	s.texture = NPC_TEX[npc["id"]]
-	s.hframes = 4
+	s.hframes = NPC_FRAMES
 	s.position = npc["at"] - Vector2(0, FEET)
 	s.flip_h = npc.get("flip", false)
 	_room_root.add_child(s)
-	_animated.append([s, 4, 5.0, 0.0])
-	_solid(Rect2(npc["at"] - Vector2(14, 12), Vector2(28, 12)), false)
+	_animate(s, NPC_FRAMES, 8.0)
+	var half: float = npc.get("half", 14.0)
+	_solid(Rect2(npc["at"] - Vector2(half, 12), Vector2(half * 2.0, 12)), false)
+	if not npc.get("seated", false):
+		_facing.append(s)
 	_use(npc["at"], "HABLAR", func() -> void:
 		var pages := Texts.hana(world_data["flags"]) if npc["id"] == "hana" else Texts.tobei(world_data["flags"])
 		_talk(pages)
@@ -527,6 +585,32 @@ func _give(amount: int, item: String) -> void:
 		_float_text("+1 %s" % ("POCIÓN" if item == "potion" else "PLUMA DE FÉNIX"),
 			player.global_position + Vector2(-40, -86), Color(1.0, 0.75, 0.45))
 	GameState.write_save(save_data())
+
+
+# Matas y flores en corros, siempre en los mismos sitios, fuera de los caminos.
+func _plant() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = room_id.hash()
+	var kinds: Array = PLANTS[room.get("ground", "field")]
+	var area := Arena.inner(BANK + 34, BANK + 34, BANK + 44, BANK + 14)
+	for clump in int(Arena.size.x * Arena.size.y / 42000.0):
+		var mid := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
+		var kind: int = kinds[rng.randi() % kinds.size()]
+		for i in rng.randi_range(2, 5):
+			var at := (mid + Vector2.from_angle(rng.randf() * TAU) * Vector2(46, 26) * sqrt(rng.randf())).round()
+			var flip := rng.randf() < 0.5
+			if not area.has_point(at) or GroundPlan.path_distance(room_id, at) < 14.0 or GroundPlan.hole_distance(room_id, at) < 26.0 \
+					or _obstacles.any(func(r: Rect2) -> bool: return r.grow(12.0).has_point(at)):
+				continue
+			var s := Sprite2D.new()
+			s.texture = PLANTS_TEX
+			s.hframes = 4
+			s.vframes = 6
+			s.flip_h = flip
+			s.position = at - Vector2(0, FEET)
+			s.offset = Vector2(0, FEET - 19.0)
+			_room_root.add_child(s)
+			_animate(s, 4, 3.5, at.x * 0.004, kind * 4)
 
 
 # Cajas, carros y barricadas sueltos, en sitios distintos cada vez.
@@ -577,6 +661,49 @@ func _add_world_crates(rect: Rect2) -> void:
 			crate.offset = Vector2(0, FEET - CRATE_SIZE * 0.5)
 			_room_root.add_child(crate)
 	_solid(rect, true)
+
+
+# Hojas de arce que caen y luciernagas.
+func _build_village_air() -> void:
+	var leaves := _air(int(Arena.size.x * Arena.size.y / 50000.0), 9.0, Vector2(-0.5, 1.0), 16.0, 34.0)
+	leaves.angular_velocity_min = -90.0
+	leaves.angular_velocity_max = 90.0
+	leaves.scale_amount_min = 3.0
+	leaves.scale_amount_max = 4.0
+	leaves.color_ramp = _fade_ramp(Color(0.86, 0.36, 0.2), 0.9)
+	var flies := _air(int(Arena.size.x * Arena.size.y / 34000.0), 5.0, Vector2(1.0, -0.2), 4.0, 16.0)
+	flies.spread = 180.0
+	flies.scale_amount_min = 2.0
+	flies.scale_amount_max = 3.0
+	flies.color_ramp = _fade_ramp(Color(0.86, 1.0, 0.5), 0.95)
+
+
+func _air(amount: int, lifetime: float, direction: Vector2, slow: float, fast: float) -> CPUParticles2D:
+	var air := CPUParticles2D.new()
+	air.position = Arena.size * 0.5
+	air.z_index = 8
+	air.amount = amount
+	air.lifetime = lifetime
+	air.preprocess = lifetime
+	air.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	air.emission_rect_extents = Arena.size * 0.5
+	air.direction = direction
+	air.spread = 25.0
+	air.gravity = Vector2.ZERO
+	air.initial_velocity_min = slow
+	air.initial_velocity_max = fast
+	_room_root.add_child(air)
+	return air
+
+
+# Aparece y se apaga.
+func _fade_ramp(color: Color, alpha: float) -> Gradient:
+	var fade := Gradient.new()
+	fade.set_color(0, Color(color, 0.0))
+	fade.set_color(1, Color(color, 0.0))
+	fade.add_point(0.3, Color(color, alpha))
+	fade.add_point(0.7, Color(color, alpha * 0.8))
+	return fade
 
 
 func _build_embers() -> void:
@@ -696,8 +823,17 @@ func _rest(shrine: Sprite2D) -> void:
 	_killed.clear()
 	_save_checkpoint()
 	hud.show_message("DESCANSAS", Color(0.7, 0.88, 1.0), 1.2)
+	_light_shrine(shrine)
 	shrine.modulate = Color(1.8, 2.1, 2.6)
 	create_tween().tween_property(shrine, "modulate", Color.WHITE, 0.6)
+
+
+# Enciende el santuario: segunda fila de su hoja, con los estandartes azules.
+func _light_shrine(shrine: Sprite2D) -> void:
+	shrine.get_child(0).visible = true
+	for anim in _animated:
+		if anim[0] == shrine:
+			anim[4] = shrine.hframes
 
 
 # Media bolsa se queda donde caiste; si mueres otra vez antes de recogerla, se pierde.
@@ -733,7 +869,7 @@ func _build_lost_coins() -> void:
 	wisp.hframes = 6
 	wisp.position = at
 	_room_root.add_child(wisp)
-	_animated.append([wisp, 6, 11.0, 0.0])
+	_animate(wisp, 6, 11.0)
 	_add_glow(Vector2.ZERO, Color(0.3, 0.65, 1.0, 0.7), 2.6, 1).reparent(wisp, false)
 	_use(at + Vector2(0, FEET), "RECUPERAR %d MONEDAS" % int(lost["coins"]), func() -> void:
 		world_data["lost"] = {}
@@ -790,7 +926,15 @@ func _process(delta: float) -> void:
 	_time += delta
 	for anim in _animated:
 		if is_instance_valid(anim[0]):
-			anim[0].frame = int((_time + anim[3]) * anim[2]) % anim[1]
+			anim[0].frame = anim[4] + int((_time + anim[3]) * anim[2]) % anim[1]
+	for flame in _flames:
+		flame[0].modulate.a = flame[1] * (0.9 + 0.07 * sin(_time * 7.0 + flame[2]) + 0.05 * sin(_time * 17.0 + flame[2] * 3.0))
+	for s in _tall:
+		var over: bool = s.get_rect().grow(-18.0).has_point(player.global_position - s.global_position) and player.global_position.y < s.global_position.y
+		s.self_modulate.a = move_toward(s.self_modulate.a, 0.45 if over else 1.0, delta * 3.0)
+	for s in _facing:
+		if absf(player.global_position.x - s.global_position.x) > 12.0:
+			s.flip_h = player.global_position.x < s.global_position.x
 	_chain.queue_redraw()
 
 	var usable := _nearest_usable()

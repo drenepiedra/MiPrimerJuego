@@ -20,14 +20,14 @@ const ROOMS := {
 		"tower": Vector2(1370, 330),
 		"npcs": [
 			{"id": "hana", "name": "HANA, LA FAROLERA", "at": Vector2(740, 470)},
-			{"id": "tobei", "name": "TOBEI, SOLDADO VIEJO", "at": Vector2(330, 640), "flip": true},
+			{"id": "tobei", "name": "TOBEI, SOLDADO VIEJO", "at": Vector2(330, 652), "flip": true, "seated": true, "half": 26.0},
 		],
 		"props": [
-			["house", 300, 330, 0], ["house", 760, 310, 1], ["house", 1390, 800, 0], ["house", 620, 850, 1],
-			["well", 1080, 420], ["campfire", 250, 660],
-			["lantern", 170, 480], ["lantern", 540, 430], ["lantern", 1010, 640], ["lantern", 1215, 360],
-			["lantern", 1525, 360], ["lantern", 330, 790], ["lantern", 1180, 700],
-			["banner_white", 1130, 250], ["banner_white", 1590, 560], ["palisade", 100, 380], ["palisade", 100, 740],
+			["house_a", 300, 330], ["house_b", 760, 310], ["house_a", 1390, 800, 0, true], ["house_c", 620, 850],
+			["well", 1080, 420], ["campfire", 250, 660], ["maple", 535, 300], ["maple", 1610, 640], ["maple", 868, 845], ["stall", 640, 480],
+			["lantern", 170, 480], ["lantern", 430, 470], ["lantern", 1030, 660], ["lantern", 1240, 385],
+			["lantern", 1500, 385], ["lantern", 330, 790], ["lantern", 1180, 600], ["paper_lanterns", 1130, 240],
+			["fence", 100, 380], ["fence", 100, 740], ["cat", 850, 345],
 		],
 	},
 	"puerta": {

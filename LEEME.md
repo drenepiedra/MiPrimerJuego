@@ -13,7 +13,7 @@ del fondo para pasar de piso.
   de una a otra andando por las aberturas de los bordes.
 - **Mapa** (M): un pergamino pintado con un dibujo de cada lugar. Las nubes tapan lo que aún no has pisado; tu samurái marca dónde estás y la bolsa, dónde caíste.
 - **Santuarios** (aldea y Santuario del Juramento): descansar cura, guarda y hace
-  volver a los enemigos. Al caer se reaparece en el último, y la mitad de las monedas
+  volver a los enemigos. El último donde descansaste arde en azul, con sus estandartes encendidos. Al caer se reaparece en el último, y la mitad de las monedas
   se queda en un fuego azul donde caíste; si caes otra vez antes de recogerla, se pierde.
 - **El Portaestandarte** es el jefe del Campo. De cerca da dos tajos; de lejos
   desenvaina (una línea avisa por dónde pasa), clava estandartes que luego estallan y
@@ -238,6 +238,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_dark_env.ps1
 
 # Iconos de la tienda y botones redondos -> assets/ui/shop_icons.png y circle_buttons.png
 godot --headless --path . --script res://tools/make_shop_icons.gd
+
+# Aldea: casas, farolas, santuario, estandartes, arces y plantas -> assets/world/
+# (con "-- shrine lantern" al final solo se rehacen esas hojas)
+godot --headless --path . --script res://tools/make_village.gd
+# Hana, Tobei y la gata -> assets/characters/aldea/
+godot --headless --path . --script res://tools/make_villagers.gd
+# Suelo de cada sala del mundo -> assets/world/grounds/<sala>.png. Repetir si en rooms.gd
+# cambian las salidas, los pozos, los muros o el escenario (los caminos: ground_plan.gd)
+godot --headless --path . --script res://tools/make_room_grounds.gd
 
 # Suelo de ruinas en dos capas -> assets/environment/ruin_floor.png y ruin_moss.png
 godot --headless --path . --script res://tools/make_ruin_floor.gd

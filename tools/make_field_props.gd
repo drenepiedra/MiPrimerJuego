@@ -1,22 +1,18 @@
 extends "res://tools/boss_painter.gd"
 
-# Escenario de la Aldea de los Faroles y del Campo de las Banderas Rotas:
-# suelos que se repiten, bordes, casas, carros, barricadas, estandartes, trampas
-# y los efectos del Portaestandarte. Todo va a assets/world/.
+# Escenario del Campo de las Banderas Rotas: cantos, carros, barricadas, trampas
+# y los efectos del Portaestandarte. Todo va a assets/world/. La aldea y los
+# estandartes salen de make_village.gd; los suelos, de make_room_grounds.gd.
 # Ejecutar: godot --headless --path . --script res://tools/make_field_props.gd
 
 const DIR := "res://assets/world/"
-const TILE := 320
 
 const WOOD: Array[Color] = [Color8(38, 24, 28), Color8(62, 40, 38), Color8(92, 62, 50), Color8(128, 90, 66), Color8(164, 122, 86)]
 const CHAR: Array[Color] = [Color8(20, 15, 21), Color8(34, 25, 32), Color8(52, 39, 44), Color8(78, 58, 58)]
 const STONE: Array[Color] = [Color8(38, 34, 46), Color8(60, 55, 68), Color8(88, 82, 94), Color8(122, 115, 122), Color8(160, 153, 152)]
 const STEEL: Array[Color] = [Color8(74, 84, 108), Color8(126, 138, 160), Color8(180, 192, 208), Color8(226, 234, 242)]
 const GOLD: Array[Color] = [Color8(94, 54, 24), Color8(150, 94, 34), Color8(208, 148, 52), Color8(246, 204, 96)]
-const GLOW: Array[Color] = [Color8(196, 94, 44), Color8(240, 152, 66), Color8(255, 206, 116), Color8(255, 240, 192)]
 const FLAME: Array[Color] = [Color8(150, 36, 34), Color8(222, 84, 40), Color8(250, 150, 60), Color8(255, 220, 124)]
-const ROOF: Array[Color] = [Color8(26, 28, 42), Color8(40, 44, 62), Color8(58, 64, 86), Color8(82, 90, 114)]
-const PLASTER: Array[Color] = [Color8(104, 82, 74), Color8(142, 116, 98), Color8(176, 148, 122), Color8(204, 178, 146)]
 const BONE: Array[Color] = [Color8(104, 90, 88), Color8(152, 138, 124), Color8(200, 188, 164), Color8(236, 228, 206)]
 const SPIRIT: Array[Color] = [Color8(24, 60, 148), Color8(34, 104, 206), Color8(62, 162, 242), Color8(128, 214, 255), Color8(206, 244, 255), Color8(255, 255, 255)]
 const CLOTHS := [
@@ -31,26 +27,16 @@ var _ok := true
 func _initialize() -> void:
 	outline = Color8(14, 9, 16)
 	line = Color8(26, 17, 24)
-	_ground("ground_field", [Color8(40, 27, 33), Color8(49, 33, 38), Color8(59, 40, 43), Color8(71, 48, 48), Color8(86, 60, 55)], Color8(66, 60, 42), Color8(92, 82, 52), 5.0)
-	_ground("ground_village", [Color8(54, 43, 42), Color8(64, 51, 47), Color8(75, 60, 53), Color8(88, 71, 60), Color8(104, 85, 70)], Color8(58, 66, 44), Color8(82, 92, 56), 41.0)
-	_bank()
 	_abyss()
 	_rim("rim", Color8(27, 18, 27), [Color8(52, 36, 42), Color8(66, 46, 50), Color8(84, 60, 58)])
 	_rim("rim_pit", Color8(10, 7, 15), [Color8(24, 16, 27), Color8(84, 60, 58), Color8(116, 86, 76)])
 	_sheet("palisade", Vector2i(96, 96), [0], func(_i) -> void: _draw_palisade())
 	_sheet("cart", Vector2i(144, 96), [0], func(_i) -> void: _draw_cart())
 	_sheet("barricade", Vector2i(128, 72), [0], func(_i) -> void: _draw_barricade())
-	for i in 3:
-		_sheet(["banner_red", "banner_white", "banner_blue"][i], Vector2i(80, 128), range(6), func(f) -> void: _draw_banner(CLOTHS[i], f / 6.0, i))
 	_sheet("weapons", Vector2i(48, 56), range(4), _draw_weapons)
 	_sheet("dead_tree", Vector2i(144, 160), [0], func(_i) -> void: _draw_tree())
-	_sheet("house", Vector2i(256, 200), range(2), _draw_house)
-	_sheet("tower_gate", Vector2i(256, 224), [0], func(_i) -> void: _draw_gate())
-	_sheet("lantern", Vector2i(48, 80), range(4), func(f) -> void: _draw_lantern(f / 4.0))
 	_sheet("campfire", Vector2i(64, 64), range(6), func(f) -> void: _draw_campfire(f / 6.0))
-	_sheet("shrine", Vector2i(96, 112), range(2), _draw_shrine)
 	_sheet("grave", Vector2i(48, 64), range(2), _draw_grave)
-	_sheet("well", Vector2i(80, 88), [0], func(_i) -> void: _draw_well())
 	_sheet("sign", Vector2i(56, 56), [0], func(_i) -> void: _draw_sign())
 	_sheet("chest", Vector2i(56, 48), range(2), _draw_chest)
 	_sheet("hook_post", Vector2i(56, 96), [0], func(_i) -> void: _draw_hook_post())
@@ -104,51 +90,6 @@ func _loop_noise(x: float, y: float, step: float, size: int, seed_: int) -> floa
 	var v := smoothstep(0.0, 1.0, fy - yi)
 	var at := func(ix: int, iy: int) -> float: return _hash(posmod(ix, n) + seed_ * 57, posmod(iy, n) + seed_ * 131)
 	return lerpf(lerpf(at.call(xi, yi), at.call(xi + 1, yi), u), lerpf(at.call(xi, yi + 1), at.call(xi + 1, yi + 1), u), v)
-
-
-func _ground(file: String, ramp: Array, grass_dark: Color, grass: Color, seed_: float) -> void:
-	var img := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGB8)
-	var s := int(seed_)
-	for y in TILE:
-		for x in TILE:
-			var v := 0.5 * _loop_noise(x, y, 40.0, TILE, s) + 0.3 * _loop_noise(x, y, 16.0, TILE, s + 1) + 0.2 * _loop_noise(x, y, 5.0, TILE, s + 2)
-			v += 0.05 if (x + y) % 2 == 0 else -0.05
-			img.set_pixel(x, y, ramp[clampi(int((v - 0.14) * 1.45 * 4.0), 0, 3)])
-	# Piedrecitas con luz arriba y sombra abajo.
-	for i in 90:
-		var q := Vector2i(int(_hash(i, s + 9) * TILE), int(_hash(i, s + 10) * TILE))
-		var w := 1 + int(_hash(i, s + 11) * 3.0)
-		for dx in w + 1:
-			_tile_dot(img, q + Vector2i(dx, 0), ramp[4])
-			_tile_dot(img, q + Vector2i(dx, 1), ramp[0])
-	# Matas secas en corros.
-	for i in 210:
-		var q := Vector2i(int(_hash(i, s + 20) * TILE), int(_hash(i, s + 21) * TILE))
-		if _loop_noise(q.x, q.y, 40.0, TILE, s + 4) < 0.52:
-			continue
-		for k in 3:
-			var h := 2 + int(_hash(i * 3 + k, s + 22) * 4.0)
-			for j in h:
-				_tile_dot(img, q + Vector2i(k * 2 - 2 + (k - 1) * int(j / 2.0), -j), grass if j == h - 1 else grass_dark)
-	_ok = img.save_png(DIR + file + ".png") == OK and _ok
-
-
-func _tile_dot(img: Image, q: Vector2i, color: Color) -> void:
-	img.set_pixel(posmod(q.x, img.get_width()), posmod(q.y, img.get_height()), color)
-
-
-# Tierra y roca de los bordes de cada sala.
-func _bank() -> void:
-	var n := 96
-	var img := Image.create_empty(n, n, false, Image.FORMAT_RGB8)
-	var ramp := [Color8(18, 12, 20), Color8(27, 18, 27), Color8(38, 26, 34), Color8(52, 36, 42), Color8(70, 50, 52)]
-	var h := func(x: int, y: int) -> float: return _loop_noise(x, y, 24.0, n, 71) + 0.45 * _loop_noise(x, y, 8.0, n, 72)
-	for y in n:
-		for x in n:
-			var slope: float = h.call(x, y) - h.call(x + 2, y + 2)
-			var v: float = 0.34 + slope * 1.5 + 0.12 * h.call(x, y) + (0.03 if (x + y) % 2 == 0 else -0.03)
-			img.set_pixel(x, y, ramp[clampi(int(v * 5.0), 0, 4)])
-	_ok = img.save_png(DIR + "bank.png") == OK and _ok
 
 
 # Canto roto que se deshace sobre el suelo: el de los muros es de roca y el de
@@ -225,44 +166,6 @@ func _draw_barricade() -> void:
 		_c(Vector2(x + 13, 64), Vector2(x - 11, 14), 3.6, 0.8, CHAR if i % 2 else WOOD, 0.15)
 		_d(Vector2(x - 3, 39), Vector2(x + 3, 44), 1.0, BONE[1])
 		_d(Vector2(x + 3, 39), Vector2(x - 3, 44), 1.0, BONE[1])
-	_outline()
-
-
-# Estandarte roto: el paño ondea, el asta no.
-func _draw_banner(ramp: Array, u: float, kind: int) -> void:
-	_c(Vector2(16, 124), Vector2(14, 6), 1.9, 1.6, WOOD, 0.1)
-	_c(Vector2(12, 12), Vector2(60, 12), 1.4, 1.2, WOOD)
-	var at := func(tx: float, ty: float) -> Vector2:
-		var sway := sin(TAU * u - ty * 3.4 - tx * 1.6) * 5.0 * ty
-		return Vector2(18 + tx * 38 + sway, 14 + ty * 78 + 1.5 * cos(TAU * u + tx * 3.0) * tx)
-	var pts := []
-	for i in 9:
-		pts.append(at.call(1.0, i / 8.0))
-	for hem in [Vector2(0.86, 0.9), Vector2(0.72, 1.08), Vector2(0.58, 0.88), Vector2(0.42, 1.14), Vector2(0.3, 0.95), Vector2(0.14, 1.04)]:
-		pts.append(at.call(hem.x, hem.y))
-	for i in 9:
-		pts.append(at.call(0.0, 1.0 - i / 8.0))
-	_p(pts, ramp, 9.0, 0.22)
-	# Emblema del clan.
-	var mark: Color = BONE[3] if kind != 1 else CLOTHS[0][2]
-	var mid: Vector2 = at.call(0.5, 0.34)
-	for i in 12:
-		_d(mid + Vector2.from_angle(TAU * i / 12.0) * 10.0, mid + Vector2.from_angle(TAU * (i + 1) / 12.0) * 10.0, 1.1, mark)
-	if kind == 0:
-		_d(mid + Vector2(-5, 4), mid + Vector2(0, -5), 1.6, mark)
-		_d(mid + Vector2(0, -5), mid + Vector2(5, 4), 1.6, mark)
-	elif kind == 1:
-		for k in 3:
-			_d(mid + Vector2(-4, -4 + 4 * k), mid + Vector2(4, -4 + 4 * k), 1.0, mark)
-	else:
-		_d(mid, mid, 4.0, mark)
-	for hole in [Vector2(0.72, 0.66), Vector2(0.24, 0.72)]:
-		var q: Vector2 = at.call(hole.x, hole.y)
-		for y in range(-3, 4):
-			for x in range(-3, 4):
-				if Vector2(x, y).length() < 2.4 + _hash(x, y):
-					_img.set_pixelv(Vector2i(q) + Vector2i(x, y), Color(0, 0, 0, 0))
-					_solid[(int(q.y) + y) * cell.x + int(q.x) + x] = 0
 	_outline()
 
 
@@ -366,80 +269,6 @@ func _draw_cracked_wall() -> void:
 			_d(path[i] + Vector2(2, 0), path[i + 1] + Vector2(2, 0), 0.5, Color8(126, 98, 84))
 
 
-# ------------------------------------------------------------------- aldea
-func _draw_house(kind: int) -> void:
-	_box(26, 104, 204, 86, PLASTER, 5.0, 0.1)
-	for x in [26, 90, 158, 222]:
-		_box(x, 104, 9, 88, WOOD, 3.0, 0.1)
-	_box(26, 184, 205, 9, WOOD, 3.0, 0.1)
-	var door := 103 if kind == 0 else 171
-	_box(door, 126, 50, 60, GLOW, 12.0)
-	for i in 4:
-		_d(Vector2(door + 10 * i + 10, 127), Vector2(door + 10 * i + 10, 185), 0.8, WOOD[0])
-	for y in [145, 165]:
-		_d(Vector2(door, y), Vector2(door + 49, y), 0.8, WOOD[0])
-	for x in ([40, 172] if kind == 0 else [40, 104]):
-		_box(x, 128, 42, 28, GLOW, 10.0)
-		for i in 3:
-			_d(Vector2(x + 10 * i + 11, 128), Vector2(x + 10 * i + 11, 156), 0.8, WOOD[0])
-		_d(Vector2(x, 142), Vector2(x + 42, 142), 0.8, WOOD[0])
-	# Tejado de tejas con aleros levantados.
-	_p([Vector2(2, 104), Vector2(14, 108), Vector2(242, 108), Vector2(254, 104), Vector2(204, 34), Vector2(52, 34)], ROOF, 9.0, 0.05)
-	for i in 17:
-		var t := i / 16.0
-		_d(Vector2(lerpf(56, 200, t), 38), Vector2(lerpf(14, 242, t), 104), 0.8, ROOF[0])
-	for k in 4:
-		var y := 50.0 + 15.0 * k
-		var half := lerpf(76, 126, (y - 34) / 70.0)
-		_d(Vector2(128 - half + 6, y), Vector2(128 + half - 6, y), 0.5, ROOF[0])
-	_c(Vector2(48, 32), Vector2(208, 32), 5.0, 5.0, ROOF)
-	for side in [-1, 1]:
-		_c(Vector2(128 + 82 * side, 32), Vector2(128 + 90 * side, 22), 4.0, 1.4, ROOF)
-	_c(Vector2(4, 107), Vector2(252, 107), 2.4, 2.4, WOOD)
-	if kind == 1:  # cortina de tienda
-		for i in 3:
-			_box(171 + 17 * i, 122, 16, 22 + (i % 2) * 3, CLOTHS[2], 3.0, 0.1)
-	_outline()
-
-
-# Portal de la torre: dos pilares, dintel y oscuridad violeta detras.
-func _draw_gate() -> void:
-	_box(24, 60, 208, 160, STONE, 10.0, 0.14)
-	for y in range(76, 216, 18):
-		_d(Vector2(26, y), Vector2(230, y), 0.7, STONE[0])
-	for i in 9:
-		for k in 8:
-			var x := 34 + 26 * i + (k % 2) * 13
-			if x < 230:
-				_d(Vector2(x, 60 + 18 * k), Vector2(x, 74 + 18 * k), 0.7, STONE[0])
-	_p([Vector2(84, 222), Vector2(84, 122), Vector2(104, 98), Vector2(152, 98), Vector2(172, 122), Vector2(172, 222)], [Color8(10, 6, 20), Color8(18, 10, 34), Color8(32, 18, 58), Color8(58, 34, 98)], 26.0)
-	for side in [-1, 1]:
-		var x: float = 128 + 56 * side
-		_box(x - 10, 78, 20, 144, CLOTHS[0], 6.0, 0.1)
-		_box(x - 13, 208, 26, 14, STONE, 4.0)
-	_p([Vector2(28, 62), Vector2(6, 48), Vector2(128, 58), Vector2(250, 48), Vector2(228, 62), Vector2(220, 80), Vector2(36, 80)], CLOTHS[0], 6.0, 0.05)
-	_p([Vector2(2, 40), Vector2(128, 50), Vector2(254, 40), Vector2(246, 56), Vector2(128, 62), Vector2(10, 56)], ROOF, 5.0)
-	_box(116, 62, 24, 30, GOLD, 4.0)
-	_d(Vector2(122, 70), Vector2(134, 70), 1.1, CHAR[0])
-	_d(Vector2(128, 68), Vector2(128, 86), 1.1, CHAR[0])
-	_d(Vector2(122, 80), Vector2(134, 80), 1.1, CHAR[0])
-	_outline()
-
-
-# Farol de piedra con la llama viva.
-func _draw_lantern(u: float) -> void:
-	_box(12, 68, 24, 9, STONE, 3.0, 0.1)
-	_c(Vector2(24, 66), Vector2(24, 44), 4.6, 4.2, STONE, 0.1)
-	_box(11, 38, 26, 6, STONE, 3.0)
-	_box(14, 22, 20, 17, GLOW, 7.0)
-	for x in [14, 24, 34]:
-		_d(Vector2(x, 22), Vector2(x, 38), 1.0, STONE[1])
-	_c(Vector2(24, 36), Vector2(24 + sin(TAU * u), 28 - 1.5 * cos(TAU * u)), 2.6, 0.8, [GLOW[3], Color.WHITE])
-	_p([Vector2(5, 23), Vector2(14, 12), Vector2(24, 8), Vector2(34, 12), Vector2(43, 23), Vector2(24, 20)], STONE, 5.0, 0.1)
-	_c(Vector2(24, 8), Vector2(24, 4), 2.6, 1.6, STONE)
-	_outline()
-
-
 func _draw_campfire(u: float) -> void:
 	for i in 7:
 		var a := TAU * i / 7.0
@@ -459,27 +288,6 @@ func _draw_campfire(u: float) -> void:
 		_dark(_cones([[foot, foot + Vector2(sin(TAU * u + i * 2.0), -10.0 - 4.0 * sin(TAU * u + i * 1.7)), 2.6, 0.5]], 0.0, 0.0), FLAME[3])
 
 
-# Santuario: figura de piedra bajo un tejadillo. 0 apagado, 1 encendido.
-func _draw_shrine(lit: int) -> void:
-	_box(12, 94, 72, 14, STONE, 4.0, 0.1)
-	_box(20, 84, 56, 12, STONE, 4.0, 0.1)
-	for x in [24, 66]:
-		_box(x, 34, 6, 52, WOOD, 3.0, 0.1)
-	_c(Vector2(48, 62), Vector2(48, 78), 9.0, 12.0, STONE, 0.1)
-	_c(Vector2(48, 50), Vector2(48, 51), 8.0, 7.6, STONE)
-	_p([Vector2(38, 60), Vector2(58, 60), Vector2(62, 70), Vector2(48, 74), Vector2(34, 70)], CLOTHS[0], 4.0)
-	for x in [45, 51]:
-		_d(Vector2(x - 1, 51), Vector2(x + 1, 51), 0.6, SPIRIT[3] if lit else STONE[0])
-	_p([Vector2(4, 40), Vector2(18, 26), Vector2(48, 14), Vector2(78, 26), Vector2(92, 40), Vector2(48, 34)], ROOF, 6.0, 0.05)
-	_c(Vector2(48, 15), Vector2(48, 8), 3.0, 1.4, GOLD)
-	_outline()
-	for x in [28, 68]:
-		_dark(_cones([[Vector2(x, 84), Vector2(x, 80), 1.8, 1.6]], 0.0, 0.0), BONE[2])
-		if lit:
-			_dark(_cones([[Vector2(x, 77), Vector2(x, 71), 2.4, 0.5]], 0.0, 0.0), SPIRIT[2])
-			_dark(_cones([[Vector2(x, 77), Vector2(x, 74), 1.2, 0.5]], 0.0, 0.0), SPIRIT[4])
-
-
 func _draw_grave(kind: int) -> void:
 	_box(8, 50, 32, 10, STONE, 3.0, 0.1)
 	if kind == 0:
@@ -493,23 +301,6 @@ func _draw_grave(kind: int) -> void:
 		_c(Vector2(18, 24), Vector2(31, 24), 1.6, 1.6, GOLD)
 		_c(Vector2(24.5, 22), Vector2(24.5, 14), 2.0, 2.0, CHAR)
 		_p([Vector2(4, 19), Vector2(24, 5), Vector2(45, 19), Vector2(24, 17)], [Color8(12, 30, 28), Color8(20, 46, 40), Color8(34, 70, 58), Color8(58, 102, 82)], 5.0)
-	_outline()
-
-
-func _draw_well() -> void:
-	for x in [14, 62]:
-		_box(x, 20, 6, 44, WOOD, 3.0, 0.1)
-	for y in range(-9, 10):
-		for x in range(-28, 29):
-			if Vector2(x / 28.0, y / 9.0).length() < 1.0:
-				_put(Vector2i(41 + x, 56 + y), Color8(12, 14, 26) if y < 3 else Color8(28, 44, 66))
-	for i in 9:
-		var a := PI * i / 8.0
-		var at := Vector2(41, 58) + Vector2(cos(a) * 29, sin(a) * 9)
-		_c(at, at + Vector2(0, 15), 5.4, 5.0, STONE, 0.12)
-	_d(Vector2(41, 26), Vector2(41, 48), 0.7, BONE[1])
-	_c(Vector2(41, 48), Vector2(41, 54), 5.0, 4.0, WOOD)
-	_p([Vector2(4, 24), Vector2(41, 4), Vector2(78, 24), Vector2(41, 20)], ROOF, 5.0, 0.05)
 	_outline()
 
 
