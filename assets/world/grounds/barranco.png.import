@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckeq4uvb0leuq"
-path="res://.godot/imported/ground_village.png-0f566aa2745bf8af22fed3db8a427db2.ctex"
+uid="uid://bgrbo0tec4ube"
+path="res://.godot/imported/barranco.png-9a320ca7d029720a97c75b738705b833.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/ground_village.png"
-dest_files=["res://.godot/imported/ground_village.png-0f566aa2745bf8af22fed3db8a427db2.ctex"]
+source_file="res://assets/world/grounds/barranco.png"
+dest_files=["res://.godot/imported/barranco.png-9a320ca7d029720a97c75b738705b833.ctex"]
 
 [params]
 
