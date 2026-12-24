@@ -331,11 +331,10 @@ func _tiled(tex: Texture2D, rect: Rect2, z: int, zoom := 2.0) -> TextureRect:
 
 
 # Canto roto a lo largo de un lado; "out" es hacia donde se deshace.
-func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D, tint := Color.WHITE) -> void:
+func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D) -> void:
 	if length <= 0.0:
 		return
 	var t := _tiled(tex, Rect2(from, Vector2(length, 28)), z)
-	t.modulate = tint
 	t.rotation = out.angle() - PI * 0.5
 	# Al girar, el origen pasa a otra esquina.
 	match out:
@@ -345,11 +344,11 @@ func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D, ti
 			t.position.y += length
 
 
-func _rim_around(rect: Rect2, z: int, tex: Texture2D, tint := Color.WHITE) -> void:
-	_rim(rect.position, rect.size.x, Vector2.UP, z, tex, tint)
-	_rim(Vector2(rect.position.x, rect.end.y), rect.size.x, Vector2.DOWN, z, tex, tint)
-	_rim(rect.position, rect.size.y, Vector2.LEFT, z, tex, tint)
-	_rim(Vector2(rect.end.x, rect.position.y), rect.size.y, Vector2.RIGHT, z, tex, tint)
+func _rim_around(rect: Rect2, z: int, tex: Texture2D) -> void:
+	_rim(rect.position, rect.size.x, Vector2.UP, z, tex)
+	_rim(Vector2(rect.position.x, rect.end.y), rect.size.x, Vector2.DOWN, z, tex)
+	_rim(rect.position, rect.size.y, Vector2.LEFT, z, tex)
+	_rim(Vector2(rect.end.x, rect.position.y), rect.size.y, Vector2.RIGHT, z, tex)
 
 
 func _ground() -> String:
@@ -386,18 +385,19 @@ func _build_ground() -> void:
 			start = gap + Rooms.EXIT_WIDTH * 0.5
 	for pit: Rect2 in room.get("pits", []):
 		var area := pit.intersection(Rect2(Vector2.ZERO, size))
+		if Scenery.PITS.has(_ground()):  # el hueco ya viene recortado en el suelo
+			_open_pit(area.grow(18.0).intersection(Rect2(Vector2.ZERO, size)))
+			_collider(pit, _room_root)
+			_obstacles.append(pit)
+			continue
 		var dark := ColorRect.new()
-		var pit_look: Array = Scenery.PITS.get(_ground(), [Color8(7, 5, 12), Color.WHITE, Color.WHITE])
-		dark.color = pit_look[0]
+		dark.color = Color8(7, 5, 12)
 		dark.position = area.position - Vector2(8, 8)  # tapa las esquinas del canto
 		dark.size = area.size + Vector2(16, 16)
 		dark.z_index = -13
 		_room_root.add_child(dark)
-		if _ground() == "forge":
-			_pour_lava(area)
-		else:
-			_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -12).modulate = pit_look[1]
-		_rim_around(area, -14, PIT_RIM_TEX, pit_look[2])
+		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -12)
+		_rim_around(area, -14, PIT_RIM_TEX)
 		_collider(pit, _room_root)
 		_obstacles.append(pit)
 	for wall: Rect2 in room.get("walls", []):
@@ -406,9 +406,24 @@ func _build_ground() -> void:
 		_solid(wall, true)
 
 
+# Lo que se ve por el hueco que make_room_grounds.gd deja en el suelo.
+func _open_pit(area: Rect2) -> void:
+	var look: Array = Scenery.PITS[_ground()]
+	var dark := ColorRect.new()
+	dark.color = look[0]
+	dark.position = area.position
+	dark.size = area.size
+	dark.z_index = -23
+	_room_root.add_child(dark)
+	if _ground() == "forge":
+		_pour_lava(area)
+	else:
+		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -22).modulate = look[1]
+
+
 # Lava que corre, con luz en los bordes.
 func _pour_lava(area: Rect2) -> void:
-	var lava := _tiled(Scenery.LAVA_TEX, area, -12)
+	var lava := _tiled(Scenery.LAVA_TEX, area, -22)
 	lava.material = ShaderMaterial.new()
 	lava.material.shader = Scenery.LAVA_SHADER
 	var steps := maxi(1, int(maxf(area.size.x, area.size.y) / 190.0))

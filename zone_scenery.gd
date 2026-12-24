@@ -2,15 +2,16 @@ extends RefCounted
 
 # Aspecto de las zonas nuevas: escenario, bordes, plantas, coberturas y aire.
 # overworld.gd lo suma a lo del Campo y la aldea.
-# Dibujos creados con tools/make_zone_props.gd y tools/make_room_grounds.gd.
+# Dibujos creados con tools/make_zone_props.gd, make_zone_landmarks.gd (piezas grandes)
+# y make_room_grounds.gd.
 
 const DIR := "res://assets/world/zonas/"
 const LAVA_TEX := preload("res://assets/world/zonas/lava.png")
 const LAVA_SHADER := preload("res://lava.gdshader")
 const BANKS := {"silk": preload("res://assets/world/bank_silk.png"), "forge": preload("res://assets/world/bank_forge.png"), "snow": preload("res://assets/world/bank_snow.png")}
 const RIMS := {"silk": preload("res://assets/world/rim_silk.png"), "forge": preload("res://assets/world/rim_forge.png"), "snow": preload("res://assets/world/rim_snow.png")}
-# Fondo de las grietas: color liso, tono del dibujo y tono del canto.
-const PITS := {"silk": [Color8(5, 12, 14), Color(0.55, 0.95, 0.85), Color(0.6, 0.95, 0.85)], "snow": [Color8(10, 22, 52), Color(0.75, 1.5, 2.3), Color(0.8, 1.25, 2.0)]}
+# Fondo de las grietas: color liso y tono del dibujo. El borde va en el suelo de la sala.
+const PITS := {"silk": [Color8(5, 12, 14), Color(0.55, 0.95, 0.85)], "forge": [Color8(30, 10, 14), Color.WHITE], "snow": [Color8(10, 22, 52), Color(0.75, 1.5, 2.3)]}
 const PLANTS_TEX := preload("res://assets/world/zonas/plants.png")
 const PLANT_ROWS := 9
 const PLANTS := {"silk": [0, 0, 0, 1, 1, 2], "forge": [3, 3, 4, 5], "snow": [6, 6, 7, 7, 8]}
@@ -37,6 +38,15 @@ const PROPS := {
 	"torii_snow": {"tex": preload("res://assets/world/zonas/torii_snow.png")},
 	"snow_rock": {"tex": preload("res://assets/world/zonas/snow_rock.png"), "base": Vector2(88, 28), "cover": true},
 	"throne": {"tex": preload("res://assets/world/zonas/throne.png"), "frames": 4, "fps": 5.0, "base": Vector2(200, 44), "cover": true, "glow": Color(0.42, 0.76, 1.0, 0.45), "glow_at": Vector2(0, -70), "glow_size": 7.0},
+	"silk_tree": {"tex": preload("res://assets/world/zonas/silk_tree.png"), "frames": 4, "fps": 3.0, "base": Vector2(96, 28), "cover": true, "glow": Color(0.4, 1.0, 0.76, 0.3), "glow_at": Vector2(0, -90), "glow_size": 7.0},
+	"silk_hut": {"tex": preload("res://assets/world/zonas/silk_hut.png"), "base": Vector2(176, 60), "cover": true, "glow": Color(0.36, 1.0, 0.72, 0.4), "glow_at": Vector2(36, -52), "glow_size": 3.6},
+	"mushrooms": {"tex": preload("res://assets/world/zonas/mushrooms.png"), "frames": 4, "fps": 4.0, "base": Vector2(76, 22), "cover": true, "glow": Color(0.36, 1.0, 0.8, 0.5), "glow_at": Vector2(0, -40), "glow_size": 4.6},
+	"great_sword": {"tex": preload("res://assets/world/zonas/great_sword.png"), "frames": 4, "fps": 5.0, "base": Vector2(150, 44), "cover": true, "glow": Color(1.0, 0.45, 0.16, 0.5), "glow_at": Vector2(18, -90), "glow_size": 6.0},
+	"sword_grave": {"tex": preload("res://assets/world/zonas/sword_grave.png"), "base": Vector2(100, 28), "cover": true},
+	"mine_cart": {"tex": preload("res://assets/world/zonas/mine_cart.png"), "frames": 4, "fps": 5.0, "base": Vector2(100, 28), "cover": true, "glow": Color(1.0, 0.5, 0.18, 0.4), "glow_at": Vector2(0, -54), "glow_size": 3.6},
+	"frost_tree": {"tex": preload("res://assets/world/zonas/frost_tree.png"), "base": Vector2(48, 20), "cover": true},
+	"snow_wagon": {"tex": preload("res://assets/world/zonas/snow_wagon.png"), "base": Vector2(130, 32), "cover": true},
+	"ice_cliff": {"tex": preload("res://assets/world/zonas/ice_cliff.png"), "frames": 4, "fps": 4.0, "base": Vector2(232, 40), "cover": true, "glow": Color(0.42, 0.76, 1.0, 0.35), "glow_at": Vector2(0, -70), "glow_size": 6.0},
 }
 
 

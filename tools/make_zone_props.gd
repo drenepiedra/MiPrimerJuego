@@ -1,7 +1,7 @@
 extends "res://tools/make_field_props.gd"
 
 # Escenario del Bosque de Seda, Las Forjas y Cumbres Blancas. Todo va a
-# assets/world/zonas/. Los pies de cada pieza quedan 4 px por encima del borde.
+# assets/world/zonas/ (los soldados helados salen de tools/pixel/soldado_helado.js). Los pies de cada pieza quedan 4 px por encima del borde.
 # Ejecutar: godot --headless --path . --script res://tools/make_zone_props.gd
 # (con "-- bamboo loom" al final solo se rehacen esas piezas)
 
@@ -52,10 +52,8 @@ func _initialize() -> void:
 	_sheet("snow_pine", Vector2i(152, 212), [0], func(_f) -> void: _draw_snow_pine())
 	_sheet("ice_crystal", Vector2i(108, 112), range(6), func(f) -> void: _draw_crystal(f / 6.0))
 	_sheet("snow_lantern", Vector2i(56, 92), range(6), func(f) -> void: _draw_lantern(f / 6.0, COLDSTONE, SNOW, ICE.slice(1)))
-	_sheet("frozen_soldier", Vector2i(72, 100), range(2), _draw_frozen)
 	_sheet("bell", Vector2i(208, 212), [0], func(_f) -> void: _draw_bell())
 	_sheet("torii_snow", Vector2i(232, 204), [0], func(_f) -> void: _draw_torii(CLOTHS[0], SNOW, false))
-	_sheet("snow_rock", Vector2i(108, 72), [0], func(_f) -> void: _draw_snow_rock())
 	_sheet("throne", Vector2i(248, 216), range(4), func(f) -> void: _draw_throne(f / 4.0))
 	_sheet("ice_shard", Vector2i(48, 24), range(4), func(f) -> void: _draw_shard(f / 4.0))
 	_sheet("silk_ball", Vector2i(40, 32), range(4), func(f) -> void: _draw_silk_ball(f / 4.0))
@@ -529,37 +527,6 @@ func _draw_crystal(u: float) -> void:
 			_spark(Vector2([34, 72, 54, 92][k], [30, 24, 58, 60][k]), 2 + int(5.0 * sin(PI * t * 2.0)), Color.WHITE, ICE[3])
 
 
-# Soldados que se quedaron esperando: 0 de pie con lanza, 1 sentado.
-func _draw_frozen(kind: int) -> void:
-	var y := 0.0 if kind == 0 else 22.0
-	if kind == 0:
-		_c(Vector2(58, 94), Vector2(55, 8), 1.6, 1.6, WOOD)
-		_p([Vector2(52, 12), Vector2(55, 0), Vector2(58, 12)], STEEL, 2.0)
-	for side in [-1.0, 1.0]:
-		_c(Vector2(34 + 5 * side, 66 + y * 0.8), Vector2(34 + (8 if kind == 0 else 17) * side, 93), 5.0, 4.0, CLOTHS[2])
-	_p([Vector2(22, 38 + y), Vector2(46, 38 + y), Vector2(48, 72 + y * 0.8), Vector2(20, 72 + y * 0.8)], CLOTHS[2], 7.0, 0.15)
-	for k in 4:
-		_d(Vector2(22, 45 + y + 7 * k), Vector2(46, 45 + y + 7 * k), 0.6, CLOTHS[2][0])
-	for side in [-1.0, 1.0]:
-		var hand := Vector2(55, 54) if kind == 0 and side > 0.0 else Vector2(34 + 12 * side, 68 + y)
-		_c(Vector2(34 + 13 * side, 42 + y), hand, 5.0, 3.4, CLOTHS[2])
-	_c(Vector2(34, 28 + y), Vector2(35, 32 + y), 7.0, 6.0, BONE)
-	_dark(_cones([[Vector2(32, 29 + y), Vector2(38, 30 + y), 4.4, 3.8]], 0.0, 0.0), CHAR[0])
-	_p([Vector2(16, 28 + y), Vector2(34, 14 + y), Vector2(53, 28 + y), Vector2(34, 25 + y)], COLDSTONE, 5.0)
-	# Costra de hielo y nieve encima.
-	for q in cell.y:
-		for x in cell.x:
-			var c := _img.get_pixel(x, q)
-			if c.a > 0.0:
-				_put(Vector2i(x, q), c.lerp(ICE[clampi(int(c.get_luminance() * 7.0) + 1, 0, 4)], 0.62))
-	_paint(_cones([[Vector2(18, 95), Vector2(52, 95), 4.0, 4.0]], 0.0, 1.6), SNOW, 4.0, 0.3)
-	_outline()
-	_cap(SNOW, 6, 0.9, kind + 3)
-	for k in 5:
-		var at := Vector2(20 + 7 * k, 74 + y * 0.8)
-		_p([at, at + Vector2(4, 0), at + Vector2(2, 7 + 5 * _hash(k, kind))], ICE.slice(2), 1.6)
-
-
 # Campana de bronce bajo su tejadillo.
 func _draw_bell() -> void:
 	for x in [32.0, 176.0]:
@@ -584,14 +551,6 @@ func _draw_bell() -> void:
 	_c(Vector2(174, 128), Vector2(146, 128), 4.0, 4.0, WOOD, 0.1)
 	_outline()
 	_cap(SNOW, 12, 0.95, 5)
-
-
-func _draw_snow_rock() -> void:
-	_p([Vector2(6, 66), Vector2(12, 40), Vector2(30, 22), Vector2(52, 26), Vector2(66, 14), Vector2(88, 28), Vector2(102, 66)], COLDSTONE, 13.0, 0.35)
-	_d(Vector2(52, 26), Vector2(46, 60), 0.8, COLDSTONE[0])
-	_d(Vector2(66, 40), Vector2(76, 62), 0.8, COLDSTONE[0])
-	_outline()
-	_cap(SNOW, 15, 1.0, 9)
 
 
 # Trono de hielo de la Dama, con abanico de agujas detras.
