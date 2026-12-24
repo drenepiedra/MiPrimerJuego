@@ -205,6 +205,9 @@ godot --headless --path . --script res://tools/make_crates.gd
 # Caballero lanzando shuriken -> assets/characters/hero_knight/hero_knight_throw.png
 godot --headless --path . --script res://tools/make_hero_throw.gd
 
+# Jefe Bestia Voraz -> assets/enemies/bestia/bestia.png
+godot --headless --path . --script res://tools/make_beast_boss.gd
+
 # Hojas de sprites -> assets/generated/*.tres (incluye hero_top, knight, mage,
 # goblin, beast y los 6 jefes: boss_espectro, boss_bestia, boss_luna,
 # boss_esqueleto, boss_angel y boss_golem)
