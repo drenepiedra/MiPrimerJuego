@@ -27,6 +27,7 @@ const ZONE_SHOTS := {
 	"silk": {"tex": preload("res://assets/world/zonas/silk_ball.png"), "glow": Color(0.86, 0.9, 1.0, 0.35), "pop": "poof"},
 }
 const ZONE_SHOT_FRAMES := 4
+const EMBER := preload("res://ember.tres")
 const GLOW := preload("res://assets/environment/glow.png")
 const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
@@ -88,9 +89,10 @@ func _ready() -> void:
 			"wave":
 				sprite.texture = WAVE
 				sprite.hframes = WAVE_FRAMES
+				sprite.material = EMBER
 				sprite.scale = Vector2.ONE
 				sprite.rotation = velocity.angle()
-				glow_color = Color(0.3, 0.62, 1.0, 0.7)
+				glow_color = Color(1.0, 0.45, 0.2, 0.7)
 				reach = 40.0
 			"ice", "silk":
 				sprite.texture = ZONE_SHOTS[style]["tex"]

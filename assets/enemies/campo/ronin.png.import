@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rykev5lxhpc"
-path="res://.godot/imported/farol.png-b4612c1d49ea0c11d66065bd1a570017.ctex"
+uid="uid://by53jb0kdh43v"
+path="res://.godot/imported/ronin.png-d4d264cf63f888c9fdc2ac565769f552.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/campo/farol.png"
-dest_files=["res://.godot/imported/farol.png-b4612c1d49ea0c11d66065bd1a570017.ctex"]
+source_file="res://assets/enemies/campo/ronin.png"
+dest_files=["res://.godot/imported/ronin.png-d4d264cf63f888c9fdc2ac565769f552.ctex"]
 
 [params]
 

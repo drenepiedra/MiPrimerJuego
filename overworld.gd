@@ -39,13 +39,13 @@ const NPC_FRAMES := 12
 const DEFAULT_BOSS := "portaestandarte"
 const BOSSES := {
 	"portaestandarte": {"scene": preload("res://portaestandarte.tscn"), "gives": "garfio", "seen": "jefe_visto",
-		"intro": Texts.BOSS_INTRO, "memory": Texts.MEMORY, "rage": "¡LA BANDERA NO CAE!", "fallen": "EL PORTAESTANDARTE DESCANSA"},
+		"intro": Texts.BOSS_INTRO, "memory": Texts.MEMORY, "rage": "¡LA BANDERA NO CAE!", "rage_color": Color(1.0, 0.62, 0.35), "fallen": "EL PORTAESTANDARTE DESCANSA"},
 	"madre_seda": {"scene": preload("res://madre_seda.tscn"), "gives": "paso_sombra", "seen": "madre_vista",
-		"intro": ZoneTexts.MOTHER_INTRO, "memory": ZoneTexts.MOTHER_MEMORY, "rage": "¡HIJOS MÍOS, DESPERTAD!", "fallen": "LA MADRE DE SEDA SUELTA EL HILO"},
+		"intro": ZoneTexts.MOTHER_INTRO, "memory": ZoneTexts.MOTHER_MEMORY, "rage": "¡HIJOS MÍOS, DESPERTAD!", "rage_color": Color(1.0, 0.5, 0.5), "fallen": "LA MADRE DE SEDA SUELTA EL HILO"},
 	"maestro_yunque": {"scene": preload("res://maestro_yunque.tscn"), "gives": "hoja_ardiente", "seen": "maestro_visto",
-		"intro": ZoneTexts.MASTER_INTRO, "memory": ZoneTexts.MASTER_MEMORY, "rage": "¡EL HORNO RUGE!", "fallen": "EL YUNQUE CALLA"},
+		"intro": ZoneTexts.MASTER_INTRO, "memory": ZoneTexts.MASTER_MEMORY, "rage": "¡EL HORNO RUGE!", "rage_color": Color(1.0, 0.62, 0.35), "fallen": "EL YUNQUE CALLA"},
 	"dama_nieve": {"scene": preload("res://dama_nieve.tscn"), "gives": "aliento_helado", "seen": "dama_vista",
-		"intro": ZoneTexts.LADY_INTRO, "memory": ZoneTexts.LADY_MEMORY, "rage": "¡LA VENTISCA DESPIERTA!", "fallen": "LA NIEVE DEJA DE CAER"},
+		"intro": ZoneTexts.LADY_INTRO, "memory": ZoneTexts.LADY_MEMORY, "rage": "¡LA VENTISCA DESPIERTA!", "rage_color": Color(0.6, 0.82, 1.0), "fallen": "LA NIEVE DEJA DE CAER"},
 }
 const SMOKE_TEX := preload("res://assets/world/smoke.png")
 const PLANTS_TEX := preload("res://assets/world/plants.png")
@@ -822,7 +822,7 @@ func _spawn_room_enemies() -> void:
 		boss_enemy.set_physics_process(false)  # espera a que el jugador se acerque
 		boss_enemy.health_changed.connect(hud.update_boss)
 		boss_enemy.enraged.connect(func() -> void:
-			hud.show_message(BOSSES[_boss_id]["rage"], Color(0.6, 0.82, 1.0), 1.4)
+			hud.show_message(BOSSES[_boss_id]["rage"], BOSSES[_boss_id]["rage_color"], 1.4)
 			Audio.play_sfx("boss", 0.8))
 		boss_enemy.died.connect(_on_boss_died)
 
