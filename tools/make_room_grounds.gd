@@ -434,7 +434,8 @@ func _threads(img: Image, rng: RandomNumberGenerator) -> void:
 			var t := i / 159.0
 			var q := Vector2i(a.lerp(b, t) + Vector2(0, sag * sin(PI * t)))
 			_dot(img, q.x, q.y, THREAD[1 if i % 7 else 3])
-	for n in 3 + w * h / 60000:
+	# Restos de tela viejos y casi borrados: las que frenan (web.gd) tienen que destacar.
+	for n in w * h / 130000:
 		var c := Vector2(rng.randf_range(40, w - 40), rng.randf_range(40, h - 70))
 		var r := rng.randf_range(16, 34)
 		var turn := rng.randf()
@@ -443,13 +444,15 @@ func _threads(img: Image, rng: RandomNumberGenerator) -> void:
 			var next := Vector2.from_angle(TAU * (spoke + 1) / 9.0 + turn) * Vector2(1, 0.62)
 			for i in int(r):
 				var q := Vector2i(c + dir * i * 1.15)
-				_dot(img, q.x, q.y, THREAD[1])
+				if i % 3 == 0:
+					_dot(img, q.x, q.y, THREAD[0])
 			for ring in 4:
 				var far := r * (ring + 1) / 4.0
 				for i in 24:
 					var t := i / 23.0
 					var q := Vector2i(c + (dir * far).lerp(next * far, t) * (1.0 - 0.16 * sin(PI * t)))
-					_dot(img, q.x, q.y, THREAD[2 if (i + ring) % 5 else 3])
+					if (i + ring) % 3 == 0:
+						_dot(img, q.x, q.y, THREAD[0])
 
 
 func _fallen_leaves(img: Image, rng: RandomNumberGenerator, at: Vector2) -> void:

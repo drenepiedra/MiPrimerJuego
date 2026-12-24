@@ -5,6 +5,7 @@ extends Node2D
 #  - "eruption": grieta que telegrafía y erupciona:
 #        variant "crystal" -> cristales rosas (Gólem Cristalino)
 #        variant "fire"    -> llamarada y grieta de lava (Bestia Voraz)
+#        variant "ice"     -> puas de hielo (Cumbres Blancas)
 #  - "portal": efecto visual de portal violeta (Espectro Arcano).
 #  - "sword": espada de luz con pasillo telegrafiado y tajo (Ángel Celestial).
 #  - "strike": diana roja en el piso y algo que cae encima (tools/make_ground_strike.gd):
@@ -18,6 +19,7 @@ const Fx := preload("res://fx.gd")  # hojas de tools/export_fx.mjs
 const VORTEX_RADIUS := 57.0  # radio de cada hoja a tamaño natural
 const CRYSTAL_RING_RADIUS := 104.0
 const CRYSTAL_TIME := 0.8
+const ICE_TIME := 1.1
 const PORTAL_BIG_FROM := 50.0  # a partir de este radio, la hoja grande
 # Espada de luz del Ángel: hoja creada con tools/make_light_sword.gd.
 const SWORD_TEX := preload("res://assets/projectiles/light_sword.png")
@@ -153,7 +155,7 @@ func _process(delta: float) -> void:
 	_phase += delta
 	match mode:
 		"eruption":
-			var total := delay + (CRYSTAL_TIME if variant == "crystal" else FLAME_TIME)
+			var total := delay + float({"crystal": CRYSTAL_TIME, "ice": ICE_TIME}.get(variant, FLAME_TIME))
 			if _age < delay:
 				_glow.modulate.a = 0.22 + 0.22 * (0.5 + 0.5 * sin(_age * 20.0))
 			else:
@@ -278,6 +280,8 @@ func _draw() -> void:
 		"eruption":
 			if variant == "crystal":
 				_draw_crystal_eruption()
+			elif variant == "ice":
+				_draw_ice_eruption()
 			else:
 				_draw_fire_eruption()
 		"portal":
@@ -337,6 +341,18 @@ func _draw_crystal_eruption() -> void:
 	Fx.draw_frame(self, "crystal_ring", Fx.frame_at("crystal_ring", t))
 	draw_set_transform(Vector2(0, 16), 0.0, Vector2(sc, sc) * 1.35)
 	Fx.draw_frame(self, "crystal", Fx.frame_at("crystal", t))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# ---------------------------------------------------------------- PÚAS DE HIELO
+func _draw_ice_eruption() -> void:
+	var t := _age - delay
+	if t < 0.0:
+		_draw_warning(_age / maxf(delay, 0.01), 0.42)
+		return
+	var sc := radius / 34.0
+	draw_set_transform(Vector2(0, 18), 0.0, Vector2(sc * (-1.0 if _seed % 2 == 0 else 1.0), sc))
+	Fx.draw_frame(self, "ice_spike", Fx.frame_at("ice_spike", t))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

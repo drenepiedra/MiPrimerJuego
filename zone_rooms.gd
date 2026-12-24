@@ -9,10 +9,10 @@ extends RefCounted
 #  boss_id: que jefe espera en "boss" (ver BOSSES en overworld.gd)
 
 const ZONES := {
-	"campo": {"title": "El Campo de las Banderas Rotas", "first": "aldea", "scroll": "scroll"},
-	"bosque": {"title": "El Bosque de Seda", "first": "linde", "scroll": "scroll_bosque"},
-	"forjas": {"title": "Las Forjas", "first": "escoria", "scroll": "scroll_forjas"},
-	"cumbres": {"title": "Las Cumbres Blancas", "first": "paso", "scroll": "scroll_cumbres"},
+	"campo": {"title": "El Campo de las Banderas Rotas", "first": "aldea"},
+	"bosque": {"title": "El Bosque de Seda", "first": "linde"},
+	"forjas": {"title": "Las Forjas", "first": "escoria"},
+	"cumbres": {"title": "Las Cumbres Blancas", "first": "paso"},
 }
 
 const ROOMS := {

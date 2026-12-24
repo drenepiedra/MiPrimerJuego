@@ -32,6 +32,7 @@ var _confirm: ConfirmationDialog
 
 
 func _ready() -> void:
+	GameState.trial = false
 	theme = THEME
 	_build_cover()
 	_build_ui()

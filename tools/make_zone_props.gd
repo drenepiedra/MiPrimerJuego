@@ -57,6 +57,8 @@ func _initialize() -> void:
 	_sheet("torii_snow", Vector2i(232, 204), [0], func(_f) -> void: _draw_torii(CLOTHS[0], SNOW, false))
 	_sheet("snow_rock", Vector2i(108, 72), [0], func(_f) -> void: _draw_snow_rock())
 	_sheet("throne", Vector2i(248, 216), range(4), func(f) -> void: _draw_throne(f / 4.0))
+	_sheet("ice_shard", Vector2i(48, 24), range(4), func(f) -> void: _draw_shard(f / 4.0))
+	_sheet("silk_ball", Vector2i(40, 32), range(4), func(f) -> void: _draw_silk_ball(f / 4.0))
 	_sheet("plants", Vector2i(40, 44), range(36), func(f) -> void: _draw_plant(int(f / 4), f % 4 / 4.0), 4)
 	if _only.is_empty() or "lava" in _only:
 		_lava_tile()
@@ -171,6 +173,27 @@ func _draw_webbed(u: float) -> void:
 	for k in 6:
 		var q := Vector2(60 + 16 * k, 74 + 60 * _hash(k, 8))
 		_spark(q, 1 if fposmod(u + _hash(k, 2), 1.0) < 0.6 else 2, SILK[4], SILK[3])
+
+
+# Disparos: carambano y ovillo, volando a la derecha.
+func _draw_shard(u: float) -> void:
+	_p([Vector2(8, 12), Vector2(14, 6), Vector2(30, 6.6), Vector2(45, 12), Vector2(30, 17.4), Vector2(14, 18)], ICE, 4.0)
+	_d(Vector2(16, 10), Vector2(38, 11.4), 0.7, ICE[4])
+	_d(Vector2(20, 14), Vector2(30, 14), 0.5, ICE[1])
+	_outline()
+	for k in 5:
+		var t := fposmod(u + _hash(k, 4), 1.0)
+		_spark(Vector2(12 - 10 * t, 5 + 14 * _hash(k, 9)), 1 if t > 0.5 else 2, ICE[4], ICE[3])
+
+
+func _draw_silk_ball(u: float) -> void:
+	_c(Vector2(25, 16), Vector2(26, 16), 9.0, 9.0, SILK, 0.1)
+	for k in 5:
+		var a := TAU * (u + k / 5.0)
+		_d(Vector2(25, 16) + Vector2.from_angle(a) * 7.0, Vector2(25, 16) + Vector2.from_angle(a + 1.9) * 7.0, 0.5, SILK[1])
+	_outline()
+	for k in 3:
+		_thread(Vector2(17, 11 + 5 * k), Vector2(2, 9 + 7 * k + 2.0 * sin(TAU * u + k)), 0.0, 3)
 
 
 # 0 cerrado, con algo que brilla dentro; 1 mas ancho, con una mano fuera.

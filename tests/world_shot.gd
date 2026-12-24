@@ -2,6 +2,7 @@ extends Node
 
 # Recorre las salas del mundo y guarda una captura de cada una en user://.
 # Ejecutar sin --headless: godot --path . res://tests/world_shot.tscn
+# (con "-- linde lago" al final solo se retratan esas salas)
 
 
 func _ready() -> void:
@@ -13,7 +14,10 @@ func _ready() -> void:
 		if d.has_method("advance"):
 			d.get_tree().paused = false
 			d.queue_free()
+	var only := OS.get_cmdline_user_args()
 	for id in main.Rooms.ROOMS:
+		if not only.is_empty() and not id in only:
+			continue
 		var size: Vector2 = main.Rooms.ROOMS[id]["size"]
 		main._enter_room(id, size * 0.5)
 		main.boss_enemy = null  # que el jefe no empiece a hablar

@@ -11,7 +11,11 @@ extends "res://main.gd"
 const Rooms := preload("res://rooms.gd")
 const Texts := preload("res://world_texts.gd")
 const FIELD_ENEMY := preload("res://field_enemy.tscn")
-const BEARER := preload("res://portaestandarte.tscn")
+const ZONE_ENEMY := preload("res://zone_enemy.tscn")
+const ZoneTexts := preload("res://zone_texts.gd")
+const Scenery := preload("res://zone_scenery.gd")
+const Web := preload("res://web.gd")
+const FireVent := preload("res://fire_vent.gd")
 const SpearTrap := preload("res://spear_trap.gd")
 const CrackedWall := preload("res://cracked_wall.gd")
 const Dialogue := preload("res://dialogue.gd")
@@ -30,6 +34,19 @@ const NPC_TEX := {
 	"tobei": preload("res://assets/characters/aldea/tobei.png"),
 }
 const NPC_FRAMES := 12
+# Jefes del mundo, uno por zona. "gives" es la marca que deja lo que enseña:
+# el Garfio, o una de las habilidades de player.gd. "seen": ya dijo su frase.
+const DEFAULT_BOSS := "portaestandarte"
+const BOSSES := {
+	"portaestandarte": {"scene": preload("res://portaestandarte.tscn"), "gives": "garfio", "seen": "jefe_visto",
+		"intro": Texts.BOSS_INTRO, "memory": Texts.MEMORY, "rage": "¡LA BANDERA NO CAE!", "fallen": "EL PORTAESTANDARTE DESCANSA"},
+	"madre_seda": {"scene": preload("res://madre_seda.tscn"), "gives": "paso_sombra", "seen": "madre_vista",
+		"intro": ZoneTexts.MOTHER_INTRO, "memory": ZoneTexts.MOTHER_MEMORY, "rage": "¡HIJOS MÍOS, DESPERTAD!", "fallen": "LA MADRE DE SEDA SUELTA EL HILO"},
+	"maestro_yunque": {"scene": preload("res://maestro_yunque.tscn"), "gives": "hoja_ardiente", "seen": "maestro_visto",
+		"intro": ZoneTexts.MASTER_INTRO, "memory": ZoneTexts.MASTER_MEMORY, "rage": "¡EL HORNO RUGE!", "fallen": "EL YUNQUE CALLA"},
+	"dama_nieve": {"scene": preload("res://dama_nieve.tscn"), "gives": "aliento_helado", "seen": "dama_vista",
+		"intro": ZoneTexts.LADY_INTRO, "memory": ZoneTexts.LADY_MEMORY, "rage": "¡LA VENTISCA DESPIERTA!", "fallen": "LA NIEVE DEJA DE CAER"},
+}
 const SMOKE_TEX := preload("res://assets/world/smoke.png")
 const PLANTS_TEX := preload("res://assets/world/plants.png")
 # Filas de plants.png que crecen en cada suelo; repetida = mas frecuente.
@@ -86,6 +103,7 @@ var _hooks: Array[Vector2] = []
 var _killed := {}              # sala -> enemigos vencidos desde el ultimo descanso
 var _seals: Dictionary = {}    # lado -> nodo que cierra esa salida
 var _boss_fight := false
+var _boss_id := ""
 var _leaving_from := ""        # salida por la que se acaba de probar una puerta cerrada
 var _prompt: Label
 var _hook_mark: Sprite2D
@@ -202,9 +220,22 @@ func _round_button(icon: String, key: String, hint: String, action: Callable) ->
 
 
 func _goal() -> String:
-	if has_flag("portaestandarte"):
-		return "Sube a la torre, o cruza el barranco del este"
-	return "Busca al Portaestandarte, al oeste"
+	if not has_flag("portaestandarte"):
+		return "Busca al Portaestandarte, al oeste"
+	var zone := Rooms.ZoneRooms.zone_of(room)
+	if zone == "bosque" and not has_flag("madre_seda"):
+		return "Sigue el hilo hasta la Madre de Seda"
+	if zone == "forjas" and not has_flag("maestro_yunque"):
+		return "Busca al Maestro del Yunque"
+	if zone == "cumbres" and not has_flag("dama_nieve"):
+		return "Sube hasta la Dama de Nieve"
+	if not has_flag("madre_seda"):
+		return "Cruza el barranco, al este del Campo"
+	if not has_flag("maestro_yunque"):
+		return "Baja a las Forjas, al este de la aldea"
+	if not has_flag("dama_nieve"):
+		return "Derrite el hielo negro, al norte del Bosque"
+	return "Sube a la torre"
 
 
 # ------------------------------------------------------------------ SALAS
@@ -213,6 +244,7 @@ func _enter_room(id: String, at: Vector2) -> void:
 	room = Rooms.ROOMS[id]
 	Arena.size = room["size"]
 	_boss_fight = false
+	_boss_id = room.get("boss_id", DEFAULT_BOSS) if room.has("boss") else ""
 	_leaving_from = ""
 	boss_enemy = null
 	hud.hide_boss()
@@ -242,6 +274,8 @@ func _enter_room(id: String, at: Vector2) -> void:
 	_build_lost_coins()
 	if _is_village():
 		_build_village_air()
+	elif Scenery.AIR.has(_ground()):
+		_build_zone_air()
 	else:
 		_build_embers()
 
@@ -297,10 +331,11 @@ func _tiled(tex: Texture2D, rect: Rect2, z: int, zoom := 2.0) -> TextureRect:
 
 
 # Canto roto a lo largo de un lado; "out" es hacia donde se deshace.
-func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D) -> void:
+func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D, tint := Color.WHITE) -> void:
 	if length <= 0.0:
 		return
 	var t := _tiled(tex, Rect2(from, Vector2(length, 28)), z)
+	t.modulate = tint
 	t.rotation = out.angle() - PI * 0.5
 	# Al girar, el origen pasa a otra esquina.
 	match out:
@@ -310,23 +345,27 @@ func _rim(from: Vector2, length: float, out: Vector2, z: int, tex: Texture2D) ->
 			t.position.y += length
 
 
-func _rim_around(rect: Rect2, z: int, tex: Texture2D) -> void:
-	_rim(rect.position, rect.size.x, Vector2.UP, z, tex)
-	_rim(Vector2(rect.position.x, rect.end.y), rect.size.x, Vector2.DOWN, z, tex)
-	_rim(rect.position, rect.size.y, Vector2.LEFT, z, tex)
-	_rim(Vector2(rect.end.x, rect.position.y), rect.size.y, Vector2.RIGHT, z, tex)
+func _rim_around(rect: Rect2, z: int, tex: Texture2D, tint := Color.WHITE) -> void:
+	_rim(rect.position, rect.size.x, Vector2.UP, z, tex, tint)
+	_rim(Vector2(rect.position.x, rect.end.y), rect.size.x, Vector2.DOWN, z, tex, tint)
+	_rim(rect.position, rect.size.y, Vector2.LEFT, z, tex, tint)
+	_rim(Vector2(rect.end.x, rect.position.y), rect.size.y, Vector2.RIGHT, z, tex, tint)
+
+
+func _ground() -> String:
+	return room.get("ground", "field")
 
 
 func _is_village() -> bool:
-	return room.get("ground", "field") == "village"
+	return _ground() == "village"
 
 
 func _bank_tex() -> Texture2D:
-	return BANKS[room.get("ground", "field")]
+	return Scenery.BANKS.get(_ground(), BANKS.get(_ground()))
 
 
 func _rim_tex() -> Texture2D:
-	return RIMS[room.get("ground", "field")]
+	return Scenery.RIMS.get(_ground(), RIMS.get(_ground()))
 
 
 func _build_ground() -> void:
@@ -348,19 +387,37 @@ func _build_ground() -> void:
 	for pit: Rect2 in room.get("pits", []):
 		var area := pit.intersection(Rect2(Vector2.ZERO, size))
 		var dark := ColorRect.new()
-		dark.color = Color8(7, 5, 12)
+		var pit_look: Array = Scenery.PITS.get(_ground(), [Color8(7, 5, 12), Color.WHITE, Color.WHITE])
+		dark.color = pit_look[0]
 		dark.position = area.position - Vector2(8, 8)  # tapa las esquinas del canto
 		dark.size = area.size + Vector2(16, 16)
 		dark.z_index = -13
 		_room_root.add_child(dark)
-		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -12)
-		_rim_around(area, -14, PIT_RIM_TEX)
+		if _ground() == "forge":
+			_pour_lava(area)
+		else:
+			_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -12).modulate = pit_look[1]
+		_rim_around(area, -14, PIT_RIM_TEX, pit_look[2])
 		_collider(pit, _room_root)
 		_obstacles.append(pit)
 	for wall: Rect2 in room.get("walls", []):
 		_tiled(_bank_tex(), wall.grow(8), -10)
 		_rim_around(wall, -10, _rim_tex())
 		_solid(wall, true)
+
+
+# Lava que corre, con luz en los bordes.
+func _pour_lava(area: Rect2) -> void:
+	var lava := _tiled(Scenery.LAVA_TEX, area, -12)
+	lava.material = ShaderMaterial.new()
+	lava.material.shader = Scenery.LAVA_SHADER
+	var steps := maxi(1, int(maxf(area.size.x, area.size.y) / 190.0))
+	for i in steps:
+		var k := (i + 0.5) / steps
+		var at := Vector2(lerpf(area.position.x, area.end.x, k), area.get_center().y) if area.size.x > area.size.y else Vector2(area.get_center().x, lerpf(area.position.y, area.end.y, k))
+		var glow := _add_glow(at, Color(1.0, 0.42, 0.12, 0.32), minf(area.size.x, area.size.y) / 20.0 + 3.0, 1)
+		glow.reparent(_room_root, false)
+		_flames.append([glow, glow.modulate.a, at.x * 0.02 + at.y * 0.05])
 
 
 func _bank_piece(side: String, start: float, end: float) -> void:
@@ -470,9 +527,13 @@ func _animate(s: Sprite2D, frames: int, fps: float, phase := 0.0, first := 0) ->
 	_animated.append([s, frames, fps, phase, first])
 
 
+static func prop_def(prop: String) -> Dictionary:
+	return PROPS[prop] if PROPS.has(prop) else Scenery.PROPS[prop]
+
+
 # at son los pies. Todo se ordena por la misma altura que los personajes.
 func _prop(prop: String, at: Vector2, frame := 0, flip := false, solid := true) -> Sprite2D:
-	var def: Dictionary = PROPS[prop]
+	var def: Dictionary = prop_def(prop)
 	var s := Sprite2D.new()
 	s.texture = def["tex"]
 	s.hframes = def.get("frames", 1)
@@ -516,6 +577,15 @@ func _build_scenery() -> void:
 		# Cada columna sale a la vez; la siguiente, a destiempo.
 		trap.offset = fmod(room["traps"][i].x * 0.0031, SpearTrap.PERIOD)
 		_room_root.add_child(trap)
+	for at: Vector2 in room.get("webs", []):
+		var web := Web.new()
+		web.position = at - Vector2(0, FEET)
+		_room_root.add_child(web)
+	for i in room.get("vents", []).size():
+		var vent := FireVent.new()
+		vent.position = room["vents"][i] - Vector2(0, FEET)
+		vent.offset = fmod(i * 1.3, FireVent.PERIOD)
+		_room_root.add_child(vent)
 	for at: Vector2 in room.get("hooks", []):
 		_prop("hook_post", at)
 		_hooks.append(at - Vector2(0, FEET))
@@ -588,7 +658,8 @@ func _give(amount: int, item: String) -> void:
 func _plant() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = room_id.hash()
-	var kinds: Array = PLANTS[room.get("ground", "field")]
+	var ours := Scenery.PLANTS.has(_ground())  # las zonas nuevas traen su propia hoja
+	var kinds: Array = Scenery.PLANTS[_ground()] if ours else PLANTS[_ground()]
 	var area := Arena.inner(BANK + 34, BANK + 34, BANK + 44, BANK + 14)
 	for clump in int(Arena.size.x * Arena.size.y / 42000.0):
 		var mid := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
@@ -596,13 +667,13 @@ func _plant() -> void:
 		for i in rng.randi_range(2, 5):
 			var at := (mid + Vector2.from_angle(rng.randf() * TAU) * Vector2(46, 26) * sqrt(rng.randf())).round()
 			var flip := rng.randf() < 0.5
-			if not area.has_point(at) or GroundPlan.path_distance(room_id, at) < 14.0 or GroundPlan.hole_distance(room_id, at) < 26.0 \
+			if not area.has_point(at) or GroundPlan.path_distance(room_id, at) < 14.0 or GroundPlan.hole_distance(room_id, at) < 26.0 or Rooms.ZoneRooms.on_ice(room, at) \
 					or _obstacles.any(func(r: Rect2) -> bool: return r.grow(12.0).has_point(at)):
 				continue
 			var s := Sprite2D.new()
-			s.texture = PLANTS_TEX
+			s.texture = Scenery.PLANTS_TEX if ours else PLANTS_TEX
 			s.hframes = 4
-			s.vframes = 6
+			s.vframes = Scenery.PLANT_ROWS if ours else 6
 			s.flip_h = flip
 			s.position = at - Vector2(0, FEET)
 			s.offset = Vector2(0, FEET - 19.0)
@@ -617,7 +688,7 @@ func _place_cover() -> void:
 	for exit in room["exits"]:
 		var door := Rooms.exit_point(room_id, exit) + Rooms.inward(exit["side"]) * 110.0
 		free.append(Rect2(door, Vector2.ZERO).grow(120.0))
-	for trap in room.get("traps", []):
+	for trap in room.get("traps", []) + room.get("webs", []) + room.get("vents", []):
 		free.append(Rect2(trap, Vector2.ZERO).grow(60.0))
 	if room.has("boss"):
 		free.append(Rect2(room["boss"], Vector2.ZERO).grow(130.0))
@@ -629,12 +700,12 @@ func _place_cover() -> void:
 	for attempt in 200:
 		if left == 0:
 			return
-		var type: String = COVERS.pick_random()
+		var type: String = Scenery.COVERS.get(_ground(), COVERS).pick_random()
 		var size := Vector2(CRATE_SIZE, CRATE_SIZE)
 		if type == "crate":
 			size *= [Vector2(1, 1), Vector2(2, 1), Vector2(1, 2)].pick_random()
 		else:
-			size = PROPS[type]["base"]
+			size = prop_def(type)["base"]
 		var pos := Vector2(randf_range(area.position.x, area.end.x - size.x), randf_range(area.position.y, area.end.y - size.y)).round()
 		var rect := Rect2(pos, size)
 		if free.any(func(r: Rect2) -> bool: return r.intersects(rect)) \
@@ -703,6 +774,14 @@ func _fade_ramp(color: Color, alpha: float) -> Gradient:
 	return fade
 
 
+func _build_zone_air() -> void:
+	for a in Scenery.AIR[_ground()]:
+		var air := _air(maxi(8, int(Arena.size.x * Arena.size.y / a[0])), a[1], a[2], a[3], a[4])
+		air.scale_amount_min = a[5]
+		air.scale_amount_max = a[6]
+		air.color_ramp = _fade_ramp(a[7], a[8])
+
+
 func _build_embers() -> void:
 	var embers := CPUParticles2D.new()
 	embers.position = Arena.size * 0.5
@@ -735,15 +814,15 @@ func _spawn_room_enemies() -> void:
 		var kind: String = list[i][0]
 		if i in gone or (kind == "capitan" and has_flag("capitan")):
 			continue
-		var enemy = _spawn_foe(FIELD_ENEMY, kind, Vector2(list[i][1], list[i][2]))
+		var enemy = _spawn_foe(ZONE_ENEMY if Rooms.ZoneRooms.zone_of(room) != "campo" else FIELD_ENEMY, kind, Vector2(list[i][1], list[i][2]))
 		enemy.died.connect(_on_foe_died.bind(room_id, i, kind))
 		enemy.died.connect(_on_enemy_died)
-	if room.has("boss") and not has_flag("portaestandarte"):
-		boss_enemy = _spawn_foe(BEARER, "boss", room["boss"])
+	if room.has("boss") and not has_flag(_boss_id):
+		boss_enemy = _spawn_foe(BOSSES[_boss_id]["scene"], "boss", room["boss"])
 		boss_enemy.set_physics_process(false)  # espera a que el jugador se acerque
 		boss_enemy.health_changed.connect(hud.update_boss)
 		boss_enemy.enraged.connect(func() -> void:
-			hud.show_message("¡LA BANDERA NO CAE!", Color(0.6, 0.82, 1.0), 1.4)
+			hud.show_message(BOSSES[_boss_id]["rage"], Color(0.6, 0.82, 1.0), 1.4)
 			Audio.play_sfx("boss", 0.8))
 		boss_enemy.died.connect(_on_boss_died)
 
@@ -783,18 +862,22 @@ func _start_boss() -> void:
 		boss_enemy.set_physics_process(true)
 		hud.set_boss(boss_enemy.display_name, boss_enemy.max_health)
 		Audio.play_sfx("boss")
-	if has_flag("jefe_visto"):
+	var boss: Dictionary = BOSSES[_boss_id]
+	if has_flag(boss["seen"]):
 		begin.call()
 	else:
-		set_flag("jefe_visto")
-		_talk(Texts.BOSS_INTRO, begin)
+		set_flag(boss["seen"])
+		_talk(boss["intro"], begin)
 
 
 func _on_boss_died(reward: int, pos: Vector2, _was_boss: bool) -> void:
 	_boss_fight = false
 	boss_enemy = null
-	set_flag("portaestandarte")
-	set_flag("garfio")
+	var boss: Dictionary = BOSSES[_boss_id]
+	var arena := room_id
+	set_flag(_boss_id)
+	set_flag(boss["gives"])
+	player.learn(world_data["flags"])
 	hud.hide_boss()
 	for group in ["hazards", "projectiles"]:
 		for node in get_tree().get_nodes_in_group(group):
@@ -802,15 +885,15 @@ func _on_boss_died(reward: int, pos: Vector2, _was_boss: bool) -> void:
 	for i in 5:
 		_spawn_pickup("coin", int(reward / 5.0), pos + Vector2(randf_range(-60, 60), randf_range(-20, 40)))
 	_spawn_pickup("potion", 40, pos + Vector2(0, 30))
-	hud.show_message("EL PORTAESTANDARTE DESCANSA", Color(0.7, 0.88, 1.0), 2.4)
+	hud.show_message(boss["fallen"], Color(0.7, 0.88, 1.0), 2.4)
 	GameState.write_save(save_data())
 	await get_tree().create_timer(2.6, false).timeout
-	if player.dead or room_id != "estandarte":
+	if player.dead or room_id != arena:
 		return
 	_open_seals()
-	_hook_btn.visible = true
+	_hook_btn.visible = has_flag("garfio")
 	hud.set_objective(_goal(), Color(0.95, 0.85, 0.68))
-	_talk(Texts.MEMORY)
+	_talk(boss["memory"])
 
 
 # ------------------------------------------------------------------ DESCANSO Y MUERTE
@@ -921,6 +1004,7 @@ func _draw_chain() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_time += delta
+	player.on_ice = Rooms.ZoneRooms.on_ice(room, player.global_position + Vector2(0, FEET))
 	for anim in _animated:
 		if is_instance_valid(anim[0]):
 			anim[0].frame = anim[4] + int((_time + anim[3]) * anim[2]) % anim[1]
@@ -988,7 +1072,32 @@ func open_map() -> void:
 		return
 	var map := MapScreen.new()
 	add_child(map)
+	map.zone_picked.connect(try_zone)
 	map.open(world_data, room_id, player.global_position / Arena.size)
+
+
+# Modo de prueba (solo en el editor o en una version de depuracion): desde el mapa
+# se salta a cualquier zona con el Garfio puesto. La partida guardada no se toca;
+# se sale volviendo al menu o cerrando el juego.
+func try_zone(zone: String) -> void:
+	if not OS.is_debug_build() or transitioning:
+		return
+	GameState.trial = true
+	transitioning = true
+	player._invuln = 1.0
+	await hud.fade_out(0.18)
+	set_flag("portaestandarte")
+	set_flag("garfio")
+	var first: String = Rooms.ZoneRooms.ZONES[zone]["first"]
+	for id in Rooms.ROOMS:
+		if Rooms.ROOMS[id].has("shrine") and Rooms.ZoneRooms.zone_of(Rooms.ROOMS[id]) == zone:
+			world_data["shrine"] = id
+	var door: Dictionary = Rooms.ROOMS[first]["exits"][0]
+	_enter_room(first, Rooms.exit_point(first, door) + Rooms.inward(door["side"]) * 112.0)
+	player.heal(player.max_health)
+	hud.show_message("MODO PRUEBA: AQUÍ NO SE GUARDA", Color(0.7, 0.88, 1.0), 2.4)
+	await hud.fade_in(0.22)
+	transitioning = false
 
 
 func _talk(pages: Array, after := Callable()) -> void:

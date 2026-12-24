@@ -100,6 +100,7 @@ func _apply_start_data() -> void:
 	coins = maxi(0, int(data.get("coins", 0)))
 	if data.get("world") is Dictionary:
 		world_data = data["world"].duplicate(true)
+		player.learn(world_data.get("flags", {}))
 	var levels = data.get("upgrades", {})
 	if levels is Dictionary:
 		player.apply_upgrades(levels)

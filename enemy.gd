@@ -102,6 +102,7 @@ var _detour_t := 0.0
 var obstacles: Array[Rect2] = []  # cajas del piso; las asigna main.gd
 var hurt_radius := 14.0
 var alive := true
+var has_own_script := false  # zonas nuevas: decide su gesto de dolor y trae animacion de muerte
 
 var _player = null
 var _attack_cd := 0.0
@@ -1576,7 +1577,9 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		Fx.spawn(get_parent(), "hit", global_position + Vector2(0, -8) - dir * 6.0, dir.angle(), 1.4 if is_boss else 1.1)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
 	_knockback = dir * 110.0 if is_boss else Vector2.ZERO
-	if is_boss:
+	if has_own_script:
+		_play_hit()
+	elif is_boss:
 		match boss_kind:
 			"knight":
 				pass
@@ -1643,7 +1646,7 @@ func _die() -> void:
 	if goblin_dies or bat_dies or magic:
 		Fx.spawn(get_parent(), "poof", global_position + Vector2(0, FEET_Y - 4.0), 0.0, 1.0, 2)
 	var beast_dies := is_boss and boss_kind == "cranial"
-	var new_boss_dies := is_boss and (boss_kind in BOSS_ORDER_NEW or boss_kind == "portaestandarte")
+	var new_boss_dies := is_boss and (boss_kind in BOSS_ORDER_NEW or boss_kind == "portaestandarte" or has_own_script)
 	if new_boss_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.95).timeout
@@ -1659,7 +1662,7 @@ func _die() -> void:
 	elif beast_dies:
 		sprite.play("dead")
 		await get_tree().create_timer(0.9).timeout
-	elif goblin_dies or bat_dies or kind in ["ashigaru", "arquero", "cuervo", "capitan", "mastin", "farol"]:
+	elif goblin_dies or bat_dies or has_own_script or kind in ["ashigaru", "arquero", "cuervo", "capitan", "mastin", "farol"]:
 		sprite.play("dead")
 		await get_tree().create_timer(0.55).timeout
 	elif is_boss and boss_kind == "knight":

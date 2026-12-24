@@ -21,6 +21,12 @@ const FIRE_BURST_TIME := 0.32
 const ARROW := preload("res://assets/world/arrow.png")
 const WAVE := preload("res://assets/world/wave.png")
 const WAVE_FRAMES := 4
+# Zonas nuevas: hojas creadas con tools/make_zone_props.gd.
+const ZONE_SHOTS := {
+	"ice": {"tex": preload("res://assets/world/zonas/ice_shard.png"), "glow": Color(0.36, 0.7, 1.0, 0.55), "pop": "orb_blue_pop"},
+	"silk": {"tex": preload("res://assets/world/zonas/silk_ball.png"), "glow": Color(0.86, 0.9, 1.0, 0.35), "pop": "poof"},
+}
+const ZONE_SHOT_FRAMES := 4
 const GLOW := preload("res://assets/environment/glow.png")
 const CRATE_LAYER := 8  # capa fisica 4: solo las cajas, que paran los disparos
 
@@ -32,6 +38,7 @@ var spin := 0.0
 var style := ""
 var orb_scale := 1.6
 var wobble := 0.0
+var chills := false  # Aliento Helado: el shuriken deja helado a quien toca
 var reach := 22.0  # distancia a la que alcanza al jugador
 
 var _age := 0.0
@@ -85,6 +92,12 @@ func _ready() -> void:
 				sprite.rotation = velocity.angle()
 				glow_color = Color(0.3, 0.62, 1.0, 0.7)
 				reach = 40.0
+			"ice", "silk":
+				sprite.texture = ZONE_SHOTS[style]["tex"]
+				sprite.hframes = ZONE_SHOT_FRAMES
+				sprite.scale = Vector2.ONE * orb_scale * 0.7
+				sprite.rotation = velocity.angle()
+				glow_color = ZONE_SHOTS[style]["glow"]
 		glow_scale = 3.2 if style == "wave" else maxf(1.25, orb_scale * 0.95)
 
 	var gl := Sprite2D.new()
@@ -152,6 +165,8 @@ func _animate_fireball() -> void:
 func _finish() -> void:
 	if not friendly and ORB_FX.has(style):
 		Fx.spawn(get_parent(), ORB_FX[style] + "_pop", position, velocity.angle(), sprite.scale.x)
+	elif ZONE_SHOTS.has(style):
+		Fx.spawn(get_parent(), ZONE_SHOTS[style]["pop"], position, velocity.angle() if style == "ice" else 0.0, 0.8)
 	if style != "fire":
 		queue_free()
 		return
@@ -180,6 +195,8 @@ func _process(delta: float) -> void:
 	elif not friendly and ORB_FX.has(style):
 		sprite.frame = Fx.frame_at(ORB_FX[style], _age)
 		sprite.rotation = velocity.angle()
+	elif ZONE_SHOTS.has(style):
+		sprite.frame = int(_age * 12.0) % ZONE_SHOT_FRAMES
 	elif style == "wave":
 		sprite.frame = int(_age * 14.0) % WAVE_FRAMES
 	var from := position
@@ -206,6 +223,8 @@ func _process(delta: float) -> void:
 					deflect(e.global_position)
 					return
 				e.take_damage(damage, velocity.normalized())
+				if chills:
+					_chill(e)
 				queue_free()
 				return
 	else:
@@ -218,6 +237,15 @@ func _process(delta: float) -> void:
 
 	if lifetime <= 0.0:
 		_finish()
+
+
+# Medio segundo quieto, y luego un rato sin que le vuelva a hacer efecto.
+func _chill(enemy: Node2D) -> void:
+	var now := Time.get_ticks_msec()
+	if not enemy.alive or enemy.is_boss or now < int(enemy.get_meta("chill_until", 0)):
+		return
+	enemy.set_meta("chill_until", now + 2400)
+	enemy.freeze(0.6)
 
 
 # La guadaña del Esqueleto lo rechaza: sale rebotado y se apaga sin hacer daño.

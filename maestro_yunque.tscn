@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://maestro_yunque.gd" id="2_script"]
+
+[node name="MaestroDelYunque" instance=ExtResource("1_enemy")]
+z_index = 0
+script = ExtResource("2_script")

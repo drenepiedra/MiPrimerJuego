@@ -9,6 +9,7 @@ const WORLD_SCENE := "res://overworld.tscn"
 var save_path := SAVE_PATH
 var start_mode := "new"   # "new" | "continue"
 var save_enabled := true  # las pruebas lo desactivan
+var trial := false        # modo de prueba de zonas (ver overworld.gd): no toca la partida guardada
 var travel := {}          # partida que pasa de la torre al mundo, o al reves
 
 
@@ -76,7 +77,7 @@ func read_save() -> Dictionary:
 
 
 func write_save(data: Dictionary) -> void:
-	if not save_enabled:
+	if not save_enabled or trial:
 		return
 	var payload := data.duplicate()
 	payload["saved_at"] = Time.get_datetime_string_from_system()
