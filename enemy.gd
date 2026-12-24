@@ -63,6 +63,15 @@ const BOSS_DEFS := {
 	},
 }
 
+# Jefes que ademas atacan al piso: que cae y cuanto dano hace.
+const STRIKES := {
+	"espectro": {"variant": "arcane", "damage": 14, "color": VIOLET_COL},
+	"luna": {"variant": "moon", "damage": 14, "color": TOXIC_COL},
+	"golem": {"variant": "rock", "damage": 18, "color": Color(1.0, 0.72, 0.4)},
+}
+const STRIKE_DELAY := 1.0
+const STRIKE_GAP := 0.16
+
 var kind := "boar"
 var boss_kind := ""
 var display_name := ""
@@ -110,6 +119,11 @@ var _boss_invuln := false
 var _aura: Sprite2D = null
 var _aura_alpha := 0.4
 var _frozen := 0.0
+# Lluvia de proyectiles al piso (Espectro, Luna y Gólem).
+var _strike_next := false  # alterna con el ataque propio del jefe
+var _strikes_left := 0
+var _strike_idx := 0
+var _strike_t := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var collision: CollisionShape2D = $CollisionShape2D
@@ -145,6 +159,8 @@ func setup(p_kind: String, floor_num: int, boss_variant := "cranial", tier := 0)
 	_cast_wave = 0
 	_cast_total = 0.0
 	_flames.clear()
+	_strike_next = false
+	_strikes_left = 0
 	_wander_t = 0.0
 	_wander_target = global_position
 	_boss_invuln = false
@@ -323,6 +339,7 @@ func _physics_process(delta: float) -> void:
 
 	var move := Vector2.ZERO
 	if is_boss:
+		_update_strikes(delta)
 		move = _boss_update(delta, dir, dist)
 	else:
 		match kind:
@@ -678,6 +695,33 @@ func _boss_update(delta: float, dir: Vector2, dist: float) -> Vector2:
 	return Vector2.ZERO
 
 
+# ---------------------------------------------------------------- LLUVIA AL PISO
+# Marca dianas en el piso y deja caer encima rocas, orbes o lunas.
+func _start_strikes(count: int) -> void:
+	_strikes_left = count
+	_strike_idx = 0
+	_strike_t = 0.0
+
+
+func _update_strikes(delta: float) -> void:
+	if _strikes_left <= 0 or not is_instance_valid(_player):
+		return
+	_strike_t -= delta
+	if _strike_t > 0.0:
+		return
+	_strike_t = STRIKE_GAP
+	_strikes_left -= 1
+	var pos: Vector2 = _player.global_position
+	if _strike_idx % 3 == 0:
+		# Una de cada tres va a donde se dirige el jugador.
+		pos += _player.velocity * 0.35
+	else:
+		pos += Vector2.RIGHT.rotated(randf_range(0.0, TAU)) * randf_range(110.0, 270.0)
+	_strike_idx += 1
+	var def: Dictionary = STRIKES[boss_kind]
+	_spawn_hazard(pos, "strike", 56.0, STRIKE_DELAY, 0.0, 0.0, int(def["damage"]) + boss_tier * 3, def["color"], def["variant"])
+
+
 # ---------------------------------------------------------------- JEFES NUEVOS
 # Espectro Arcano: abre portales para desaparecer y salir por otro lado del
 # terreno, y dispara abanicos de energía arcana desde el portal.
@@ -711,6 +755,10 @@ func _boss_espectro(dir: Vector2, dist: float) -> Vector2:
 			_face_towards(dir)
 			if not _did_hit and _btimer <= 0.2 and is_instance_valid(_player):
 				_did_hit = true
+				_strike_next = not _strike_next
+				if _strike_next:
+					_start_strikes(7 + boss_tier * 2)
+					return Vector2.ZERO
 				var aim2: Vector2 = (_player.global_position + Vector2(0, -8) - global_position).normalized()
 				if aim2.length() < 0.1:
 					aim2 = dir
@@ -911,6 +959,12 @@ func _boss_luna(delta: float, dir: Vector2, dist: float) -> Vector2:
 	else:
 		move = dir.orthogonal() * speed * 0.7 * _strafe
 	if _attack_cd <= 0.0 and dist < 580.0 and is_instance_valid(_player):
+		_strike_next = not _strike_next
+		if not _strike_next:
+			_start_strikes(9 + boss_tier * 2)
+			_attack_cd = 3.0
+			_play_locked("attack", 0.6)
+			return Vector2.ZERO
 		_bstate = "cast"
 		_cast_wave = 0
 		_cast_total = 1.44 + (0.36 if boss_tier >= 2 else 0.0)
@@ -1096,6 +1150,10 @@ func _boss_golem(delta: float, dir: Vector2, dist: float) -> Vector2:
 	if _bstate == "slam":
 		if not _did_hit and _btimer <= 0.36 and is_instance_valid(_player):
 			_did_hit = true
+			_strike_next = not _strike_next
+			if not _strike_next:
+				_start_strikes(10 + boss_tier * 3)
+				return Vector2.ZERO
 			var target: Vector2 = _safe_pos(_player.global_position)
 			_spawn_hazard(target, "eruption", 116.0, 0.85, 0.0, 0.0, damage, CRYSTAL_COL, "crystal")
 			var off_a := randf_range(0.0, TAU)

@@ -1,7 +1,7 @@
 # La Torre de los Guardianes
 
 Juego 2D **cenital** (estilo Soul Knight) para PC con estética de mazmorra y
-bosque oscuro: suelo morado con musgo, ruinas de piedra verde, antorchas,
+bosque oscuro: empedrado agrietado con enredaderas, un anillo de ladrillo con musgo, antorchas,
 héroe encapuchado con capa cian y magia neón. Limpia la sala, derrota al
 guardián y sube por la puerta del fondo para pasar de piso.
 
@@ -115,13 +115,13 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
    ataque, recibir daño y morir) y ataques con efectos visuales propios:
    - Piso 5: **Espectro Arcano**: abre portales violetas, desaparece y sale por
      otro punto del terreno disparando un abanico de energía arcana; también
-     lanza voleas dirigidas.
+     lanza voleas dirigidas y, alternando, hace caer orbes arcanos al piso.
    - Piso 10: **Bestia Voraz**: muerde con embestidas y golpea el suelo para
      abrir grietas de fuego que erupcionan y escupen bolas de fuego caóticas
      (de trayectoria ondulante) por todos lados.
    - Piso 15: **Luna Maldita**: desata oleadas de charcos tóxicos por toda la
      arena (anillo alrededor del jugador, uno bajo sus pies y otros aleatorios);
-     primero avisan con un círculo y luego dañan al pisarlos.
+     primero avisan con un círculo y luego dañan al pisarlos. Alterna con una lluvia de pequeñas lunas.
    - Piso 20: **Esqueleto Espectral**: persigue para atacar cuerpo a cuerpo,
      hace giros de guadaña en 360° y embestidas giratorias con tajos rojos.
    - Piso 25: **Ángel Celestial**: vuela por toda la arena batiendo las alas y
@@ -129,6 +129,9 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
      antes de tajar (difícil de esquivar, pero se puede).
    - Piso 30: **Gólem Cristalino**: golpea el suelo y provoca una gran erupción
      de cristales alrededor del jugador; se mueve más rápido y cubre más área.
+     Alterna con una lluvia de rocas.
+   - Los ataques que **caen al piso** (orbes, lunas y rocas) avisan con una diana
+     roja un segundo antes: solo dañan a quien siga dentro.
    - Y se repiten con más vida y variantes más duras como **II, III...**
 5. Los enemigos sueltan **monedas** y, a veces, **pociones** de vida.
 6. Si caes, pierdes 5 monedas y reinicias el piso con la vida llena.
@@ -196,7 +199,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_dark_env.ps1
 # Iconos de la tienda y botones redondos -> assets/ui/shop_icons.png y circle_buttons.png
 godot --headless --path . --script res://tools/make_shop_icons.gd
 
-# Parche de ruinas con musgo (se genera con Godot)
+# Suelo de ruinas en dos capas -> assets/environment/ruin_floor.png y ruin_moss.png
+godot --headless --path . --script res://tools/make_ruin_floor.gd
+
+# Ataques que caen al piso: diana, proyectiles y estallido
+godot --headless --path . --script res://tools/make_ground_strike.gd
+
+# Parche de ruinas con musgo (se genera con Godot; el juego ya no lo usa)
 godot --headless --path . --script res://tools/make_ruin_patch.gd
 
 # Cajas de mazmorra (3 variantes de 60x60) -> assets/environment/crates.png
