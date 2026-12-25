@@ -62,5 +62,6 @@ static func tobei(flags: Dictionary) -> Array:
 	if flags.has("portaestandarte"):
 		return TOBEI_AFTER
 	if not flags.has("tobei"):
-		return TOBEI_FIRST
+		# Con la bandera ya cosida sobra donde buscar los trozos.
+		return TOBEI_FIRST.slice(0, 2) + TOBEI_FIRST.slice(-1) if flags.has("bandera") else TOBEI_FIRST
 	return [[TOBEI, Relics.hint(flags)]] + TOBEI_AGAIN

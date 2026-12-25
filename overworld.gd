@@ -1279,8 +1279,9 @@ func try_zone(zone: String) -> void:
 
 # La zona que se prueba empieza de cero, con sus salas cerradas y su jefe en pie.
 func _forget_zone(zone: String) -> void:
-	_killed.clear()
 	var rooms := _rooms_of(zone)
+	for id in rooms:
+		_killed.erase(id)
 	world_data["cleared"] = world_data["cleared"].filter(func(id: String) -> bool: return not id in rooms)
 	var forget: Array = ["portaestandarte", "garfio", "capitan", "bandera"] + Relics.PIECES.keys() if zone == "campo" else []
 	for id in Rooms.ROOMS:
