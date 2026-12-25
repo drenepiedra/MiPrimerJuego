@@ -2,6 +2,7 @@ extends RefCounted
 
 # Lo que cuentan los vecinos de la aldea y los recuerdos que se recuperan.
 
+const Relics := preload("res://relics.gd")
 const HANA := "HANA, LA FAROLERA"
 const TOBEI := "TOBEI, SOLDADO VIEJO"
 
@@ -27,7 +28,9 @@ const HANA_AFTER := [
 const TOBEI_FIRST := [
 	[TOBEI, "Ese sombrero... No. Perdona. Conocí a uno que lo llevaba igual, y no era alguien a quien quisieras parecerte."],
 	[TOBEI, "Yo sostuve la segunda bandera. La primera la llevaba el Portaestandarte. Cuando nos ordenaron rendirnos, él la clavó en el suelo y no se movió."],
-	[TOBEI, "Sigue allí, pasado el pozo de las lanzas. De cerca, corta dos veces. Si guarda la espada, apártate de la línea: ya te ha elegido."],
+	[TOBEI, "Nadie llega hasta él sin esa bandera, y la rasgaron en tres. Un trozo quedó en las trincheras, otro en la colina de los cuervos y el último lo guarda un capitán entre los carros quemados."],
+	[TOBEI, "Júntalos en el Santuario del Juramento, donde está el mástil vacío. Y no intentes pasar de largo ahí fuera: hasta que no cae el último, no te dejan seguir."],
+	[TOBEI, "Él sigue allí, pasado el pozo de las lanzas. De cerca, corta dos veces. Si guarda la espada, apártate de la línea: ya te ha elegido."],
 ]
 const TOBEI_AGAIN := [
 	[TOBEI, "Cuando clave estandartes, cuéntalos. Él puede hacerlos estallar todos a la vez. Una buena caja te cubre de sus tajos de lejos."],
@@ -50,10 +53,14 @@ const BOSS_INTRO := [
 static func hana(flags: Dictionary) -> Array:
 	if flags.has("portaestandarte"):
 		return HANA_AFTER
-	return HANA_AGAIN if flags.has("hana") else HANA_FIRST
+	if not flags.has("hana"):
+		return HANA_FIRST
+	return HANA_AGAIN + [[HANA, Relics.hint(flags)]]
 
 
 static func tobei(flags: Dictionary) -> Array:
 	if flags.has("portaestandarte"):
 		return TOBEI_AFTER
-	return TOBEI_AGAIN if flags.has("tobei") else TOBEI_FIRST
+	if not flags.has("tobei"):
+		return TOBEI_FIRST
+	return [[TOBEI, Relics.hint(flags)]] + TOBEI_AGAIN

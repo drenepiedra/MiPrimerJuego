@@ -11,6 +11,12 @@ del fondo para pasar de piso.
 
 - Salas conectadas más grandes que la pantalla: la cámara sigue al samurái. Se pasa
   de una a otra andando por las aberturas de los bordes.
+- **Salas cerradas**: con enemigos sin vencer, un fuego azul tapa todas las salidas menos
+  la de entrada. Al caer el último se abren y esa sala ya no vuelve a cerrarse, aunque sus
+  enemigos regresen al descansar. Una flecha señala a los dos últimos.
+- **La Primera Bandera**: está rasgada en tres (Trincheras, Colina de los Cuervos y el
+  Capitán de los Carros). Se arma en el mástil del Santuario del Juramento y abre el
+  camino al Portaestandarte.
 - **Mapa** (M): un pergamino pintado con un dibujo de cada lugar. Las nubes tapan lo que aún no has pisado; tu samurái marca dónde estás y la bolsa, dónde caíste.
 - **Santuarios** (aldea y Santuario del Juramento): descansar cura, guarda y hace
   volver a los enemigos. El último donde descansaste arde en azul, con sus estandartes encendidos. Al caer se reaparece en el último, y la mitad de las monedas
@@ -40,7 +46,7 @@ del fondo para pasar de piso.
 - **Q**: cambiar entre **espada** (solo tajo) y **shuriken** (solo lanzar).
 - **E**: fijar al enemigo más cercano (el shuriken y el ataque apuntan a él).
 - **F**: hablar, leer, descansar y usar lo que tengas al lado.
-- **M**: mapa.
+- **M**: mapa. Dentro, **R** (o Y) enseña los **Recuerdos**: los objetos de la historia.
 - **Espacio**: Garfio, cuando lo tengas, hacia el poste al que apuntas.
 - **T**: abrir la tienda (en cualquier momento; el juego se pausa).
 - **1, 2, 3, 4**: usar los poderes comprados.
@@ -176,6 +182,7 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 - `field_enemy.gd`: lancero, arquero, cuervo y capitán. `portaestandarte.gd` y `war_banner.gd`: el jefe del Campo y sus estandartes.
 - `aim_line.gd`, `spear_trap.gd`, `cracked_wall.gd`: avisos de ataque, trampas y muro secreto.
 - `dialogue.gd` / `map_screen.gd`: cuadro de texto y mapa. Los dibujos del mapa salen de `tools/make_world_map.gd` (volver a ejecutarlo si cambia el campo "map" de una sala).
+- `relics.gd` / `banner_puzzle.gd`: objetos de la historia y armado de la Primera Bandera. Sus dibujos salen de `tools/pixel/primera_bandera.js`.
 - `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
 - `shop.tscn` / `shop.gd`: panel de la tienda.
 - `action_bar.gd` / `circle_button.gd`: columna de botones redondos de la derecha.
@@ -208,6 +215,7 @@ godot --headless --path . res://tests/save_check.tscn
 godot --headless --path . res://tests/powers_check.tscn
 godot --headless --path . res://tests/dash_check.tscn
 godot --headless --path . res://tests/world_check.tscn
+godot --headless --path . res://tests/lock_check.tscn
 ```
 
 Capturas (sin `--headless`):
@@ -220,6 +228,7 @@ godot --path . res://tests/menu_shot.tscn
 godot --path . res://tests/shop_shot.tscn
 godot --path . res://tests/world_shot.tscn
 godot --path . res://tests/map_shot.tscn
+godot --path . res://tests/lock_shot.tscn
 ```
 
 ## Regenerar assets

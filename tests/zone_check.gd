@@ -57,6 +57,7 @@ func _ready() -> void:
 	await wait(0.1)
 	await close_talk()
 	player = get_tree().get_first_node_in_group("player")
+	main.world_data["cleared"] = Rooms.ROOMS.keys()  # el cierre se prueba en lock_check
 	var parts := OS.get_cmdline_user_args()
 	if parts.is_empty() or "mundo" in parts:
 		await _world()

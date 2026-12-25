@@ -7,6 +7,7 @@ extends "res://main.gd"
 # Lo que se lleva hecho va en "world_data", dentro de la partida guardada:
 #   shrine: sala donde se reaparece   visited: salas del mapa
 #   flags: puertas, jefes y secretos  lost: monedas que se cayeron al morir
+#   cleared: salas ya limpiadas, que no se vuelven a cerrar
 
 const Rooms := preload("res://rooms.gd")
 const Texts := preload("res://world_texts.gd")
@@ -18,6 +19,8 @@ const Web := preload("res://web.gd")
 const FireVent := preload("res://fire_vent.gd")
 const SpearTrap := preload("res://spear_trap.gd")
 const CrackedWall := preload("res://cracked_wall.gd")
+const Relics := preload("res://relics.gd")
+const BannerPuzzle := preload("res://banner_puzzle.gd")
 const Dialogue := preload("res://dialogue.gd")
 const MapScreen := preload("res://map_screen.gd")
 const CircleButton := preload("res://circle_button.gd")
@@ -79,6 +82,8 @@ const PROPS := {
 	"chest": {"tex": preload("res://assets/world/chest.png"), "frames": 2, "base": Vector2(40, 18)},
 	"shrine": {"tex": preload("res://assets/world/shrine.png"), "frames": 8, "rows": 2, "fps": 8.0, "base": Vector2(120, 34), "glow": Color(0.3, 0.65, 1.0, 0.6), "glow_at": Vector2(0, -50), "glow_size": 5.4},
 	"tower_gate": {"tex": preload("res://assets/world/tower_gate.png"), "frames": 8, "fps": 7.0, "base": Vector2(212, 70), "cover": true, "glow": Color(0.5, 0.28, 1.0, 0.6), "glow_at": Vector2(0, -60), "glow_size": 5.0},
+	"mast": {"tex": preload("res://assets/relics/mastil.png")},
+	"rag": {"tex": preload("res://assets/relics/jiron.png"), "frames": 6, "fps": 8.0, "glow": Color(1.0, 0.66, 0.3, 0.55), "glow_at": Vector2(0, -20), "glow_size": 3.4},
 	"hook_post": {"tex": preload("res://assets/world/hook_post.png"), "base": Vector2(20, 12)},
 }
 const FEET := 24.0  # los pies quedan por debajo del origen de los personajes
@@ -102,6 +107,8 @@ var _usables: Array = []       # {at, label, action}
 var _hooks: Array[Vector2] = []
 var _killed := {}              # sala -> enemigos vencidos desde el ultimo descanso
 var _seals: Dictionary = {}    # lado -> nodo que cierra esa salida
+var _entry := ""               # lado por el que se entro: no se cierra al pelear
+var _pointer: Control          # flechas hacia los ultimos enemigos
 var _boss_fight := false
 var _boss_id := ""
 var _leaving_from := ""        # salida por la que se acaba de probar una puerta cerrada
@@ -116,9 +123,12 @@ func _ready() -> void:
 	var arrive := str(GameState.travel.get("arrive", ""))
 	_apply_start_data()
 	var is_new := world_data.is_empty()
-	for key in {"shrine": Rooms.START, "visited": [], "flags": {}, "lost": {}}:
+	var fresh := {"shrine": Rooms.START, "visited": [], "flags": {}, "lost": {}}
+	for key in fresh:
 		if not world_data.has(key):
-			world_data[key] = {"shrine": Rooms.START, "visited": [], "flags": {}, "lost": {}}[key]
+			world_data[key] = fresh[key]
+	if not world_data.has("cleared"):
+		_credit_old_save()
 
 	# Jugador, enemigos y escenario se tapan segun lo abajo que esten.
 	world.y_sort_enabled = true
@@ -165,6 +175,26 @@ func set_flag(flag: String) -> void:
 	world_data["flags"][flag] = true
 
 
+# Partidas de antes de que las salas se cerraran: las zonas con el jefe vencido
+# cuentan como limpias, y la del Portaestandarte, con su bandera ya cosida.
+func _credit_old_save() -> void:
+	world_data["cleared"] = []
+	for id in Rooms.ROOMS:
+		var home: Dictionary = Rooms.ROOMS[id]
+		if home.has("boss") and has_flag(home.get("boss_id", DEFAULT_BOSS)):
+			world_data["cleared"].append_array(_rooms_of(Rooms.ZoneRooms.zone_of(home)))
+	if has_flag(DEFAULT_BOSS):
+		for piece in Relics.PIECES:
+			set_flag(piece)
+		set_flag("bandera")
+
+
+# Salas con enemigos de una zona.
+func _rooms_of(zone: String) -> Array:
+	return Rooms.ROOMS.keys().filter(func(id: String) -> bool:
+		return Rooms.ROOMS[id].has("enemies") and Rooms.ZoneRooms.zone_of(Rooms.ROOMS[id]) == zone)
+
+
 func save_data() -> Dictionary:
 	var data := super()
 	data["place"] = "world"
@@ -196,6 +226,13 @@ func _build_world_ui() -> void:
 	_chain.draw.connect(_draw_chain)
 	world.add_child(_chain)
 
+	_pointer = Control.new()
+	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pointer.draw.connect(_draw_pointer)
+	hud.get_node("Root").add_child(_pointer)
+	hud.get_node("Root").move_child(_pointer, hud.fade.get_index())
+
 	# Los botones del mundo van a la izquierda, bajo la vida: a la derecha no caben mas.
 	var column := HBoxContainer.new()
 	column.position = Vector2(22, 144)
@@ -221,7 +258,12 @@ func _round_button(icon: String, key: String, hint: String, action: Callable) ->
 
 func _goal() -> String:
 	if not has_flag("portaestandarte"):
-		return "Busca al Portaestandarte, al oeste"
+		if has_flag("bandera"):
+			return "Busca al Portaestandarte, al oeste del pozo de las lanzas"
+		var found := Relics.found(world_data["flags"])
+		if found == Relics.PIECES.size():
+			return "Cose la Primera Bandera en el Santuario del Juramento"
+		return "Busca los trozos de la Primera Bandera (%d de %d)" % [found, Relics.PIECES.size()]
 	var zone := Rooms.ZoneRooms.zone_of(room)
 	if zone == "bosque" and not has_flag("madre_seda"):
 		return "Sigue el hilo hasta la Madre de Seda"
@@ -246,6 +288,7 @@ func _enter_room(id: String, at: Vector2) -> void:
 	_boss_fight = false
 	_boss_id = room.get("boss_id", DEFAULT_BOSS) if room.has("boss") else ""
 	_leaving_from = ""
+	_entry = _nearest_side(at)
 	boss_enemy = null
 	hud.hide_boss()
 	hud.hide_message()
@@ -288,7 +331,7 @@ func _enter_room(id: String, at: Vector2) -> void:
 
 	hud.floor_label.text = room["title"]
 	hud.set_health(player.health, player.max_health)
-	hud.set_objective(_goal(), Color(0.95, 0.85, 0.68))
+	_check_floor_clear()
 	_hook_btn.visible = has_flag("garfio")
 	if not id in world_data["visited"]:
 		world_data["visited"].append(id)
@@ -466,7 +509,25 @@ func _is_hidden(exit: Dictionary) -> bool:
 
 
 func _is_open(exit: Dictionary) -> bool:
-	return not _boss_fight and (not exit.has("needs") or has_flag(exit["needs"]))
+	if _boss_fight or (is_locked() and exit["side"] != _entry):
+		return false
+	return not exit.has("needs") or has_flag(exit["needs"])
+
+
+# Con enemigos y sin limpiar: solo se sale por donde se entro.
+func is_locked() -> bool:
+	return room.has("enemies") and not room_id in world_data["cleared"]
+
+
+func _nearest_side(at: Vector2) -> String:
+	var best := ""
+	var best_dist := INF
+	for exit in room["exits"]:
+		var dist := at.distance_to(Rooms.exit_point(room_id, exit))
+		if dist < best_dist:
+			best_dist = dist
+			best = exit["side"]
+	return best
 
 
 func _build_exits() -> void:
@@ -516,6 +577,8 @@ func _on_wall_broken(exit: Dictionary) -> void:
 	gap.atlas = load(GROUND_PATH % room_id)
 	gap.region = Rect2(at * 0.5, Vector2(BANK + 28, Rooms.EXIT_WIDTH) * 0.5)
 	_tiled(gap, Rect2(at, Vector2(BANK + 28, Rooms.EXIT_WIDTH)), -9)
+	if not _is_open(exit):
+		_seal(exit)
 	GameState.write_save(save_data())
 
 
@@ -533,7 +596,7 @@ func _check_exits() -> void:
 			return
 		near = exit["side"]
 		if _leaving_from != near and not _boss_fight:
-			hud.show_message(exit["shut"], Color(0.7, 0.88, 1.0), 1.8)
+			hud.show_message("VENCE A TODOS PARA SEGUIR" if is_locked() else exit["shut"], Color(0.7, 0.88, 1.0), 1.8)
 	_leaving_from = near
 
 
@@ -621,6 +684,11 @@ func _build_scenery() -> void:
 		_use(lore["at"], "LEER", _talk.bind(lore["text"]))
 	for chest in room.get("chests", []):
 		_build_chest(chest)
+	for relic in room.get("relics", []):
+		if not has_flag(relic["id"]) and (not relic.has("after") or has_flag(relic["after"])):
+			_build_relic(relic["id"], relic["at"])
+	if room.has("mast"):
+		_build_mast(room["mast"])
 
 
 func _build_npc(npc: Dictionary) -> void:
@@ -655,6 +723,49 @@ func _build_chest(chest: Dictionary) -> void:
 		if is_chest:
 			s.frame = 1
 		_talk(pages, func() -> void: _give(chest["coins"], chest["item"])))
+
+
+# Objeto de la historia: se coge cuando ya nadie lo defiende.
+func _build_relic(id: String, at: Vector2) -> void:
+	var s := _prop("rag", at)
+	_use(at, "COGER", func() -> void:
+		if is_locked():
+			hud.show_message("AÚN LO DEFIENDEN: VENCE A TODOS", Color(0.7, 0.88, 1.0), 1.8)
+			return
+		set_flag(id)
+		_usables = _usables.filter(func(u: Dictionary) -> bool: return u["at"] != at)
+		_drop_prop(s)
+		Audio.play_sfx("save", 1.2)
+		_show_objective()
+		GameState.write_save(save_data())
+		_talk(Relics.piece_text(id, world_data["flags"])))
+
+
+func _drop_prop(s: Sprite2D) -> void:
+	_flames = _flames.filter(func(flame: Array) -> bool: return not s.is_ancestor_of(flame[0]))
+	s.queue_free()
+
+
+# Mastil del Santuario del Juramento: vacio hasta que se arma la bandera.
+func _build_mast(at: Vector2) -> void:
+	var bare := _prop("banner_red" if has_flag("bandera") else "mast", at)
+	_use(at, "MIRAR", func() -> void:
+		var flags: Dictionary = world_data["flags"]
+		if has_flag("bandera"):
+			_talk(Relics.ORDER)
+		elif Relics.found(flags) < Relics.PIECES.size():
+			_talk(Relics.mast_text(flags))
+		else:
+			var puzzle := BannerPuzzle.new()
+			add_child(puzzle)
+			puzzle.solved.connect(func() -> void:
+				set_flag("bandera")
+				_drop_prop(bare)
+				_prop("banner_red", at, 0, false, false)
+				_show_objective()
+				GameState.write_save(save_data())
+				hud.show_message("LA PRIMERA BANDERA VUELVE A ONDEAR", Color(1.0, 0.8, 0.5), 2.4)
+				_talk(Relics.ORDER)))
 
 
 func _give(amount: int, item: String) -> void:
@@ -860,11 +971,59 @@ func _on_foe_died(_reward: int, pos: Vector2, _was_boss: bool, where: String, in
 		_spawn_pickup("coin", 14, pos)
 		_spawn_pickup("potion", 40, pos + Vector2(24, 10))
 		hud.show_message("CAPITÁN DERROTADO", Color(1.0, 0.8, 0.5), 1.5)
+		for relic in room.get("relics", []):
+			if relic.get("after", "") == kind and not has_flag(relic["id"]):
+				_build_relic(relic["id"], _outside_crates(pos) + Vector2(0, FEET))
 
 
-# En el mundo las puertas no dependen de limpiar la sala.
+# Se llama al caer cada enemigo: con el ultimo se abre la sala, para siempre.
 func _check_floor_clear() -> void:
-	pass
+	if is_locked() and _foes_left() == 0:
+		world_data["cleared"].append(room_id)
+		_open_seals()
+		Audio.play_sfx("door")
+		hud.show_message("CAMINO ABIERTO", Color(0.5, 1.0, 0.7), 1.6)
+		GameState.write_save(save_data())
+	if not _boss_fight:
+		_show_objective()
+
+
+func _foes_left() -> int:
+	var gone: Array = _killed.get(room_id, [])
+	var left := 0
+	for i in room.get("enemies", []).size():
+		if not i in gone and not (room["enemies"][i][0] == "capitan" and has_flag("capitan")):
+			left += 1
+	return left
+
+
+# Sin el Garfio no se llega a los enemigos del otro lado del Barranco.
+func _can_clear() -> bool:
+	return is_locked() and (not room.has("hooks") or has_flag("garfio"))
+
+
+func _show_objective() -> void:
+	if _can_clear():
+		hud.set_objective("Enemigos restantes: %d" % _foes_left(), Color(0.85, 0.9, 1.0))
+	else:
+		hud.set_objective(_goal(), Color(0.95, 0.85, 0.68))
+
+
+# Flecha hacia los dos ultimos: sobre ellos, o en el borde si no se ven.
+func _draw_pointer() -> void:
+	if not _can_clear() or _foes_left() > 2 or player.dead:
+		return
+	var view := Rect2(Vector2.ZERO, _pointer.size)
+	for foe in get_tree().get_nodes_in_group("enemies"):
+		if not foe.alive or foe == player.target:
+			continue
+		var at: Vector2 = get_viewport().get_canvas_transform() * (foe.global_position + Vector2(0, -44))
+		var edge := at.clamp(view.position + Vector2(40, 110), view.end - Vector2(40, 90))
+		var angle := PI * 0.5 if edge == at else edge.angle_to_point(at)
+		edge -= Vector2.from_angle(angle) * (3.0 + 3.0 * sin(_time * 7.0))
+		_pointer.draw_set_transform(edge, angle)
+		_pointer.draw_colored_polygon(PackedVector2Array([Vector2(-18, -16), Vector2(12, 0), Vector2(-18, 16)]), Color(0.06, 0.03, 0.06))
+		_pointer.draw_colored_polygon(PackedVector2Array([Vector2(-14, -10), Vector2(6, 0), Vector2(-14, 10)]), Color(1.0, 0.62, 0.3))
 
 
 func _start_boss() -> void:
@@ -1029,6 +1188,7 @@ func _process(delta: float) -> void:
 		if absf(player.global_position.x - s.global_position.x) > 12.0:
 			s.flip_h = player.global_position.x < s.global_position.x
 	_chain.queue_redraw()
+	_pointer.queue_redraw()
 
 	var usable := _nearest_usable()
 	_prompt.visible = not usable.is_empty() and not player.dead
@@ -1101,8 +1261,10 @@ func try_zone(zone: String) -> void:
 	transitioning = true
 	player._invuln = 1.0
 	await hud.fade_out(0.18)
-	set_flag("portaestandarte")
-	set_flag("garfio")
+	_forget_zone(zone)
+	if zone != "campo":
+		set_flag("portaestandarte")
+		set_flag("garfio")
 	var first: String = Rooms.ZoneRooms.ZONES[zone]["first"]
 	for id in Rooms.ROOMS:
 		if Rooms.ROOMS[id].has("shrine") and Rooms.ZoneRooms.zone_of(Rooms.ROOMS[id]) == zone:
@@ -1113,6 +1275,19 @@ func try_zone(zone: String) -> void:
 	hud.show_message("MODO PRUEBA: AQUÍ NO SE GUARDA", Color(0.7, 0.88, 1.0), 2.4)
 	await hud.fade_in(0.22)
 	transitioning = false
+
+
+# La zona que se prueba empieza de cero, con sus salas cerradas y su jefe en pie.
+func _forget_zone(zone: String) -> void:
+	_killed.clear()
+	var rooms := _rooms_of(zone)
+	world_data["cleared"] = world_data["cleared"].filter(func(id: String) -> bool: return not id in rooms)
+	var forget: Array = ["portaestandarte", "garfio", "capitan", "bandera"] + Relics.PIECES.keys() if zone == "campo" else []
+	for id in Rooms.ROOMS:
+		if Rooms.ROOMS[id].has("boss") and Rooms.ZoneRooms.zone_of(Rooms.ROOMS[id]) == zone:
+			forget.append(Rooms.ROOMS[id].get("boss_id", DEFAULT_BOSS))
+	for flag in forget:
+		world_data["flags"].erase(flag)
 
 
 func _talk(pages: Array, after := Callable()) -> void:

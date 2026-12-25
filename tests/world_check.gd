@@ -124,7 +124,7 @@ func _ready() -> void:
 		var high: float = s.get_rect().size.y
 		player.global_position = spot + Vector2(0, -FEET_UP - main.PROPS[prop].get("base", Vector2.ZERO).y)
 		await wait(0.3)
-		if high >= 90.0:
+		if high >= 90.0 and prop != "mast":  # solo un palo, a un lado de su dibujo
 			check(s.self_modulate.a < 0.5, "%s se aclara al pasar por detras" % prop)
 		player.global_position = spot + Vector2(0, 10)
 		await wait(0.3)
@@ -186,6 +186,9 @@ func _ready() -> void:
 	await wait(0.1)
 	check(closings[0] == 1, "un texto se cierra una sola vez")
 
+	# Lo que sigue no trata de limpiar salas (eso es lock_check): todas abiertas.
+	main.world_data["cleared"] = rooms.keys()
+
 	# Muro secreto de la colina: solo cede a la espada.
 	main._enter_room("colina", Vector2(90, 400))
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -228,6 +231,7 @@ func _ready() -> void:
 	check(player.global_position.x < 545.0, "ni andando ni con dash se cruza el barranco (x=%d)" % player.global_position.x)
 
 	# Portaestandarte.
+	main.set_flag("bandera")
 	main._enter_room("estandarte", Vector2(1390, 430))
 	await wait(0.2)
 	var boss = main.boss_enemy
