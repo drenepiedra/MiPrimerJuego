@@ -4,12 +4,15 @@ extends CanvasLayer
 # lugar en su sitio. Lo que no se ha pisado sigue tapado por las nubes; de los
 # secretos no se ve nada hasta encontrarlos.
 # Hay un pergamino por zona: se pasa de uno a otro con las flechas o LB/RB.
+# R (o Y) pasa a los Recuerdos: los objetos de la historia (relics.gd).
 # Los dibujos salen de tools/make_world_map.gd y tools/make_zone_maps.gd
 # (640x360, a 2x en pantalla).
 
 signal zone_picked(zone: String)  # modo de prueba, ver try_zone en overworld.gd
 
 const Rooms := preload("res://rooms.gd")
+const Relics := preload("res://relics.gd")
+const MEMORIES := preload("res://assets/map/scroll_recuerdos.png")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 const ZONES := Rooms.ZoneRooms.ZONES
 const SCROLLS := {
@@ -64,6 +67,7 @@ const SHEETS := {"fire": [FIRE, 6], "spirit": [SPIRIT, 6], "smoke": [SMOKE, 8]}
 var _world: Dictionary
 var _room := ""
 var _page := "campo"
+var _memories := false  # se ven los Recuerdos en vez del mapa
 var _scroll: Control
 var _at := Vector2.ZERO
 var _land: Control
@@ -79,7 +83,7 @@ func _ready() -> void:
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scroll.draw.connect(func() -> void:
 		_scroll.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.01, 0.03, 0.78))
-		_scroll.draw_texture_rect(SCROLLS[_page], Rect2(0, 0, 1280, 720), false))
+		_scroll.draw_texture_rect(MEMORIES if _memories else SCROLLS[_page], Rect2(0, 0, 1280, 720), false))
 	add_child(_scroll)
 	# Las nubes y lo que se mueve se cortan en el borde del papel.
 	_land = Control.new()
@@ -91,7 +95,11 @@ func _ready() -> void:
 	_canvas = Control.new()
 	_canvas.theme = THEME
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_canvas.draw.connect(_draw_signs)
+	_canvas.draw.connect(func() -> void:
+		if _memories:
+			_draw_memories()
+		else:
+			_draw_signs())
 	add_child(_canvas)
 
 
@@ -108,6 +116,13 @@ func _show_page(zone: String) -> void:
 	_page = zone
 	_scroll.queue_redraw()
 	_place_clouds()
+
+
+func toggle_memories() -> void:
+	_memories = not _memories
+	_land.visible = not _memories
+	_scroll.queue_redraw()
+	Audio.play_sfx("save", 1.6)
 
 
 # Zonas con alguna sala pisada, que son las que tienen pergamino que enseñar.
@@ -148,9 +163,11 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	var pressed := false
 	var step := 0
+	var flip := false
 	if event is InputEventKey:
 		pressed = event.pressed and not event.echo and event.keycode in [KEY_M, KEY_ESCAPE, KEY_F, KEY_SPACE]
 		if event.pressed and not event.echo:
+			flip = event.keycode == KEY_R
 			step = int(event.keycode in [KEY_RIGHT, KEY_D]) - int(event.keycode in [KEY_LEFT, KEY_A])
 			if OS.is_debug_build() and event.keycode >= KEY_1 and event.keycode < KEY_1 + ZONES.size():
 				get_viewport().set_input_as_handled()
@@ -163,12 +180,15 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton:
 		pressed = event.pressed and event.button_index in [JOY_BUTTON_BACK, JOY_BUTTON_B, JOY_BUTTON_A]
 		if event.pressed:
+			flip = event.button_index == JOY_BUTTON_Y
 			step = int(event.button_index == JOY_BUTTON_RIGHT_SHOULDER) - int(event.button_index == JOY_BUTTON_LEFT_SHOULDER)
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
 	if pressed:
 		close()
-	elif step != 0:
+	elif flip:
+		toggle_memories()
+	elif step != 0 and not _memories:
 		_turn_page(step)
 
 
@@ -306,7 +326,8 @@ func _draw_signs() -> void:
 		_plaque("OTRA ZONA  [FLECHAS / LB RB]", Vector2(640, 666), 16, CREAM)
 	if OS.is_debug_build():
 		_plaque("PRUEBA: 1 Campo  2 Bosque  3 Forjas  4 Cumbres", Vector2(300, 666), 16, CLOUD_LIGHT)
-	_plaque("CERRAR  [M/B]", Vector2(1040, 666), 16, CREAM)
+	_plaque("RECUERDOS  [R/Y]", Vector2(880, 666), 16, GOLD)
+	_plaque("CERRAR  [M/B]", Vector2(1060, 666), 16, CREAM)
 	for id in _ids():
 		if not _seen(id):
 			continue
@@ -330,6 +351,33 @@ func _draw_signs() -> void:
 		_canvas.draw_texture_rect(PURSE, Rect2(at - Vector2(18, 36), Vector2(36, 36)), false)
 	if _zone(_room) == _page:
 		_draw_player()
+
+
+# ------------------------------------------------------------------ recuerdos
+func _draw_memories() -> void:
+	var flags: Dictionary = _world.get("flags", {})
+	_plaque("RECUERDOS", Vector2(640, 62), 24, GOLD)
+	_plaque("MAPA  [R/Y]", Vector2(900, 666), 16, GOLD)
+	_plaque("CERRAR  [M/B]", Vector2(1060, 666), 16, CREAM)
+	Relics.draw_banner(_canvas, Vector2(190, 128), 3.0, flags)
+	var found := Relics.found(flags)
+	_text(Relics.BANNER, Vector2(490, 156), 24, INK)
+	var lines := "Rasgada en tres. Tobei dice que nadie llega hasta el Portaestandarte sin ella."
+	var state := "%d de %d trozos" % [found, Relics.PIECES.size()]
+	if flags.has("bandera"):
+		lines = "%s %s\n\n%s" % [Relics.ORDER[0][1], Relics.ORDER[1][1], Relics.ORDER[2][1]]
+		state = "Cosida en el Santuario del Juramento"
+	elif found == Relics.PIECES.size():
+		lines = "Los tres trozos están juntos. Falta armarla en el mástil del Santuario del Juramento."
+	_text(state, Vector2(490, 184), 16, Color(0.55, 0.16, 0.14))
+	_canvas.draw_multiline_string(THEME.default_font, Vector2(490, 226), lines, HORIZONTAL_ALIGNMENT_LEFT, 580, 20, -1, INK)
+	# Huecos de los objetos de las demas zonas.
+	for i in Relics.TO_COME.size():
+		var box := Rect2(190 + i * 310, 470, 280, 110)
+		_canvas.draw_rect(box, Color(INK, 0.12))
+		_canvas.draw_rect(box, CLOUD_INK, false, 2.0)
+		_text("?", box.position + Vector2(28, 74), 48, CLOUD_INK)
+		_canvas.draw_multiline_string(THEME.default_font, box.position + Vector2(80, 50), ZONES[Relics.TO_COME[i]]["title"], HORIZONTAL_ALIGNMENT_LEFT, 190, 16, -1, INK)
 
 
 # Camino que se sale del pergamino hacia otra zona.

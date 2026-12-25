@@ -7,6 +7,8 @@ extends RefCounted
 #         "needs" = marca de la partida sin la que sigue cerrada; "shut" = que se lee al probarla;
 #         "secret" = muro agrietado que se rompe con la espada.
 #  props: [dibujo, x, y de los pies, fotograma, espejo] (ver PROPS en overworld.gd).
+#  relics: objetos de la historia que se recogen (ver relics.gd); "after" = marca sin la que no salen.
+#  mast: mastil donde se arma la Primera Bandera.
 #  cover: cuantas cajas, carros o barricadas se reparten al azar en cada visita.
 
 const ZoneRooms := preload("res://zone_rooms.gd")
@@ -65,6 +67,7 @@ const FIELD := {
 		"cover": 4,
 		"enemies": [["ashigaru", 1480, 440], ["ashigaru", 1080, 620], ["arquero", 820, 480], ["ashigaru", 620, 440], ["arquero", 380, 480],
 			["mastin", 1500, 640], ["mastin", 1380, 420], ["cuervo", 720, 520], ["mastin", 260, 420], ["ronin", 1180, 480]],
+		"relics": [{"id": "trozo_trincheras", "at": Vector2(170, 260)}],
 	},
 	"colina": {
 		"title": "Colina de los Cuervos", "size": Vector2(1600, 800), "map": Rect2(30, 6, 13, 7),
@@ -81,6 +84,7 @@ const FIELD := {
 		"cover": 2,
 		"enemies": [["cuervo", 360, 320], ["cuervo", 760, 420], ["cuervo", 1260, 480], ["cuervo", 1050, 250], ["arquero", 1420, 440], ["ashigaru", 520, 420],
 			["mastin", 1340, 660], ["mastin", 340, 640], ["ronin", 720, 620], ["ronin", 1120, 560]],
+		"relics": [{"id": "trozo_colina", "at": Vector2(1470, 610)}],
 		"lore": [{"at": Vector2(300, 400), "prop": "grave", "text": [
 			["TUMBA SIN ADORNOS", "«Los cuervos no vienen por los muertos. Vienen por el que sigue de pie al otro lado del muro.»"],
 		]}],
@@ -99,6 +103,7 @@ const FIELD := {
 		"cover": 4,
 		"enemies": [["capitan", 920, 560], ["ashigaru", 640, 480], ["ashigaru", 1260, 480], ["arquero", 1560, 560],
 			["mastin", 760, 700], ["mastin", 1080, 400], ["mastin", 1500, 420], ["ronin", 1300, 380], ["ronin", 380, 420]],
+		"relics": [{"id": "trozo_carros", "at": Vector2(920, 560), "after": "capitan"}],
 	},
 	"barranco": {
 		"title": "El Barranco", "size": Vector2(1700, 800), "map": Rect2(49, 27, 14, 7),
@@ -126,6 +131,7 @@ const FIELD := {
 		"title": "Santuario del Juramento", "size": Vector2(1280, 720), "map": Rect2(14, 17, 11, 6),
 		"exits": [{"side": "e", "at": 390.0, "to": "trincheras"}, {"side": "s", "at": 640.0, "to": "pozo"}],
 		"shrine": Vector2(640, 340),
+		"mast": Vector2(360, 420),
 		"props": [
 			["lantern", 510, 300], ["lantern", 770, 300], ["lantern", 510, 480], ["lantern", 770, 480], ["banner_white", 400, 240],
 			["banner_white", 880, 240], ["dead_tree", 230, 330], ["dead_tree", 1040, 220], ["weapons", 320, 520, 0], ["weapons", 960, 560, 2],
@@ -152,7 +158,7 @@ const FIELD := {
 		"title": "El Pozo de las Lanzas", "size": Vector2(1500, 850), "map": Rect2(13, 26, 15, 8),
 		"exits": [
 			{"side": "n", "at": 500.0, "to": "santuario"}, {"side": "e", "at": 480.0, "to": "carros"},
-			{"side": "w", "at": 430.0, "to": "estandarte"},
+			{"side": "w", "at": 430.0, "to": "estandarte", "needs": "bandera", "shut": "NADIE PASA SIN LA PRIMERA BANDERA"},
 		],
 		"pits": [Rect2(640, 330, 300, 170)],
 		"traps": [
