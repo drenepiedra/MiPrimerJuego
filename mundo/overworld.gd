@@ -482,7 +482,7 @@ func _pour_lava(area: Rect2) -> void:
 		_flames.append([glow, glow.modulate.a, at.x * 0.02 + at.y * 0.05])
 
 
-# Flores, luna y siluetas de la sala de los lirios (trincheras/ambiente.tscn).
+# Flores, luna y siluetas de la sala de los lirios (mundo/trincheras/ambiente.tscn).
 func _build_ambience() -> void:
 	var ambience := Ambiente.instantiate()
 	ambience.sala = room_id

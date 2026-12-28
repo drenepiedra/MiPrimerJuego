@@ -230,6 +230,7 @@ godot --headless --path . res://tests/dash_check.tscn
 godot --headless --path . res://tests/world_check.tscn
 godot --headless --path . res://tests/lock_check.tscn
 godot --headless --path . res://tests/scenes_check.tscn
+godot --headless --path . res://tests/muestra_check.tscn
 ```
 
 Capturas (sin `--headless`):
