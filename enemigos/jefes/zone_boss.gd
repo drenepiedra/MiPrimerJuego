@@ -46,8 +46,8 @@ func _play_hit() -> void:
 		_play_locked("hit", 0.16)
 
 
-func take_damage(amount: int, dir: Vector2) -> void:
-	super(amount, dir)
+func take_damage(amount: int, dir: Vector2, crit := false) -> void:
+	super(amount, dir, crit)
 	if alive and not _raging and health * 2 <= max_health:
 		_raging = true
 		_begin_rage()

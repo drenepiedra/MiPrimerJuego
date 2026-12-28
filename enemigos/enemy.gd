@@ -86,6 +86,7 @@ const STRIKE_DELAY := 1.0
 const STRIKE_GAP := 0.16
 
 const Impacto := preload("res://efectos/impacto.gd")
+const NUMBER := preload("res://efectos/numero.tscn")
 var kind := "boar"
 var boss_kind := ""
 var display_name := ""
@@ -1569,19 +1570,20 @@ func _play_locked(anim_name: String, duration: float) -> void:
 	sprite.play(anim_name)
 
 
-func take_damage(amount: int, dir: Vector2) -> void:
+# crit: el espadazo ha salido critico; amount ya viene aumentado.
+func take_damage(amount: int, dir: Vector2, crit := false) -> void:
 	if not alive or _boss_invuln:
 		return
 	health = maxi(0, health - amount)
 	_update_hp_bar()
 	_flash()
-	_show_damage(amount)
+	_show_damage(amount, crit)
 	if dir != Vector2.ZERO:  # el rayo trae su propio impacto
 		Fx.spawn(get_parent(), "hit", global_position + Vector2(0, -8) - dir * 6.0, dir.angle(), 1.4 if is_boss else 1.1)
-	Audio.play_sfx("hit", randf_range(0.92, 1.08))
+	Audio.play_sfx("hit", randf_range(0.92, 1.08) * (0.7 if crit else 1.0))
 	_knockback = dir * 110.0 if is_boss else Vector2.ZERO
 	if Impacto.active:
-		Impacto.active.hit(self, dir, health <= 0)
+		Impacto.active.hit(self, dir, health <= 0, crit)
 	if has_own_script:
 		_play_hit()
 	elif is_boss:
@@ -1698,16 +1700,9 @@ func _flash() -> void:
 	tween.tween_property(sprite, "modulate", _base_tint, 0.12)
 
 
-func _show_damage(amount: int) -> void:
-	var label := Label.new()
-	label.text = str(amount)
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.6))
-	label.position = Vector2(-8.0, _damage_y)
-	label.z_index = 25
-	add_child(label)
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(label, "position:y", _damage_y - 32.0, 0.45)
-	tween.tween_property(label, "modulate:a", 0.0, 0.45)
-	tween.finished.connect(label.queue_free)
+# En la sala y no dentro del enemigo: asi se lee entero aunque el golpe lo mate.
+func _show_damage(amount: int, crit: bool) -> void:
+	var number := NUMBER.instantiate()
+	number.position = position + Vector2(randf_range(-12.0, 12.0), _damage_y)
+	get_parent().add_child(number)
+	number.show_hit(amount, crit)

@@ -43,6 +43,10 @@ const Powers := preload("res://jugador/powers.gd")
 const Impacto := preload("res://efectos/impacto.gd")
 const GHOST_SHADER := preload("res://jugador/dash_ghost.gdshader")
 
+# Criticos de la espada (se tocan en el Inspector): cada cuanto salen y cuanto multiplican.
+@export_range(0.0, 1.0, 0.01) var crit_chance := 0.2
+@export_range(1.0, 3.0, 0.05) var crit_multiplier := 1.5
+
 var speed := SPEED
 var attack_range := ATTACK_RANGE
 var attack_damage := ATTACK_DAMAGE
@@ -381,10 +385,14 @@ func _hit_enemies(aim: Vector2) -> void:
 			var cone := 55.0 + rad_to_deg(atan2(body, maxf(dist, 1.0)))
 			if ang > cone:
 				continue
-		enemy.take_damage(attack_damage, to.normalized() if dist > 0.01 else aim)
-		if enemy.is_in_group("enemies"):
-			_recover_stars(1 if enemy.alive else 2)
-		if has_ability("hoja_ardiente") and enemy.alive and enemy.is_in_group("enemies"):
+		var dir := to.normalized() if dist > 0.01 else aim
+		if enemy.is_in_group("breakables"):
+			enemy.take_damage(attack_damage, dir)
+			continue
+		var crit := randf() < crit_chance  # cada enemigo del tajo tira su suerte
+		enemy.take_damage(roundi(attack_damage * crit_multiplier) if crit else attack_damage, dir, crit)
+		_recover_stars(1 if enemy.alive else 2)
+		if has_ability("hoja_ardiente") and enemy.alive:
 			Burn.ignite(enemy)
 
 
