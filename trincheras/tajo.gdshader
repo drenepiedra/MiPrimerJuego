@@ -25,7 +25,7 @@ void fragment() {
 	float tail = mix(-1.6, 1.2, smoothstep(0.30, 1.0, progress));
 	float k = (a - tail) / max(head - tail, 0.01);
 	float along = clamp(k, 0.0, 1.0);
-	float wide = 17.0 * pow(along, 0.8) * smoothstep(1.0, 0.86, along) * (1.0 - 0.6 * progress);
+	float wide = 17.0 * pow(along, 0.8) * (1.0 - smoothstep(0.86, 1.0, along)) * (1.0 - 0.6 * progress);
 	float depth = radius - r;
 	float inside = step(0.0, k) * step(k, 1.0) * step(0.0, depth) * step(depth, wide);
 	// Se deshace por la cola.

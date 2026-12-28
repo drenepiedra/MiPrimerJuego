@@ -29,6 +29,7 @@ func setup(main, player) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	visibility_changed.connect(func() -> void: _shown = _player.health)
 
 
 func _process(delta: float) -> void:

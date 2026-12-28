@@ -44,6 +44,17 @@ func _ready() -> void:
 	check(foes[0].health == before - player.attack_damage, "el daño no cambia")
 	check(Engine.time_scale < 0.1, "el golpe se detiene un instante")
 	await wait(0.03)
+	check(Engine.time_scale < 0.1, "y sigue detenido unos fotogramas despues")
+	# Golpe dado desde la fisica, como el de un enemigo al jugador.
+	await wait(0.3)
+	await get_tree().physics_frame
+	var began := Time.get_ticks_msec()
+	main.impact.stop(0.1)
+	while Engine.time_scale < 0.1:
+		await get_tree().process_frame
+	check(Time.get_ticks_msec() - began >= 70, "la pausa dura lo que se pide (%d ms)" % (Time.get_ticks_msec() - began))
+	foes[0].take_damage(1, Vector2.LEFT)
+	await wait(0.03)
 	foes[0].take_damage(1, Vector2.LEFT)
 	await wait(0.3)
 	check(Engine.time_scale == 1.0, "dos golpes seguidos y el tiempo vuelve a 1")
@@ -62,7 +73,10 @@ func _ready() -> void:
 	check(Engine.time_scale == 1.0 and main.impact.active == null, "al salir en pleno golpe todo queda apagado")
 	check(main.hud.floor_label.visible and main.hud._bar.visible and player.sprite.material == null, "y vuelve el marcador de siempre")
 	await wait(0.2)
-	main.impact.enabled = true
+	check(main.camera.offset == Vector2.ZERO, "sin restos de sacudida en la sala siguiente")
+	player.health = 40
+	main._enter_room("trincheras", Vector2(1880, 455))
+	check(main.hud._compact._shown == 40, "la vida perdida en otra sala no se pinta como un golpe nuevo")
 	main.impact.stop(1.0)
 	main.queue_free()
 	await wait(0.1)

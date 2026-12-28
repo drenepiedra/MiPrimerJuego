@@ -30,6 +30,8 @@ var enabled := false:
 		if not value:
 			_restore()
 			trauma = 0.0
+			_kick = Vector2.ZERO
+			_flashes.clear()
 			if camera:
 				camera.offset = Vector2.ZERO
 
@@ -38,6 +40,8 @@ var _kick := Vector2.ZERO
 var _left := 0.0  # segundos reales que quedan de pausa
 var _stopped := false
 var _before := 1.0
+var _scale := 1.0  # velocidad con la que se mide el proximo delta
+var _flashes := {}  # material -> tween que le quita el blanco
 var _clock := 0.0
 var _swing := 1.0
 var _player_light: Sprite2D
@@ -55,11 +59,14 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	# En tiempo real: la pausa del golpe no frena ni su propio final ni la sacudida.
-	var dt := delta / maxf(Engine.time_scale, 0.001)
+	# delta se calculo con la velocidad que habia al empezar el fotograma, no con la
+	# que haya puesto un golpe a mitad de el.
+	var dt := delta / maxf(_scale, 0.001)
 	if _left > 0.0:
 		_left -= dt
 		if _left <= 0.0:
 			_restore()
+	_scale = Engine.time_scale
 	if trauma <= 0.0 and _kick == Vector2.ZERO:
 		return
 	trauma = maxf(0.0, trauma - SHAKE_FADE * dt)
@@ -141,7 +148,10 @@ func _whiten(enemy: Node2D) -> void:
 		mat.shader = OUTLINE
 		sprite.material = mat
 	mat.set_shader_parameter("white", 1.0)
+	if _flashes.has(mat) and _flashes[mat].is_valid():
+		_flashes[mat].kill()
 	var tween := sprite.create_tween()
+	_flashes[mat] = tween
 	tween.tween_interval(WHITE_TIME)
 	tween.tween_callback(func() -> void: mat.set_shader_parameter("white", 0.0))
 
