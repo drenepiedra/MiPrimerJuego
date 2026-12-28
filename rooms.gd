@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Las salas del mundo: medidas, salidas, escenario, enemigos y textos.
@@ -53,7 +54,7 @@ const FIELD := {
 		]}],
 	},
 	"trincheras": {
-		"title": "Las Trincheras", "size": Vector2(2000, 900), "map": Rect2(28, 16, 17, 8),
+		"title": "Las Trincheras", "ground": "lily", "size": Vector2(2000, 900), "map": Rect2(28, 16, 17, 8),
 		"exits": [
 			{"side": "e", "at": 450.0, "to": "puerta"}, {"side": "w", "at": 450.0, "to": "santuario"},
 			{"side": "n", "at": 700.0, "to": "colina"}, {"side": "s", "at": 1200.0, "to": "carros"},
