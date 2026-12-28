@@ -62,12 +62,16 @@ const BELOW := 72.0  # tierra de mas por abajo, para que la barra del jefe no ta
 const USE_RANGE := 90.0
 const HOOK_MIN := 110.0
 const HOOK_RANGE := 500.0
+const Ambiente := preload("res://mundo/trincheras/ambiente.tscn")
+const WATER_SHADER := preload("res://mundo/trincheras/agua.gdshader")
+const Impacto := preload("res://mundo/trincheras/impacto.gd")
 const HOOK_LAND := 52.0  # a que distancia del poste se queda
 const COVERS := ["crate", "crate", "barricade", "cart"]
 
 var room_id := ""
 var room: Dictionary
 var camera: Camera2D
+var impact: Impacto
 
 var _room_root: Node2D
 var _animated: Array = []      # [sprite, fotogramas, por segundo, desfase, primer fotograma]
@@ -86,6 +90,8 @@ var _prompt: Label
 var _hook_mark: Sprite2D
 var _chain: Node2D
 var _hook_btn: CircleButton
+var _column: Control
+var _vignette: TextureRect
 var _time := 0.0
 
 
@@ -108,8 +114,12 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 7.0
 	player.add_child(camera)
 	camera.make_current()
+	impact = Impacto.new()
+	impact.camera = camera
+	impact.player = player
+	add_child(impact)
 
-	_add_vignette(0.6)
+	_vignette = _add_vignette(0.6)
 	_build_target_marker()
 	_build_world_ui()
 	player.health_changed.connect(hud.set_health)
@@ -214,6 +224,7 @@ func _build_world_ui() -> void:
 
 	# Los botones del mundo van a la izquierda, bajo la vida: a la derecha no caben mas.
 	var column := HBoxContainer.new()
+	_column = column
 	column.position = Vector2(22, 144)
 	column.add_theme_constant_override("separation", 6)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -291,7 +302,10 @@ func _enter_room(id: String, at: Vector2) -> void:
 	_build_exits()
 	_build_scenery()
 	_place_cover()
-	_plant()
+	if _ground() == "lily":
+		_build_ambience()
+	else:
+		_plant()
 	_spawn_room_enemies()
 	_build_lost_coins()
 	if _is_village():
@@ -307,6 +321,12 @@ func _enter_room(id: String, at: Vector2) -> void:
 	camera.limit_right = int(Arena.size.x)
 	camera.limit_bottom = int(Arena.size.y + BELOW)
 	camera.reset_smoothing()
+
+	# Sala de muestra del estilo nuevo: golpes con peso y marcador recogido.
+	impact.enabled = _ground() == "lily"
+	hud.set_compact(impact.enabled)
+	_column.visible = not impact.enabled
+	_vignette.modulate.a = 0.3 if impact.enabled else 0.6
 
 	hud.floor_label.text = room["title"]
 	hud.set_health(player.health, player.max_health)
@@ -439,6 +459,11 @@ func _open_pit(area: Rect2) -> void:
 	_room_root.add_child(dark)
 	if _ground() == "forge":
 		_pour_lava(area)
+	elif _ground() == "lily":
+		dark.material = ShaderMaterial.new()
+		dark.material.shader = WATER_SHADER
+		dark.material.set_shader_parameter("size", area.size)
+		_add_glow(area.get_center(), Color(0.2, 0.9, 0.85, 0.16), maxf(area.size.x, area.size.y) / 26.0, 1).reparent(_room_root, false)
 	else:
 		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -22).modulate = look[1]
 
@@ -455,6 +480,16 @@ func _pour_lava(area: Rect2) -> void:
 		var glow := _add_glow(at, Color(1.0, 0.42, 0.12, 0.32), minf(area.size.x, area.size.y) / 20.0 + 3.0, 1)
 		glow.reparent(_room_root, false)
 		_flames.append([glow, glow.modulate.a, at.x * 0.02 + at.y * 0.05])
+
+
+# Flores, luna y siluetas de la sala de los lirios (trincheras/ambiente.tscn).
+func _build_ambience() -> void:
+	var ambience := Ambiente.instantiate()
+	ambience.sala = room_id
+	ambience.obstacles = _obstacles.duplicate()
+	for usable in _usables:
+		ambience.obstacles.append(Rect2(usable["at"], Vector2.ZERO).grow(30.0))
+	_room_root.add_child(ambience)
 
 
 func _bank_piece(side: String, start: float, end: float) -> void:

@@ -9,10 +9,10 @@ extends RefCounted
 const DIR := "res://assets/world/zonas/"
 const LAVA_TEX := preload("res://assets/world/zonas/lava.png")
 const LAVA_SHADER := preload("res://mundo/objetos/lava.gdshader")
-const BANKS := {"silk": preload("res://assets/world/bank_silk.png"), "forge": preload("res://assets/world/bank_forge.png"), "snow": preload("res://assets/world/bank_snow.png")}
-const RIMS := {"silk": preload("res://assets/world/rim_silk.png"), "forge": preload("res://assets/world/rim_forge.png"), "snow": preload("res://assets/world/rim_snow.png")}
+const BANKS := {"lily": preload("res://assets/world/bank_lily.png"), "silk": preload("res://assets/world/bank_silk.png"), "forge": preload("res://assets/world/bank_forge.png"), "snow": preload("res://assets/world/bank_snow.png")}
+const RIMS := {"lily": preload("res://assets/world/rim_lily.png"), "silk": preload("res://assets/world/rim_silk.png"), "forge": preload("res://assets/world/rim_forge.png"), "snow": preload("res://assets/world/rim_snow.png")}
 # Fondo de las grietas: color liso y tono del dibujo. El borde va en el suelo de la sala.
-const PITS := {"silk": [Color8(5, 12, 14), Color(0.55, 0.95, 0.85)], "forge": [Color8(30, 10, 14), Color.WHITE], "snow": [Color8(10, 22, 52), Color(0.75, 1.5, 2.3)]}
+const PITS := {"lily": [Color8(12, 38, 66), Color.WHITE], "silk": [Color8(5, 12, 14), Color(0.55, 0.95, 0.85)], "forge": [Color8(30, 10, 14), Color.WHITE], "snow": [Color8(10, 22, 52), Color(0.75, 1.5, 2.3)]}
 const PLANTS_TEX := preload("res://assets/world/zonas/plants.png")
 const PLANT_ROWS := 9
 const PLANTS := {"silk": [0, 0, 0, 1, 1, 2], "forge": [3, 3, 4, 5], "snow": [6, 6, 7, 7, 8]}
@@ -54,6 +54,10 @@ const PROPS := {
 # Motas en el aire de cada suelo: [cuantas por superficie, vida, hacia donde,
 # velocidades, tamaños, color, opacidad].
 const AIR := {
+	"lily": [
+		[30000.0, 8.0, Vector2(-1.0, 0.45), 18.0, 46.0, 3.0, 4.0, Color(0.96, 0.26, 0.32), 0.95],
+		[42000.0, 5.0, Vector2(0.4, -1.0), 4.0, 14.0, 2.0, 3.0, Color(0.62, 1.0, 0.9), 0.95],
+	],
 	"silk": [
 		[30000.0, 8.0, Vector2(0.6, -0.15), 5.0, 18.0, 2.0, 3.0, Color(0.9, 0.95, 1.0), 0.6],
 		[60000.0, 5.0, Vector2(-0.4, -1.0), 4.0, 14.0, 2.0, 3.0, Color(0.5, 1.0, 0.78), 0.95],

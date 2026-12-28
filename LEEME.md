@@ -174,31 +174,44 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
 
 ## Estructura
 
-- `start_menu.tscn` / `start_menu.gd`: portada (samurái ante un campo de batalla) y ajustes.
-- `main.tscn` / `main.gd`: escena principal; la arena, muros y puerta se construyen en código.
-- `overworld.tscn` / `overworld.gd`: el mundo fuera de la torre; hereda de `main.gd`.
-- `rooms.gd`: las salas (medidas, salidas, escenario, enemigos y piedras grabadas). `world_texts.gd`: diálogos y recuerdos.
-- `arena.gd`: tamaño de la sala en la que se juega.
-- `field_enemy.gd`: lancero, arquero, cuervo y capitán. `portaestandarte.gd` y `war_banner.gd`: el jefe del Campo y sus estandartes.
-- `aim_line.gd`, `spear_trap.gd`, `cracked_wall.gd`: avisos de ataque, trampas y muro secreto.
-- `dialogue.gd` / `map_screen.gd`: cuadro de texto y mapa. Los dibujos del mapa salen de `tools/make_world_map.gd` (volver a ejecutarlo si cambia el campo "map" de una sala).
-- `relics.gd` / `banner_puzzle.gd`: objetos de la historia y armado de la Primera Bandera. Sus dibujos salen de `tools/pixel/primera_bandera.js`.
-- `catalog.gd`: lista de poderes, mejoras y objetos con sus precios e iconos.
-- `shop.tscn` / `shop.gd`: panel de la tienda.
-- `action_bar.gd` / `circle_button.gd`: columna de botones redondos de la derecha.
-- `powers.gd` / `power_fx.gd`: poderes del jugador y sus efectos visuales.
-- `pickup.tscn` / `pickup.gd`: monedas y pociones.
-- `projectile.tscn` / `projectile.gd`: shuriken del jugador y orbes enemigos de colores (violeta, verde, azul y fuego; las bolas de fuego ondulan).
-- `hazard.tscn` / `hazard.gd`: efectos de los jefes: charcos tóxicos, erupciones de fuego y de cristal, portales, espadas de luz y tajos de guadaña.
-- `boss_scythe.gd`: guadaña que lanza el Esqueleto y vuelve a su mano.
-- `player.tscn` / `player.gd`: samurái (4 direcciones, tajo de katana y lanzar shuriken), armas, mejoras y vida.
-- `dash_ghost.gdshader`: color de la estela del dash.
-- `enemy.tscn` / `enemy.gd`: enemigos normales (cieno ácido, trasgo cuchillero, cultista arcano y murciélago sombrío) y los 6 jefes con sus patrones de ataque.
-- `hud.gd`: piso, monedas, vida, arma, objetivo, barra de jefe y guardado.
-- `game_state.gd` (autoload **GameState**): partida guardada y acciones de input.
-- `audio_manager.gd` (autoload **Audio**): música, efectos y volúmenes.
-- `tools/`: generadores de assets (cenital, slime, drops, suelo, pared y audio).
-- `tests/`: pruebas automáticas y capturas.
+Cada carpeta junta las escenas (`.tscn`) y los scripts (`.gd`) de un mismo tema:
+
+| Carpeta | Qué hay | Para verlo en la vista 2D, abrir |
+| --- | --- | --- |
+| `inicio/` | Portada y ajustes | `start_menu.tscn` |
+| `mundo/salas/` | Las 22 salas, por zona: `campo`, `bosque`, `forjas` y `cumbres` | cualquiera, por ejemplo `campo/aldea.tscn` |
+| `mundo/piezas/` | Lo que se coloca en una sala: escenario, enemigos, salidas, cofres... | se arrastran a una sala |
+| `mundo/` | `overworld`: construye y mueve la partida fuera de la torre (hereda de `torre/main.gd`) | `overworld.tscn` |
+| `mundo/datos/` | Lista de salas, caminos, fichas del escenario, diálogos y objetos de la historia | |
+| `mundo/objetos/` | Lo que funciona dentro de una sala: trampas, telarañas, muro secreto, monedas, puzle de la bandera | `pickup.tscn` |
+| `mundo/trincheras/` | Estilo nuevo de la sala de los lirios: ambiente, golpes y marcador | `ambiente.tscn` |
+| `torre/` | La torre por pisos y su arena | `main.tscn`, `arena.tscn` |
+| `jugador/` | Samurái, armas y poderes | `player.tscn` |
+| `enemigos/` | Enemigos de la torre, del Campo y de las zonas | `galeria.tscn` (todos juntos) |
+| `enemigos/jefes/` | Jefes del mundo y sus ataques. Los 6 de la torre están en `enemy.gd` | cada jefe |
+| `efectos/` | Disparos, peligros de los jefes y efectos de golpe | `projectile.tscn` |
+| `interfaz/` | Marcador, botones, tienda, diálogos y mapa | `hud.tscn`, `shop.tscn`, `dialogue.tscn` |
+| `sistema/` | Partida guardada (`GameState`) y sonido (`Audio`) | |
+| `assets/` | Dibujos, música y letra | |
+| `tools/` | Generadores de los dibujos y sonidos | |
+| `tests/` | Pruebas automáticas y capturas | |
+
+### Cambiar una sala en Godot
+
+1. Abre su escena en `mundo/salas/` y pulsa **2D**. Con una pieza elegida, **F** la centra.
+2. Mueve, duplica (Ctrl+D) o borra piezas. Lo que cambies y guardes es lo que sale en el juego.
+3. En el Inspector, `Dibujo` o `Tipo` cambian de qué pieza se trata. Para añadir otra,
+   arrastra su escena desde `mundo/piezas/` a la sala.
+4. **F6** juega solo esa sala, sin tocar la partida guardada.
+
+- Las cajas al azar, las matas de hierba y las luces solo salen al jugar.
+- Las salidas se pegan solas al borde. Si mueves una salida, un barranco, un muro o el hielo, hay que
+  volver a pintar el suelo, que lleva dibujados los caminos: `tools/make_room_grounds.gd`
+  (los caminos están en `mundo/datos/ground_plan.gd` y `zone_rooms.gd`).
+- Para una sala nueva, sigue los pasos del principio de `mundo/datos/rooms.gd`.
+- El mapa (M) y el puzle de la bandera se dibujan por código: no tienen escena.
+- Si al abrir Godot tras un cambio de carpetas salen errores de archivos que no encuentra, ciérralo, borra
+  `.godot/uid_cache.bin` y vuelve a abrir.
 
 ## Ejecutar pruebas
 
@@ -216,6 +229,7 @@ godot --headless --path . res://tests/powers_check.tscn
 godot --headless --path . res://tests/dash_check.tscn
 godot --headless --path . res://tests/world_check.tscn
 godot --headless --path . res://tests/lock_check.tscn
+godot --headless --path . res://tests/scenes_check.tscn
 ```
 
 Capturas (sin `--headless`):
@@ -253,7 +267,7 @@ godot --headless --path . --script res://tools/make_shop_icons.gd
 godot --headless --path . --script res://tools/make_village.gd
 # Hana, Tobei y la gata -> assets/characters/aldea/
 godot --headless --path . --script res://tools/make_villagers.gd
-# Suelo de cada sala del mundo -> assets/world/grounds/<sala>.png. Repetir si en rooms.gd
+# Suelo de cada sala del mundo -> assets/world/grounds/<sala>.png. Repetir si en una sala
 # cambian las salidas, los pozos, los muros o el escenario (los caminos: ground_plan.gd)
 godot --headless --path . --script res://tools/make_room_grounds.gd
 

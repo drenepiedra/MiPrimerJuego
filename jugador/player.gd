@@ -35,6 +35,7 @@ const Fx := preload("res://efectos/fx.gd")
 const Arena := preload("res://torre/arena.gd")
 const PROJECTILE := preload("res://efectos/projectile.tscn")
 const Powers := preload("res://jugador/powers.gd")
+const Impacto := preload("res://mundo/trincheras/impacto.gd")
 const GHOST_SHADER := preload("res://jugador/dash_ghost.gdshader")
 
 var speed := SPEED
@@ -338,6 +339,8 @@ func _attack() -> void:
 	Audio.play_sfx("attack", randf_range(0.92, 1.08))
 
 	if with_sword:
+		if Impacto.active:
+			Impacto.active.slash(aim, attack_range)
 		_hit_enemies(aim)
 	else:
 		_throw_aim = aim
@@ -411,6 +414,8 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	Audio.play_sfx("hit", randf_range(0.95, 1.05))
 	Fx.spawn(get_parent(), "hurt", global_position + Vector2(0, -8), _knockback.angle(), 1.2)
 	_flash()
+	if Impacto.active:
+		Impacto.active.hurt(_knockback.normalized())
 	if health <= 0:
 		die()
 

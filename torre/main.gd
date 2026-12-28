@@ -136,7 +136,7 @@ func _add_glow(pos: Vector2, color: Color, glow_scale: float, z: int = 1) -> Spr
 	return gl
 
 
-func _add_vignette(strength := 1.0) -> void:
+func _add_vignette(strength := 1.0) -> TextureRect:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -148,6 +148,7 @@ func _add_vignette(strength := 1.0) -> void:
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(tr)
+	return tr
 
 
 func _collider(rect: Rect2, parent: Node = world) -> StaticBody2D:
