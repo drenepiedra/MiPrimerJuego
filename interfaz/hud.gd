@@ -1,7 +1,5 @@
 extends CanvasLayer
 
-const ActionBar := preload("res://interfaz/action_bar.gd")
-
 var _message_token := 0
 
 @onready var floor_label: Label = $Root/FloorLabel
@@ -14,31 +12,17 @@ var _message_token := 0
 @onready var boss_box: Control = $Root/BossBox
 @onready var boss_name: Label = $Root/BossBox/BossName
 @onready var boss_fill: ColorRect = $Root/BossBox/BossBarBG/BossBarFill
-
-var save_label: Label
-var weapon_label: Label
-var fade: ColorRect
+@onready var save_label: Label = $Root/SaveLabel
+@onready var weapon_label: Label = $Root/WeaponLabel
+@onready var fade: ColorRect = $Root/Fade
 
 
 func _ready() -> void:
-	# Nodos opcionales: si una version vieja de la escena no los trae,
-	# se crean para que el HUD nunca reviente.
-	save_label = get_node_or_null("Root/SaveLabel") as Label
-	weapon_label = get_node_or_null("Root/WeaponLabel") as Label
-	fade = get_node_or_null("Root/Fade") as ColorRect
-	if fade == null:
-		fade = ColorRect.new()
-		fade.color = Color(0, 0, 0, 0)
-		fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		$Root.add_child(fade)
+	fade.visible = true  # en la escena esta oculto: es negro y lo taparia todo
 
 
 func add_action_bar(main, player) -> void:
-	var bar := ActionBar.new()
-	$Root.add_child(bar)
-	$Root.move_child(bar, fade.get_index())  # el fundido a negro tapa los botones
-	bar.setup(main, player)
+	$Root/ActionBar.setup(main, player)
 
 
 func set_floor(number: int, boss_floor: bool) -> void:
@@ -63,8 +47,6 @@ func set_objective(text: String, color: Color) -> void:
 
 
 func set_weapon(weapon: String) -> void:
-	if weapon_label == null:
-		return
 	var name := "ESPADA" if weapon == "sword" else "SHURIKEN"
 	weapon_label.text = "ARMA: %s   [Q/X]" % name
 
@@ -103,8 +85,6 @@ func hide_message() -> void:
 
 
 func show_save() -> void:
-	if save_label == null:
-		return
 	save_label.visible = true
 	save_label.modulate.a = 1.0
 	var tween := create_tween()
@@ -114,8 +94,6 @@ func show_save() -> void:
 
 
 func fade_out(duration: float = 0.3) -> void:
-	if fade == null:
-		return
 	fade.visible = true
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 1.0, duration)
@@ -123,8 +101,6 @@ func fade_out(duration: float = 0.3) -> void:
 
 
 func fade_in(duration: float = 0.3) -> void:
-	if fade == null:
-		return
 	var tween := create_tween()
 	tween.tween_property(fade, "color:a", 0.0, duration)
 	await tween.finished

@@ -1,0 +1,409 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="2"]
+
+[node name="Galeria" type="Node2D"]
+
+[node name="Fondo" type="ColorRect" parent="."]
+offset_right = 1500.0
+offset_bottom = 1480.0
+color = Color(0.2, 0.18, 0.22, 1)
+
+[node name="LaTorre" type="Node2D" parent="."]
+position = Vector2(0, 0)
+
+[node name="Titulo" type="Label" parent="LaTorre"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "LA TORRE"
+
+[node name="Cieno" parent="LaTorre" instance=ExtResource("1")]
+position = Vector2(130, 170)
+tipo = "slime"
+
+[node name="NombreCieno" type="Label" parent="LaTorre"]
+offset_left = 20.0
+offset_top = 206.0
+offset_right = 240.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Cieno"
+horizontal_alignment = 1
+
+[node name="Trasgo" parent="LaTorre" instance=ExtResource("1")]
+position = Vector2(365, 170)
+tipo = "goblin"
+
+[node name="NombreTrasgo" type="Label" parent="LaTorre"]
+offset_left = 255.0
+offset_top = 206.0
+offset_right = 475.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Trasgo"
+horizontal_alignment = 1
+
+[node name="Cultista" parent="LaTorre" instance=ExtResource("1")]
+position = Vector2(600, 170)
+tipo = "mage"
+
+[node name="NombreCultista" type="Label" parent="LaTorre"]
+offset_left = 490.0
+offset_top = 206.0
+offset_right = 710.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Cultista"
+horizontal_alignment = 1
+
+[node name="Murciélago" parent="LaTorre" instance=ExtResource("1")]
+position = Vector2(835, 170)
+tipo = "bat"
+
+[node name="NombreMurciélago" type="Label" parent="LaTorre"]
+offset_left = 725.0
+offset_top = 206.0
+offset_right = 945.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Murciélago"
+horizontal_alignment = 1
+
+[node name="CampoDeLasBanderasRotas" type="Node2D" parent="."]
+position = Vector2(0, 250)
+
+[node name="Titulo" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "CAMPO DE LAS BANDERAS ROTAS"
+
+[node name="Ashigaru" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(130, 170)
+tipo = "ashigaru"
+
+[node name="NombreAshigaru" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 20.0
+offset_top = 206.0
+offset_right = 240.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Ashigaru"
+horizontal_alignment = 1
+
+[node name="Arquero" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(365, 170)
+tipo = "arquero"
+
+[node name="NombreArquero" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 255.0
+offset_top = 206.0
+offset_right = 475.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Arquero"
+horizontal_alignment = 1
+
+[node name="Cuervo" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(600, 170)
+tipo = "cuervo"
+
+[node name="NombreCuervo" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 490.0
+offset_top = 206.0
+offset_right = 710.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Cuervo"
+horizontal_alignment = 1
+
+[node name="Mastín" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(835, 170)
+tipo = "mastin"
+
+[node name="NombreMastín" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 725.0
+offset_top = 206.0
+offset_right = 945.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Mastín"
+horizontal_alignment = 1
+
+[node name="Ronin" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(1070, 170)
+tipo = "ronin"
+
+[node name="NombreRonin" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 960.0
+offset_top = 206.0
+offset_right = 1180.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Ronin"
+horizontal_alignment = 1
+
+[node name="Capitán" parent="CampoDeLasBanderasRotas" instance=ExtResource("1")]
+position = Vector2(1305, 170)
+tipo = "capitan"
+
+[node name="NombreCapitán" type="Label" parent="CampoDeLasBanderasRotas"]
+offset_left = 1195.0
+offset_top = 206.0
+offset_right = 1415.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Capitán"
+horizontal_alignment = 1
+
+[node name="BosqueForjasYCumbres" type="Node2D" parent="."]
+position = Vector2(0, 500)
+
+[node name="Titulo" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "BOSQUE, FORJAS Y CUMBRES"
+
+[node name="Araña" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(130, 170)
+tipo = "arana"
+
+[node name="NombreAraña" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 20.0
+offset_top = 206.0
+offset_right = 240.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Araña"
+horizontal_alignment = 1
+
+[node name="Marioneta" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(365, 170)
+tipo = "marioneta"
+
+[node name="NombreMarioneta" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 255.0
+offset_top = 206.0
+offset_right = 475.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Marioneta"
+horizontal_alignment = 1
+
+[node name="Ascua" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(600, 170)
+tipo = "ascua"
+
+[node name="NombreAscua" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 490.0
+offset_top = 206.0
+offset_right = 710.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Ascua"
+horizontal_alignment = 1
+
+[node name="Herrero" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(835, 170)
+tipo = "herrero"
+
+[node name="NombreHerrero" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 725.0
+offset_top = 206.0
+offset_right = 945.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Herrero"
+horizontal_alignment = 1
+
+[node name="Yuki" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(1070, 170)
+tipo = "yuki"
+
+[node name="NombreYuki" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 960.0
+offset_top = 206.0
+offset_right = 1180.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Yuki"
+horizontal_alignment = 1
+
+[node name="Guardia" parent="BosqueForjasYCumbres" instance=ExtResource("1")]
+position = Vector2(1305, 170)
+tipo = "guardia"
+
+[node name="NombreGuardia" type="Label" parent="BosqueForjasYCumbres"]
+offset_left = 1195.0
+offset_top = 206.0
+offset_right = 1415.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 18
+text = "Guardia"
+horizontal_alignment = 1
+
+[node name="JefesDeLaTorre" type="Node2D" parent="."]
+position = Vector2(0, 750)
+
+[node name="Titulo" type="Label" parent="JefesDeLaTorre"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "JEFES DE LA TORRE"
+
+[node name="EspectroArcano" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(130, 260)
+tipo = "boss_espectro"
+
+[node name="NombreEspectroArcano" type="Label" parent="JefesDeLaTorre"]
+offset_left = 20.0
+offset_top = 296.0
+offset_right = 240.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Espectro Arcano"
+horizontal_alignment = 1
+
+[node name="BestiaVoraz" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(365, 260)
+tipo = "boss_bestia"
+
+[node name="NombreBestiaVoraz" type="Label" parent="JefesDeLaTorre"]
+offset_left = 255.0
+offset_top = 296.0
+offset_right = 475.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Bestia Voraz"
+horizontal_alignment = 1
+
+[node name="LunaMaldita" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(600, 260)
+tipo = "boss_luna"
+
+[node name="NombreLunaMaldita" type="Label" parent="JefesDeLaTorre"]
+offset_left = 490.0
+offset_top = 296.0
+offset_right = 710.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Luna Maldita"
+horizontal_alignment = 1
+
+[node name="EsqueletoEspectral" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(835, 260)
+tipo = "boss_esqueleto"
+
+[node name="NombreEsqueletoEspectral" type="Label" parent="JefesDeLaTorre"]
+offset_left = 725.0
+offset_top = 296.0
+offset_right = 945.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Esqueleto Espectral"
+horizontal_alignment = 1
+
+[node name="ÁngelCelestial" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(1070, 260)
+tipo = "boss_angel"
+
+[node name="NombreÁngelCelestial" type="Label" parent="JefesDeLaTorre"]
+offset_left = 960.0
+offset_top = 296.0
+offset_right = 1180.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Ángel Celestial"
+horizontal_alignment = 1
+
+[node name="GólemCristalino" parent="JefesDeLaTorre" instance=ExtResource("1")]
+position = Vector2(1305, 260)
+tipo = "boss_golem"
+
+[node name="NombreGólemCristalino" type="Label" parent="JefesDeLaTorre"]
+offset_left = 1195.0
+offset_top = 296.0
+offset_right = 1415.0
+offset_bottom = 322.0
+theme_override_font_sizes/font_size = 18
+text = "Gólem Cristalino"
+horizontal_alignment = 1
+
+[node name="JefesDelMundo" type="Node2D" parent="."]
+position = Vector2(0, 1090)
+
+[node name="Titulo" type="Label" parent="JefesDelMundo"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
+theme_override_font_sizes/font_size = 26
+text = "JEFES DEL MUNDO"
+
+[node name="ElPortaestandarte" parent="JefesDelMundo" instance=ExtResource("2")]
+position = Vector2(170, 310)
+tipo = "portaestandarte"
+
+[node name="NombreElPortaestandarte" type="Label" parent="JefesDelMundo"]
+offset_left = 60.0
+offset_top = 346.0
+offset_right = 280.0
+offset_bottom = 372.0
+theme_override_font_sizes/font_size = 18
+text = "El Portaestandarte"
+horizontal_alignment = 1
+
+[node name="MadredeSeda" parent="JefesDelMundo" instance=ExtResource("2")]
+position = Vector2(520, 310)
+tipo = "madre_seda"
+
+[node name="NombreMadredeSeda" type="Label" parent="JefesDelMundo"]
+offset_left = 410.0
+offset_top = 346.0
+offset_right = 630.0
+offset_bottom = 372.0
+theme_override_font_sizes/font_size = 18
+text = "Madre de Seda"
+horizontal_alignment = 1
+
+[node name="MaestrodelYunque" parent="JefesDelMundo" instance=ExtResource("2")]
+position = Vector2(870, 310)
+tipo = "maestro_yunque"
+
+[node name="NombreMaestrodelYunque" type="Label" parent="JefesDelMundo"]
+offset_left = 760.0
+offset_top = 346.0
+offset_right = 980.0
+offset_bottom = 372.0
+theme_override_font_sizes/font_size = 18
+text = "Maestro del Yunque"
+horizontal_alignment = 1
+
+[node name="DamadeNieve" parent="JefesDelMundo" instance=ExtResource("2")]
+position = Vector2(1220, 310)
+tipo = "dama_nieve"
+
+[node name="NombreDamadeNieve" type="Label" parent="JefesDelMundo"]
+offset_left = 1110.0
+offset_top = 346.0
+offset_right = 1330.0
+offset_bottom = 372.0
+theme_override_font_sizes/font_size = 18
+text = "Dama de Nieve"
+horizontal_alignment = 1

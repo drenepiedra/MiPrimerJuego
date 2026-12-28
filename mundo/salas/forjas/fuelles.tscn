@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_s5rdl"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_j75a0"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_3owv5"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_sq2ls"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_ixu5j"]
+
+[node name="Fuelles" type="Node2D" unique_id=192519712]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_s5rdl")
+titulo = "Altar de los Fuelles"
+suelo = "forge"
+en_el_mapa = Rect2(2, 23, 13, 8)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1869207188]
+y_sort_enabled = true
+
+[node name="AFundicion" parent="Salidas" unique_id=1897154357 instance=ExtResource("2_j75a0")]
+position = Vector2(1280, 390)
+lado = "este"
+lleva_a = "fundicion"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1183105401]
+y_sort_enabled = true
+
+[node name="Bellows" parent="Escenario" unique_id=1693426493 instance=ExtResource("3_3owv5")]
+position = Vector2(330, 300)
+dibujo = "bellows"
+
+[node name="Bellows2" parent="Escenario" unique_id=1414035101 instance=ExtResource("3_3owv5")]
+position = Vector2(800, 300)
+dibujo = "bellows"
+espejo = true
+
+[node name="Crucible" parent="Escenario" unique_id=2052040813 instance=ExtResource("3_3owv5")]
+position = Vector2(420, 240)
+dibujo = "crucible"
+
+[node name="Crucible2" parent="Escenario" unique_id=281284496 instance=ExtResource("3_3owv5")]
+position = Vector2(700, 240)
+dibujo = "crucible"
+
+[node name="Basalt" parent="Escenario" unique_id=1284151430 instance=ExtResource("3_3owv5")]
+position = Vector2(220, 560)
+dibujo = "basalt"
+
+[node name="Basalt2" parent="Escenario" unique_id=1618646833 instance=ExtResource("3_3owv5")]
+position = Vector2(1040, 240)
+dibujo = "basalt"
+espejo = true
+
+[node name="Anvil" parent="Escenario" unique_id=300715184 instance=ExtResource("3_3owv5")]
+position = Vector2(360, 560)
+dibujo = "anvil"
+
+[node name="MineCart" parent="Escenario" unique_id=1329264394 instance=ExtResource("3_3owv5")]
+position = Vector2(800, 580)
+dibujo = "mine_cart"
+
+[node name="SwordGrave" parent="Escenario" unique_id=1467201999 instance=ExtResource("3_3owv5")]
+position = Vector2(200, 300)
+dibujo = "sword_grave"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1616461588]
+y_sort_enabled = true
+
+[node name="Santuario" parent="Interactivo" unique_id=2027729539 instance=ExtResource("4_sq2ls")]
+position = Vector2(560, 380)
+
+[node name="Lectura" parent="Interactivo" unique_id=950585552 instance=ExtResource("5_ixu5j")]
+position = Vector2(960, 540)
+titulo = "LÁPIDA DE HIERRO COLADO"
+paginas = PackedStringArray("«Al Maestro le dijeron que sus espadas eran para defender la aldea. Contó las que volvieron: ninguna.»")

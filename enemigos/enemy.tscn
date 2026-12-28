@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://enemigos/enemy.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://assets/generated/slime_frames.tres" id="9_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
 size = Vector2(32, 40)
@@ -16,6 +17,8 @@ shape = SubResource("RectangleShape2D_enemy")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
+sprite_frames = ExtResource("9_frames")
+animation = &"idle"
 
 [node name="HealthBG" type="ColorRect" parent="."]
 z_index = 5

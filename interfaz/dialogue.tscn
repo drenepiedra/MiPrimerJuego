@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/dialogue.gd" id="1_mft6e"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_8obx5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eqn5o"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.07, 0.045, 0.08, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.82, 0.58, 0.28, 1)
+anti_aliasing = false
+
+[node name="Dialogue" type="CanvasLayer" unique_id=508390072]
+process_mode = 3
+layer = 18
+script = ExtResource("1_mft6e")
+
+[node name="Root" type="Control" parent="." unique_id=1644731312]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_8obx5")
+
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=1736021247]
+custom_minimum_size = Vector2(880, 160)
+layout_mode = 0
+offset_left = 200.0
+offset_top = 520.0
+offset_right = 200.0
+offset_bottom = 520.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_eqn5o")
+
+[node name="Columna" type="VBoxContainer" parent="Root/Panel" unique_id=53825963]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Quien" type="Label" parent="Root/Panel/Columna" unique_id=1441099080]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.36, 1)
+theme_override_font_sizes/font_size = 20
+text = "HANA, LA FAROLERA"
+
+[node name="Texto" type="Label" parent="Root/Panel/Columna" unique_id=2092501140]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.96, 0.91, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "Aquí sale lo que dice cada personaje."
+autowrap_mode = 3
+
+[node name="Seguir" type="Label" parent="Root/Panel/Columna" unique_id=852685450]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.62, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SEGUIR  [F/A]"
+horizontal_alignment = 2

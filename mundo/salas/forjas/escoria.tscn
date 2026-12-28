@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_kl10s"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_kloqm"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_kn5ym"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/peligro.tscn" id="4_jyr6i"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_mx30m"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="6_bvnkf"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="7_d4hyq"]
+
+[node name="Escoria" type="Node2D" unique_id=126283748]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_kl10s")
+titulo = "Camino de Escoria"
+suelo = "forge"
+medida = Vector2(1700, 850)
+cajas_al_azar = 2
+en_el_mapa = Rect2(4, 4, 18, 10)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=1179692416]
+y_sort_enabled = true
+
+[node name="Barranco" parent="Huecos" unique_id=1595266542 instance=ExtResource("2_kloqm")]
+offset_left = 500.0
+offset_top = 190.0
+offset_right = 830.0
+offset_bottom = 310.0
+
+[node name="Barranco2" parent="Huecos" unique_id=2025299664 instance=ExtResource("2_kloqm")]
+offset_left = 620.0
+offset_top = 580.0
+offset_right = 920.0
+offset_bottom = 710.0
+
+[node name="Barranco3" parent="Huecos" unique_id=281510085 instance=ExtResource("2_kloqm")]
+offset_left = 1370.0
+offset_top = 420.0
+offset_right = 1520.0
+offset_bottom = 640.0
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1607168484]
+y_sort_enabled = true
+
+[node name="AAldea" parent="Salidas" unique_id=50675664 instance=ExtResource("3_kn5ym")]
+position = Vector2(0, 430)
+lleva_a = "aldea"
+
+[node name="AFundicion" parent="Salidas" unique_id=1015744575 instance=ExtResource("3_kn5ym")]
+position = Vector2(1150, 850)
+lado = "sur"
+lleva_a = "fundicion"
+
+[node name="Peligros" type="Node2D" parent="." unique_id=80969698]
+y_sort_enabled = true
+
+[node name="Grieta" parent="Peligros" unique_id=1994018630 instance=ExtResource("4_jyr6i")]
+position = Vector2(470, 450)
+tipo = "grieta de fuego"
+
+[node name="Grieta2" parent="Peligros" unique_id=502283691 instance=ExtResource("4_jyr6i")]
+position = Vector2(760, 440)
+tipo = "grieta de fuego"
+
+[node name="Grieta3" parent="Peligros" unique_id=1572152481 instance=ExtResource("4_jyr6i")]
+position = Vector2(1020, 330)
+tipo = "grieta de fuego"
+
+[node name="Grieta4" parent="Peligros" unique_id=784931462 instance=ExtResource("4_jyr6i")]
+position = Vector2(1240, 560)
+tipo = "grieta de fuego"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=82919224]
+y_sort_enabled = true
+
+[node name="Furnace" parent="Escenario" unique_id=1360481880 instance=ExtResource("5_mx30m")]
+position = Vector2(1080, 230)
+dibujo = "furnace"
+
+[node name="Basalt" parent="Escenario" unique_id=1826720229 instance=ExtResource("5_mx30m")]
+position = Vector2(300, 250)
+dibujo = "basalt"
+
+[node name="Basalt2" parent="Escenario" unique_id=1501622489 instance=ExtResource("5_mx30m")]
+position = Vector2(390, 230)
+dibujo = "basalt"
+espejo = true
+
+[node name="GreatSword" parent="Escenario" unique_id=547393472 instance=ExtResource("5_mx30m")]
+position = Vector2(1400, 300)
+dibujo = "great_sword"
+
+[node name="Basalt3" parent="Escenario" unique_id=1092569793 instance=ExtResource("5_mx30m")]
+position = Vector2(1580, 290)
+dibujo = "basalt"
+espejo = true
+
+[node name="Basalt4" parent="Escenario" unique_id=1246415710 instance=ExtResource("5_mx30m")]
+position = Vector2(240, 740)
+dibujo = "basalt"
+espejo = true
+
+[node name="Basalt5" parent="Escenario" unique_id=851338350 instance=ExtResource("5_mx30m")]
+position = Vector2(480, 760)
+dibujo = "basalt"
+
+[node name="SwordGrave" parent="Escenario" unique_id=2101136394 instance=ExtResource("5_mx30m")]
+position = Vector2(1250, 300)
+dibujo = "sword_grave"
+
+[node name="MineCart" parent="Escenario" unique_id=1353833952 instance=ExtResource("5_mx30m")]
+position = Vector2(360, 640)
+dibujo = "mine_cart"
+
+[node name="Anvil" parent="Escenario" unique_id=1963477543 instance=ExtResource("5_mx30m")]
+position = Vector2(960, 480)
+dibujo = "anvil"
+
+[node name="Crucible" parent="Escenario" unique_id=1786309581 instance=ExtResource("5_mx30m")]
+position = Vector2(900, 240)
+dibujo = "crucible"
+
+[node name="Basalt6" parent="Escenario" unique_id=1033754390 instance=ExtResource("5_mx30m")]
+position = Vector2(1540, 760)
+dibujo = "basalt"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=2056846833]
+y_sort_enabled = true
+
+[node name="Lectura" parent="Interactivo" unique_id=353986006 instance=ExtResource("6_bvnkf")]
+position = Vector2(260, 360)
+dibujo = "sign"
+titulo = "PLACA DE HIERRO"
+paginas = PackedStringArray("«Aquí se forjaron las seis puertas y las seis llaves.»", "La séptima llave la pidió un consejero con la cara tapada. Pagó por adelantado.")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=1999210169]
+y_sort_enabled = true
+
+[node name="Ascua" parent="Enemigos" unique_id=1353883782 instance=ExtResource("7_d4hyq")]
+position = Vector2(640, 420)
+tipo = "ascua"
+
+[node name="Ascua2" parent="Enemigos" unique_id=1935832005 instance=ExtResource("7_d4hyq")]
+position = Vector2(880, 390)
+tipo = "ascua"
+
+[node name="Herrero" parent="Enemigos" unique_id=1243036948 instance=ExtResource("7_d4hyq")]
+position = Vector2(1120, 440)
+tipo = "herrero"
+
+[node name="Ascua3" parent="Enemigos" unique_id=2066971579 instance=ExtResource("7_d4hyq")]
+position = Vector2(1290, 420)
+tipo = "ascua"
+
+[node name="Ascua4" parent="Enemigos" unique_id=434935628 instance=ExtResource("7_d4hyq")]
+position = Vector2(1060, 660)
+tipo = "ascua"

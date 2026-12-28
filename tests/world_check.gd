@@ -118,11 +118,11 @@ func _ready() -> void:
 	main._enter_room("puerta", Vector2(1150, 390))
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.set_physics_process(false)
-	for prop in main.PROPS:
+	for prop in main.SceneryProps.PROPS:
 		var spot := Vector2(640, 400)
 		var s: Sprite2D = main._prop(prop, spot, 0, false, false)
 		var high: float = s.get_rect().size.y
-		player.global_position = spot + Vector2(0, -FEET_UP - main.PROPS[prop].get("base", Vector2.ZERO).y)
+		player.global_position = spot + Vector2(0, -FEET_UP - main.SceneryProps.PROPS[prop].get("base", Vector2.ZERO).y)
 		await wait(0.3)
 		if high >= 90.0 and prop != "mast":  # solo un palo, a un lado de su dibujo
 			check(s.self_modulate.a < 0.5, "%s se aclara al pasar por detras" % prop)
@@ -149,7 +149,7 @@ func _ready() -> void:
 	await press(KEY_F)
 	check(player.health == player.max_health, "descansar cura")
 	check(main.world_data["shrine"] == "santuario" and main._killed.is_empty(), "y fija el santuario")
-	check(main._animated.any(func(a: Array) -> bool: return a[0].texture == main.PROPS["shrine"]["tex"] and a[4] == 8), "que se enciende")
+	check(main._animated.any(func(a: Array) -> bool: return a[0].texture == main.SceneryProps.PROPS["shrine"]["tex"] and a[4] == 8), "que se enciende")
 
 	# Morir deja la mitad de las monedas donde se cayo.
 	main._enter_room("trincheras", Vector2(1880, 450))

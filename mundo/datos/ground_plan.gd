@@ -1,8 +1,9 @@
+@tool
 extends RefCounted
 
 # Por donde pasan los caminos de cada sala. Lo usan el dibujo del suelo
 # (tools/make_room_grounds.gd) y overworld.gd, para no plantar hierba encima.
-# Si cambian las salidas, los pozos o el escenario de una sala en rooms.gd,
+# Si cambian las salidas, los pozos o el escenario de una sala (mundo/salas/),
 # hay que repasar su camino y volver a generar los suelos.
 
 const Rooms := preload("res://mundo/datos/rooms.gd")

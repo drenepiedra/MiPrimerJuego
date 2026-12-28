@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_fjphq"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_0wpq6"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_vpaon"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_egjqv"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_tet62"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/reliquia.tscn" id="6_v5avr"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="7_ho0u2"]
+
+[node name="Colina" type="Node2D" unique_id=292188782]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_fjphq")
+titulo = "Colina de los Cuervos"
+medida = Vector2(1600, 800)
+cajas_al_azar = 2
+en_el_mapa = Rect2(30, 6, 13, 7)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=1962957443]
+y_sort_enabled = true
+
+[node name="Muro" parent="Huecos" unique_id=1745240673 instance=ExtResource("2_0wpq6")]
+offset_left = 420.0
+offset_top = 230.0
+offset_right = 650.0
+offset_bottom = 320.0
+tipo = "muro"
+
+[node name="Muro2" parent="Huecos" unique_id=1824665956 instance=ExtResource("2_0wpq6")]
+offset_left = 960.0
+offset_top = 380.0
+offset_right = 1220.0
+offset_bottom = 470.0
+tipo = "muro"
+
+[node name="Salidas" type="Node2D" parent="." unique_id=2037652880]
+y_sort_enabled = true
+
+[node name="ATrincheras" parent="Salidas" unique_id=1147862562 instance=ExtResource("3_vpaon")]
+position = Vector2(800, 800)
+lado = "sur"
+lleva_a = "trincheras"
+
+[node name="ATumba" parent="Salidas" unique_id=119914844 instance=ExtResource("3_vpaon")]
+position = Vector2(0, 400)
+lleva_a = "tumba"
+necesita = "muro_roto"
+secreta = true
+
+[node name="Escenario" type="Node2D" parent="." unique_id=630607166]
+y_sort_enabled = true
+
+[node name="DeadTree" parent="Escenario" unique_id=242403973 instance=ExtResource("4_egjqv")]
+position = Vector2(260, 260)
+dibujo = "dead_tree"
+
+[node name="DeadTree2" parent="Escenario" unique_id=1375531114 instance=ExtResource("4_egjqv")]
+position = Vector2(800, 330)
+dibujo = "dead_tree"
+
+[node name="DeadTree3" parent="Escenario" unique_id=459877497 instance=ExtResource("4_egjqv")]
+position = Vector2(1380, 300)
+dibujo = "dead_tree"
+
+[node name="Grave" parent="Escenario" unique_id=576027447 instance=ExtResource("4_egjqv")]
+position = Vector2(560, 480)
+dibujo = "grave"
+
+[node name="Grave2" parent="Escenario" unique_id=699681699 instance=ExtResource("4_egjqv")]
+position = Vector2(660, 520)
+dibujo = "grave"
+
+[node name="Grave3" parent="Escenario" unique_id=1003744526 instance=ExtResource("4_egjqv")]
+position = Vector2(760, 490)
+dibujo = "grave"
+
+[node name="Grave4" parent="Escenario" unique_id=1170677974 instance=ExtResource("4_egjqv")]
+position = Vector2(1080, 600)
+dibujo = "grave"
+
+[node name="Grave5" parent="Escenario" unique_id=539593764 instance=ExtResource("4_egjqv")]
+position = Vector2(1180, 640)
+dibujo = "grave"
+
+[node name="Grave6" parent="Escenario" unique_id=60088676 instance=ExtResource("4_egjqv")]
+position = Vector2(1290, 590)
+dibujo = "grave"
+
+[node name="BannerWhite" parent="Escenario" unique_id=1592817383 instance=ExtResource("4_egjqv")]
+position = Vector2(1240, 250)
+dibujo = "banner_white"
+
+[node name="Weapons" parent="Escenario" unique_id=1959464281 instance=ExtResource("4_egjqv")]
+position = Vector2(460, 600)
+dibujo = "weapons"
+
+[node name="Weapons2" parent="Escenario" unique_id=954478649 instance=ExtResource("4_egjqv")]
+position = Vector2(960, 660)
+dibujo = "weapons"
+
+[node name="Weapons3" parent="Escenario" unique_id=1198740565 instance=ExtResource("4_egjqv")]
+position = Vector2(200, 520)
+dibujo = "weapons"
+
+[node name="Weapons4" parent="Escenario" unique_id=763623606 instance=ExtResource("4_egjqv")]
+position = Vector2(160, 600)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=439229329]
+y_sort_enabled = true
+
+[node name="Lectura" parent="Interactivo" unique_id=764302882 instance=ExtResource("5_tet62")]
+position = Vector2(300, 400)
+titulo = "TUMBA SIN ADORNOS"
+paginas = PackedStringArray("«Los cuervos no vienen por los muertos. Vienen por el que sigue de pie al otro lado del muro.»")
+
+[node name="Reliquia" parent="Interactivo" unique_id=1539254004 instance=ExtResource("6_v5avr")]
+position = Vector2(1470, 610)
+objeto = "trozo_colina"
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=457829242]
+y_sort_enabled = true
+
+[node name="Cuervo" parent="Enemigos" unique_id=223329891 instance=ExtResource("7_ho0u2")]
+position = Vector2(360, 320)
+tipo = "cuervo"
+
+[node name="Cuervo2" parent="Enemigos" unique_id=2144792370 instance=ExtResource("7_ho0u2")]
+position = Vector2(760, 420)
+tipo = "cuervo"
+
+[node name="Cuervo3" parent="Enemigos" unique_id=1873855891 instance=ExtResource("7_ho0u2")]
+position = Vector2(1260, 480)
+tipo = "cuervo"
+
+[node name="Cuervo4" parent="Enemigos" unique_id=809746384 instance=ExtResource("7_ho0u2")]
+position = Vector2(1050, 250)
+tipo = "cuervo"
+
+[node name="Arquero" parent="Enemigos" unique_id=1892107707 instance=ExtResource("7_ho0u2")]
+position = Vector2(1420, 440)
+tipo = "arquero"
+
+[node name="Ashigaru" parent="Enemigos" unique_id=1638887533 instance=ExtResource("7_ho0u2")]
+position = Vector2(520, 420)
+
+[node name="Mastin" parent="Enemigos" unique_id=522579292 instance=ExtResource("7_ho0u2")]
+position = Vector2(1340, 660)
+tipo = "mastin"
+
+[node name="Mastin2" parent="Enemigos" unique_id=618178657 instance=ExtResource("7_ho0u2")]
+position = Vector2(340, 640)
+tipo = "mastin"
+
+[node name="Ronin" parent="Enemigos" unique_id=1657098759 instance=ExtResource("7_ho0u2")]
+position = Vector2(720, 620)
+tipo = "ronin"
+
+[node name="Ronin2" parent="Enemigos" unique_id=1082324231 instance=ExtResource("7_ho0u2")]
+position = Vector2(1120, 560)
+tipo = "ronin"

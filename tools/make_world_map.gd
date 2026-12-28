@@ -60,7 +60,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	outline = INK
 	line = INK
-	for id in Rooms.FIELD:
+	for id in Rooms.SALAS["campo"]:
 		var r: Rect2 = Rooms.ROOMS[id]["map"]
 		_rooms[id] = Rect2(ORIGIN + r.position * CELL, r.size * CELL)
 	_scroll()

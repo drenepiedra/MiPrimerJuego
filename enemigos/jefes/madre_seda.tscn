@@ -1,8 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://enemigos/enemy.tscn" id="1_enemy"]
 [ext_resource type="Script" path="res://enemigos/jefes/madre_seda.gd" id="2_script"]
+[ext_resource type="SpriteFrames" path="res://assets/generated/madre_seda_frames.tres" id="9_frames"]
 
 [node name="MadreDeSeda" instance=ExtResource("1_enemy")]
 z_index = 0
 script = ExtResource("2_script")
+
+[node name="Sprite" parent="." index="1"]
+position = Vector2(0, -96)
+sprite_frames = ExtResource("9_frames")
+animation = &"idle"

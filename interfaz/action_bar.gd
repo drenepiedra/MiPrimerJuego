@@ -9,51 +9,26 @@ const Look := CircleButton.Look
 
 var _main = null
 var _player = null
-var _shop_btn: CircleButton
-var _weapon_btn: CircleButton
-var _potion_btn: CircleButton
-var _phoenix_btn: CircleButton
-var _power_btns: Array[CircleButton] = []
+
+@onready var _weapon_btn: CircleButton = $Arma
+@onready var _potion_btn: CircleButton = $Pocion
+@onready var _phoenix_btn: CircleButton = $Fenix
+@onready var _power_btns: Array[CircleButton] = [$Poder1, $Poder2, $Poder3, $Poder4]  # en el orden de Catalog.POWERS
 
 
+# Los botones no cogen el foco: el mando sigue jugando, no navega aqui.
 func setup(main, player) -> void:
 	_main = main
 	_player = player
-	add_theme_constant_override("separation", 6)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	_shop_btn = _add_button("shop", "T", "Tienda", func() -> void: _main.open_shop())
-	_shop_btn.look = Look.GOLD
-	_add_gap()
-	_weapon_btn = _add_button("sword", "Q", "Cambiar de arma", func() -> void: _player.switch_weapon())
-	_potion_btn = _add_button("potion", "R", "Beber poción", _on_potion)
-	_phoenix_btn = _add_button("phoenix", "", "Pluma de fénix: revive sola si caes", _on_phoenix)
-	_add_gap()
-	for i in Catalog.POWERS.size():
+	$Tienda.pressed.connect(func() -> void: _main.open_shop())
+	_weapon_btn.pressed.connect(func() -> void: _player.switch_weapon())
+	_potion_btn.pressed.connect(_on_potion)
+	_phoenix_btn.pressed.connect(_on_phoenix)
+	for i in _power_btns.size():
 		var power: Dictionary = Catalog.POWERS[i]
-		_power_btns.append(_add_button(power["id"], str(i + 1), power["name"].capitalize(), _on_power.bind(i)))
-
-	# Centrada en altura y pegada al muro derecho, fuera del suelo de la arena.
-	reset_size()
-	position = Vector2(1280 - 4 - size.x, roundf((720 - size.y) * 0.5) + 14)
-
-
-func _add_button(icon_name: String, key: String, hint: String, action: Callable) -> CircleButton:
-	var btn := CircleButton.new()
-	btn.icon_name = icon_name
-	btn.key_hint = key
-	btn.tooltip_text = hint
-	btn.focus_mode = Control.FOCUS_NONE  # el mando sigue jugando, no navega aqui
-	btn.pressed.connect(action)
-	add_child(btn)
-	return btn
-
-
-func _add_gap() -> void:
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 4)
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(gap)
+		_power_btns[i].icon_name = power["id"]
+		_power_btns[i].tooltip_text = power["name"].capitalize()
+		_power_btns[i].pressed.connect(_on_power.bind(i))
 
 
 func _process(_delta: float) -> void:

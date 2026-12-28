@@ -86,7 +86,7 @@ func _ready() -> void:
 	# 8) Clic en la bolsa abre la tienda, no ataca, y comprar con clic funciona.
 	main.coins = 30
 	player._attack_cd = 0.0
-	await _click(bar._shop_btn)
+	await _click(bar.get_node("Tienda"))
 	assert(main.shop_open and player._attack_cd == 0.0)
 	var shop = main.get_children().filter(func(n) -> bool: return n.has_method("_buy"))[0]
 	await _click(shop._cells["ice"]["button"])

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Aspecto de las zonas nuevas: escenario, bordes, plantas, coberturas y aire.

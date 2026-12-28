@@ -5,57 +5,15 @@ extends CanvasLayer
 
 signal closed
 
-const THEME := preload("res://assets/ui/pixel_theme.tres")
 const LETTERS_PER_SECOND := 70.0
 
 var _pages: Array = []  # [quien, texto]
 var _index := 0
 var _shown := 0.0
-var _name: Label
-var _text: Label
-var _next: Label
 
-
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 18
-	var root := Control.new()
-	root.theme = THEME
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
-
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.045, 0.08, 0.95)
-	style.border_color = Color(0.82, 0.58, 0.28)
-	style.set_border_width_all(4)
-	style.set_content_margin_all(18)
-	style.anti_aliasing = false
-	panel.add_theme_stylebox_override("panel", style)
-	panel.position = Vector2(200, 520)
-	panel.custom_minimum_size = Vector2(880, 160)
-	root.add_child(panel)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
-	_name = _label(20, Color(1.0, 0.72, 0.36))
-	column.add_child(_name)
-	_text = _label(20, Color(0.96, 0.91, 0.82))
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_text)
-	_next = _label(14, Color(0.72, 0.62, 0.6))
-	_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	column.add_child(_next)
-
-
-func _label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
+@onready var _name: Label = %Quien
+@onready var _text: Label = %Texto
+@onready var _next: Label = %Seguir
 
 
 func open(pages: Array) -> void:

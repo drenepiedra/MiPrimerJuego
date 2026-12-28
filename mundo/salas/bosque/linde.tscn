@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_ennn1"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_2nd7v"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/peligro.tscn" id="3_b7d7i"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_2hpld"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_on0kt"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_1kteu"]
+
+[node name="Linde" type="Node2D" unique_id=1438752856]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_ennn1")
+titulo = "La Linde Blanca"
+suelo = "silk"
+medida = Vector2(1700, 850)
+cajas_al_azar = 2
+en_el_mapa = Rect2(2, 20, 18, 10)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1840499935]
+y_sort_enabled = true
+
+[node name="ABarranco" parent="Salidas" unique_id=1431206742 instance=ExtResource("2_2nd7v")]
+position = Vector2(0, 420)
+lleva_a = "barranco"
+
+[node name="ACapullos" parent="Salidas" unique_id=668088037 instance=ExtResource("2_2nd7v")]
+position = Vector2(1700, 430)
+lado = "este"
+lleva_a = "capullos"
+
+[node name="Peligros" type="Node2D" parent="." unique_id=1892239444]
+y_sort_enabled = true
+
+[node name="Telaraña" parent="Peligros" unique_id=327787976 instance=ExtResource("3_b7d7i")]
+position = Vector2(620, 470)
+tipo = "telaraña"
+
+[node name="Telaraña2" parent="Peligros" unique_id=1057519154 instance=ExtResource("3_b7d7i")]
+position = Vector2(1010, 430)
+tipo = "telaraña"
+
+[node name="Telaraña3" parent="Peligros" unique_id=510004555 instance=ExtResource("3_b7d7i")]
+position = Vector2(1300, 340)
+tipo = "telaraña"
+
+[node name="Telaraña4" parent="Peligros" unique_id=772603566 instance=ExtResource("3_b7d7i")]
+position = Vector2(1240, 610)
+tipo = "telaraña"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1762157507]
+y_sort_enabled = true
+
+[node name="Bamboo" parent="Escenario" unique_id=1628603291 instance=ExtResource("4_2hpld")]
+position = Vector2(200, 240)
+dibujo = "bamboo"
+
+[node name="Bamboo2" parent="Escenario" unique_id=1307942806 instance=ExtResource("4_2hpld")]
+position = Vector2(460, 210)
+dibujo = "bamboo"
+espejo = true
+
+[node name="SilkHut" parent="Escenario" unique_id=253136989 instance=ExtResource("4_2hpld")]
+position = Vector2(720, 290)
+dibujo = "silk_hut"
+
+[node name="WebbedBamboo" parent="Escenario" unique_id=928006697 instance=ExtResource("4_2hpld")]
+position = Vector2(980, 250)
+dibujo = "webbed_bamboo"
+
+[node name="Bamboo3" parent="Escenario" unique_id=173590184 instance=ExtResource("4_2hpld")]
+position = Vector2(1240, 220)
+dibujo = "bamboo"
+espejo = true
+
+[node name="Bamboo4" parent="Escenario" unique_id=1414476335 instance=ExtResource("4_2hpld")]
+position = Vector2(1480, 260)
+dibujo = "bamboo"
+
+[node name="Bamboo5" parent="Escenario" unique_id=1615591625 instance=ExtResource("4_2hpld")]
+position = Vector2(180, 740)
+dibujo = "bamboo"
+
+[node name="WebbedBamboo2" parent="Escenario" unique_id=283225772 instance=ExtResource("4_2hpld")]
+position = Vector2(520, 760)
+dibujo = "webbed_bamboo"
+espejo = true
+
+[node name="Bamboo6" parent="Escenario" unique_id=54757154 instance=ExtResource("4_2hpld")]
+position = Vector2(860, 780)
+dibujo = "bamboo"
+
+[node name="Bamboo7" parent="Escenario" unique_id=395174579 instance=ExtResource("4_2hpld")]
+position = Vector2(1180, 750)
+dibujo = "bamboo"
+espejo = true
+
+[node name="Bamboo8" parent="Escenario" unique_id=2027870453 instance=ExtResource("4_2hpld")]
+position = Vector2(1520, 760)
+dibujo = "bamboo"
+
+[node name="ToriiSilk" parent="Escenario" unique_id=297019210 instance=ExtResource("4_2hpld")]
+position = Vector2(330, 400)
+dibujo = "torii_silk"
+
+[node name="MossLantern" parent="Escenario" unique_id=125075365 instance=ExtResource("4_2hpld")]
+position = Vector2(560, 330)
+dibujo = "moss_lantern"
+
+[node name="MossLantern2" parent="Escenario" unique_id=211928791 instance=ExtResource("4_2hpld")]
+position = Vector2(1080, 560)
+dibujo = "moss_lantern"
+
+[node name="Cocoon" parent="Escenario" unique_id=468421942 instance=ExtResource("4_2hpld")]
+position = Vector2(890, 330)
+dibujo = "cocoon"
+
+[node name="Mushrooms" parent="Escenario" unique_id=1896793678 instance=ExtResource("4_2hpld")]
+position = Vector2(1330, 250)
+dibujo = "mushrooms"
+
+[node name="Mushrooms2" parent="Escenario" unique_id=1372756759 instance=ExtResource("4_2hpld")]
+position = Vector2(330, 660)
+dibujo = "mushrooms"
+
+[node name="Cocoon2" parent="Escenario" unique_id=1226769900 instance=ExtResource("4_2hpld")]
+position = Vector2(1390, 600)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Stump" parent="Escenario" unique_id=474110574 instance=ExtResource("4_2hpld")]
+position = Vector2(690, 610)
+dibujo = "stump"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=598765239]
+y_sort_enabled = true
+
+[node name="Lectura" parent="Interactivo" unique_id=2082813426 instance=ExtResource("5_on0kt")]
+position = Vector2(470, 560)
+dibujo = "sign"
+titulo = "CARTEL CUBIERTO DE HILO"
+paginas = PackedStringArray("«No cortes el hilo si oyes que alguien canta al otro lado.»", "Debajo, con otra letra: «Cantaba con la voz de mi mujer».")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=877282464]
+y_sort_enabled = true
+
+[node name="Arana" parent="Enemigos" unique_id=903734663 instance=ExtResource("6_1kteu")]
+position = Vector2(760, 440)
+tipo = "arana"
+
+[node name="Arana2" parent="Enemigos" unique_id=1145922330 instance=ExtResource("6_1kteu")]
+position = Vector2(940, 620)
+tipo = "arana"
+
+[node name="Arana3" parent="Enemigos" unique_id=791155666 instance=ExtResource("6_1kteu")]
+position = Vector2(1150, 380)
+tipo = "arana"
+
+[node name="Marioneta" parent="Enemigos" unique_id=355421901 instance=ExtResource("6_1kteu")]
+position = Vector2(1380, 440)
+tipo = "marioneta"
+
+[node name="Arana4" parent="Enemigos" unique_id=1815106152 instance=ExtResource("6_1kteu")]
+position = Vector2(1440, 300)
+tipo = "arana"

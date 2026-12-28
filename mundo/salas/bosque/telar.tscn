@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_8g604"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_v68t4"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_vvcl1"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="4_a3pga"]
+
+[node name="Telar" type="Node2D" unique_id=1252075783]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_8g604")
+titulo = "El Gran Telar"
+suelo = "silk"
+medida = Vector2(1500, 900)
+cajas_al_azar = 2
+en_el_mapa = Rect2(58, 18, 18, 12)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=444049387]
+y_sort_enabled = true
+
+[node name="ACapullos" parent="Salidas" unique_id=83019636 instance=ExtResource("2_v68t4")]
+position = Vector2(0, 480)
+lleva_a = "capullos"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=128407369]
+y_sort_enabled = true
+
+[node name="Loom" parent="Escenario" unique_id=1209541159 instance=ExtResource("3_vvcl1")]
+position = Vector2(760, 220)
+dibujo = "loom"
+
+[node name="WebbedBamboo" parent="Escenario" unique_id=1919271127 instance=ExtResource("3_vvcl1")]
+position = Vector2(360, 220)
+dibujo = "webbed_bamboo"
+
+[node name="WebbedBamboo2" parent="Escenario" unique_id=1284898732 instance=ExtResource("3_vvcl1")]
+position = Vector2(1160, 230)
+dibujo = "webbed_bamboo"
+espejo = true
+
+[node name="Bamboo" parent="Escenario" unique_id=1461396321 instance=ExtResource("3_vvcl1")]
+position = Vector2(1370, 300)
+dibujo = "bamboo"
+
+[node name="Bamboo2" parent="Escenario" unique_id=89567322 instance=ExtResource("3_vvcl1")]
+position = Vector2(180, 260)
+dibujo = "bamboo"
+espejo = true
+
+[node name="Bamboo3" parent="Escenario" unique_id=740445729 instance=ExtResource("3_vvcl1")]
+position = Vector2(200, 800)
+dibujo = "bamboo"
+
+[node name="SilkTree" parent="Escenario" unique_id=55286871 instance=ExtResource("3_vvcl1")]
+position = Vector2(1340, 830)
+dibujo = "silk_tree"
+
+[node name="Mushrooms" parent="Escenario" unique_id=448385162 instance=ExtResource("3_vvcl1")]
+position = Vector2(480, 800)
+dibujo = "mushrooms"
+
+[node name="Cocoon" parent="Escenario" unique_id=550339357 instance=ExtResource("3_vvcl1")]
+position = Vector2(1300, 420)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Cocoon2" parent="Escenario" unique_id=1018239885 instance=ExtResource("3_vvcl1")]
+position = Vector2(1340, 640)
+dibujo = "cocoon"
+
+[node name="Cocoon3" parent="Escenario" unique_id=53840655 instance=ExtResource("3_vvcl1")]
+position = Vector2(300, 700)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Cocoon4" parent="Escenario" unique_id=1706950055 instance=ExtResource("3_vvcl1")]
+position = Vector2(540, 250)
+dibujo = "cocoon"
+
+[node name="Cocoon5" parent="Escenario" unique_id=811875006 instance=ExtResource("3_vvcl1")]
+position = Vector2(960, 260)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=1124441155]
+y_sort_enabled = true
+
+[node name="Jefe" parent="Enemigos" unique_id=721153449 instance=ExtResource("4_a3pga")]
+position = Vector2(1000, 460)
+tipo = "madre_seda"

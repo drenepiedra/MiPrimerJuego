@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_p2son"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_gcpmn"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_devx0"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_axvlm"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="5_brg08"]
+
+[node name="Tumba" type="Node2D" unique_id=1875321122]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_p2son")
+titulo = "Tumba sin Nombre"
+en_el_mapa = Rect2(1, 7, 11, 6)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=1081998270]
+y_sort_enabled = true
+
+[node name="Muro" parent="Huecos" unique_id=1877093117 instance=ExtResource("2_gcpmn")]
+offset_left = 300.0
+offset_top = 210.0
+offset_right = 390.0
+offset_bottom = 470.0
+tipo = "muro"
+
+[node name="Muro2" parent="Huecos" unique_id=1877032145 instance=ExtResource("2_gcpmn")]
+offset_left = 890.0
+offset_top = 210.0
+offset_right = 980.0
+offset_bottom = 290.0
+tipo = "muro"
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1226241215]
+y_sort_enabled = true
+
+[node name="AColina" parent="Salidas" unique_id=1931598734 instance=ExtResource("3_devx0")]
+position = Vector2(1280, 390)
+lado = "este"
+lleva_a = "colina"
+
+[node name="AEstandarte" parent="Salidas" unique_id=1902123118 instance=ExtResource("3_devx0")]
+position = Vector2(640, 720)
+lado = "sur"
+lleva_a = "estandarte"
+necesita = "portaestandarte"
+aviso = "ALGO AL OTRO LADO SOSTIENE LA PUERTA"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=97219692]
+y_sort_enabled = true
+
+[node name="Lantern" parent="Escenario" unique_id=1743092000 instance=ExtResource("4_axvlm")]
+position = Vector2(500, 330)
+
+[node name="Lantern2" parent="Escenario" unique_id=1247892580 instance=ExtResource("4_axvlm")]
+position = Vector2(780, 330)
+
+[node name="BannerBlue" parent="Escenario" unique_id=1378663660 instance=ExtResource("4_axvlm")]
+position = Vector2(560, 210)
+dibujo = "banner_blue"
+
+[node name="BannerBlue2" parent="Escenario" unique_id=2016236976 instance=ExtResource("4_axvlm")]
+position = Vector2(680, 210)
+dibujo = "banner_blue"
+
+[node name="DeadTree" parent="Escenario" unique_id=1403621627 instance=ExtResource("4_axvlm")]
+position = Vector2(200, 600)
+dibujo = "dead_tree"
+
+[node name="Weapons" parent="Escenario" unique_id=1199675785 instance=ExtResource("4_axvlm")]
+position = Vector2(460, 480)
+dibujo = "weapons"
+
+[node name="Weapons2" parent="Escenario" unique_id=1620406314 instance=ExtResource("4_axvlm")]
+position = Vector2(820, 480)
+dibujo = "weapons"
+
+[node name="Weapons3" parent="Escenario" unique_id=335151161 instance=ExtResource("4_axvlm")]
+position = Vector2(540, 560)
+dibujo = "weapons"
+
+[node name="Weapons4" parent="Escenario" unique_id=992646009 instance=ExtResource("4_axvlm")]
+position = Vector2(740, 560)
+dibujo = "weapons"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=304124996]
+y_sort_enabled = true
+
+[node name="Cofre" parent="Interactivo" unique_id=200783622 instance=ExtResource("5_brg08")]
+position = Vector2(640, 380)
+clave = "tumba"
+dibujo = "grave"
+monedas = 40
+objeto = "potion"
+titulo = "TUMBA SIN NOMBRE"
+paginas = PackedStringArray("Un sombrero verde, igual que el tuyo. La misma mella en el ala. La misma cuerda atada dos veces.", "«Al que abrió las puertas. Que nadie diga su nombre, para que no pueda volver.»", "La tierra está removida desde dentro.")

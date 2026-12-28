@@ -5,13 +5,7 @@ const ENEMY_SCENE := preload("res://enemigos/enemy.tscn")
 const PICKUP_SCENE := preload("res://mundo/objetos/pickup.tscn")
 const Projectile := preload("res://efectos/projectile.gd")
 const SHOP_SCENE := preload("res://interfaz/shop.tscn")
-# Suelo de ruinas en dos capas (tools/make_ruin_floor.gd), dibujadas a 2x.
-const FLOOR_TEX := preload("res://assets/environment/ruin_floor.png")
-const MOSS_TEX := preload("res://assets/environment/ruin_moss.png")
-const WALL_TEX := preload("res://assets/environment/wall_dark.png")
 const CRATES_TEX := preload("res://assets/environment/crates.png")
-const GRATE_TEX := preload("res://assets/environment/grate_door.png")
-const BRAZIER_TEX := preload("res://assets/environment/brazier.png")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const VIGNETTE_TEX := preload("res://assets/ui/vignette.png")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
@@ -112,50 +106,19 @@ func _apply_start_data() -> void:
 
 
 # ------------------------------------------------------------------ ARENA
+# Suelo, muros, puerta, antorchas y salidas: torre/arena.tscn.
 func _build_arena() -> void:
-	_floor_rect = _floor_layer(FLOOR_TEX)
-	_moss_rect = _floor_layer(MOSS_TEX)
-
-	# Muros exteriores (dejan hueco para la puerta arriba)
-	_wall(Rect2(0, 0, 580, 48))
-	_wall(Rect2(700, 0, 580, 48))
-	_wall(Rect2(0, 672, 1280, 48))
-	_wall(Rect2(0, 0, 48, 720))
-	_wall(Rect2(1232, 0, 48, 720))
-
-	# Las cajas se colocan al azar en cada piso (ver _place_crates)
-	_crates = Node2D.new()
-	world.add_child(_crates)
-
-	_door_blocker = _collider(Rect2(580, 0, 120, 48))
-	_build_door()
-	_add_braziers()
-
-	_door_area = Area2D.new()
-	_door_area.position = Vector2(640, 72)
-	_door_area.collision_layer = 0
-	_door_area.collision_mask = 1
-	var area_shape := CollisionShape2D.new()
-	var area_rect := RectangleShape2D.new()
-	area_rect.size = Vector2(120, 48)
-	area_shape.shape = area_rect
-	_door_area.add_child(area_shape)
-	world.add_child(_door_area)
-
-	_build_save_point()
-	_build_village_exit()
+	var arena: Node2D = $World/Arena
+	_floor_rect = arena.get_node("Suelo/Piedra")
+	_moss_rect = arena.get_node("Suelo/Musgo")
+	_crates = arena.get_node("Cajas")  # se colocan al azar en cada piso (ver _place_crates)
+	_door_panel = arena.get_node("Puerta/Reja")
+	_door_glow = arena.get_node("Puerta/Luz")
+	_door_beam = arena.get_node("Puerta/Brillo")
+	_door_blocker = arena.get_node("Puerta/Cierre")
+	_door_area = arena.get_node("Puerta/Entrada")
+	_save_gem = arena.get_node("Guardado/Gema/Piedra")
 	_build_target_marker()
-
-
-func _wall(rect: Rect2) -> void:
-	_texture_rect(rect, WALL_TEX, Color(0.82, 0.85, 0.95))
-	var edge := ColorRect.new()
-	edge.color = Color(0.3, 0.52, 0.36, 0.8)
-	edge.position = Vector2(rect.position.x, rect.position.y + rect.size.y - 4.0)
-	edge.size = Vector2(rect.size.x, 4.0)
-	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(edge)
-	_collider(rect)
 
 
 func _add_glow(pos: Vector2, color: Color, glow_scale: float, z: int = 1) -> Sprite2D:
@@ -173,36 +136,6 @@ func _add_glow(pos: Vector2, color: Color, glow_scale: float, z: int = 1) -> Spr
 	return gl
 
 
-func _floor_layer(tex: Texture2D) -> TextureRect:
-	var layer := TextureRect.new()
-	layer.texture = tex
-	layer.stretch_mode = TextureRect.STRETCH_SCALE
-	layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	layer.size = Vector2(1280, 720)
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(layer)
-	return layer
-
-
-func _add_braziers() -> void:
-	var spots := [
-		Vector2(120, 30), Vector2(1160, 30),
-		Vector2(26, 230), Vector2(1254, 230),
-		Vector2(26, 500), Vector2(1254, 500),
-		Vector2(320, 696), Vector2(960, 696),
-	]
-	for p in spots:
-		var s := Sprite2D.new()
-		s.texture = BRAZIER_TEX
-		s.position = p
-		s.scale = Vector2(1.5, 1.5)
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.z_index = 2
-		world.add_child(s)
-		_add_glow(p, Color(1.0, 0.45, 0.2, 0.85), 6.0, 1)
-
-
 func _add_vignette(strength := 1.0) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -215,19 +148,6 @@ func _add_vignette(strength := 1.0) -> void:
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(tr)
-
-
-func _texture_rect(rect: Rect2, tex: Texture2D, tint: Color) -> void:
-	var t := TextureRect.new()
-	t.texture = tex
-	t.stretch_mode = TextureRect.STRETCH_TILE
-	t.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	t.position = rect.position
-	t.size = rect.size
-	t.modulate = tint
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(t)
 
 
 func _collider(rect: Rect2, parent: Node = world) -> StaticBody2D:
@@ -243,105 +163,6 @@ func _collider(rect: Rect2, parent: Node = world) -> StaticBody2D:
 	body.collision_mask = 4
 	parent.add_child(body)
 	return body
-
-
-func _build_door() -> void:
-	var hole := ColorRect.new()
-	hole.color = Color(0.02, 0.015, 0.04, 1)
-	hole.position = Vector2(580, 0)
-	hole.size = Vector2(120, 52)
-	hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(hole)
-
-	_door_glow = ColorRect.new()
-	_door_glow.color = Color(0.3, 1.0, 0.55, 0.25)
-	_door_glow.position = Vector2(586, 4)
-	_door_glow.size = Vector2(108, 46)
-	_door_glow.visible = false
-	_door_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(_door_glow)
-
-	_door_beam = _add_glow(Vector2(640, 28), Color(0.3, 1.0, 0.55, 0.55), 2.6, 1)
-	_door_beam.visible = false
-
-	_door_panel = Sprite2D.new()
-	_door_panel.texture = GRATE_TEX
-	_door_panel.position = Vector2(640, 28)
-	_door_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_door_panel.z_index = 3
-	world.add_child(_door_panel)
-
-	var label := Label.new()
-	label.text = "SALIDA"
-	label.position = Vector2(560, 54)
-	label.size = Vector2(160, 22)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13)
-	label.add_theme_color_override("font_color", Color(0.65, 0.95, 0.75))
-	label.theme = THEME
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(label)
-
-
-func _build_save_point() -> void:
-	_add_glow(SAVE_POS, Color(0.3, 1.0, 0.6, 0.45), 1.2, 0)
-	var root := Node2D.new()
-	root.position = SAVE_POS
-	root.z_index = 1
-	world.add_child(root)
-
-	var glow := Polygon2D.new()
-	glow.color = Color(0.3, 1, 0.6, 0.16)
-	glow.polygon = PackedVector2Array([Vector2(-24, 0), Vector2(0, -12), Vector2(24, 0), Vector2(0, 12)])
-	root.add_child(glow)
-
-	var outline := Polygon2D.new()
-	outline.color = Color(0.05, 0.09, 0.07, 1)
-	outline.polygon = PackedVector2Array([Vector2(-9, 0), Vector2(0, -17), Vector2(9, 0), Vector2(0, 10)])
-	root.add_child(outline)
-
-	_save_gem = Polygon2D.new()
-	_save_gem.color = Color(0.45, 1, 0.75, 1)
-	_save_gem.polygon = PackedVector2Array([Vector2(-6, 0), Vector2(0, -14), Vector2(6, 0), Vector2(0, 7)])
-	root.add_child(_save_gem)
-
-	var label := Label.new()
-	label.text = "GUARDADO"
-	label.position = Vector2(-60, 6)
-	label.size = Vector2(120, 18)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 11)
-	label.add_theme_color_override("font_color", Color(0.55, 0.98, 0.75, 0.9))
-	label.theme = THEME
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(label)
-
-
-func _build_village_exit() -> void:
-	var hole := ColorRect.new()
-	hole.color = Color(0.05, 0.03, 0.05)
-	hole.position = Vector2(EXIT_POS.x - 50, 676)
-	hole.size = Vector2(100, 44)
-	hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(hole)
-	for step in 3:
-		var stair := ColorRect.new()
-		stair.color = Color(0.46, 0.32, 0.24).darkened(0.24 * step)
-		stair.position = Vector2(EXIT_POS.x - 44 + 4 * step, 678 + 12 * step)
-		stair.size = Vector2(88 - 8 * step, 8)
-		stair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		world.add_child(stair)
-	_add_glow(Vector2(EXIT_POS.x, 690), Color(1.0, 0.62, 0.28, 0.5), 2.4, 1)
-	var label := Label.new()
-	label.text = "ALDEA  [F/B]"
-	label.position = Vector2(EXIT_POS.x - 80, 652)
-	label.size = Vector2(160, 20)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13)
-	label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.52))
-	label.theme = THEME
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	world.add_child(label)
 
 
 func _build_target_marker() -> void:

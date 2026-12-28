@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Catalogo de la tienda: mejoras, poderes y objetos, con su icono y su precio.

@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_c3qcs"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_27p5t"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_uueqh"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/reliquia.tscn" id="4_spmdo"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="5_i2ckq"]
+
+[node name="Carros" type="Node2D" unique_id=1220606158]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_c3qcs")
+titulo = "Los Carros Quemados"
+medida = Vector2(1800, 900)
+cajas_al_azar = 4
+en_el_mapa = Rect2(31, 27, 15, 8)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=350930260]
+y_sort_enabled = true
+
+[node name="ATrincheras" parent="Salidas" unique_id=1961911042 instance=ExtResource("2_27p5t")]
+position = Vector2(700, 0)
+lado = "norte"
+lleva_a = "trincheras"
+
+[node name="APozo" parent="Salidas" unique_id=737399423 instance=ExtResource("2_27p5t")]
+position = Vector2(0, 480)
+lleva_a = "pozo"
+
+[node name="ABarranco" parent="Salidas" unique_id=272357599 instance=ExtResource("2_27p5t")]
+position = Vector2(1800, 450)
+lado = "este"
+lleva_a = "barranco"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1046430466]
+y_sort_enabled = true
+
+[node name="Cart" parent="Escenario" unique_id=516029820 instance=ExtResource("3_uueqh")]
+position = Vector2(380, 290)
+dibujo = "cart"
+
+[node name="Cart2" parent="Escenario" unique_id=1329518600 instance=ExtResource("3_uueqh")]
+position = Vector2(1120, 250)
+dibujo = "cart"
+espejo = true
+
+[node name="Cart3" parent="Escenario" unique_id=1941387878 instance=ExtResource("3_uueqh")]
+position = Vector2(1430, 700)
+dibujo = "cart"
+
+[node name="Cart4" parent="Escenario" unique_id=1781525855 instance=ExtResource("3_uueqh")]
+position = Vector2(500, 760)
+dibujo = "cart"
+espejo = true
+
+[node name="Campfire" parent="Escenario" unique_id=608148406 instance=ExtResource("3_uueqh")]
+position = Vector2(480, 270)
+dibujo = "campfire"
+
+[node name="Campfire2" parent="Escenario" unique_id=359520514 instance=ExtResource("3_uueqh")]
+position = Vector2(1220, 270)
+dibujo = "campfire"
+
+[node name="Campfire3" parent="Escenario" unique_id=874011497 instance=ExtResource("3_uueqh")]
+position = Vector2(1330, 720)
+dibujo = "campfire"
+
+[node name="Campfire4" parent="Escenario" unique_id=622968872 instance=ExtResource("3_uueqh")]
+position = Vector2(600, 750)
+dibujo = "campfire"
+
+[node name="BannerRed" parent="Escenario" unique_id=1576733389 instance=ExtResource("3_uueqh")]
+position = Vector2(900, 330)
+dibujo = "banner_red"
+
+[node name="BannerRed2" parent="Escenario" unique_id=1455946237 instance=ExtResource("3_uueqh")]
+position = Vector2(1010, 330)
+dibujo = "banner_red"
+
+[node name="Weapons" parent="Escenario" unique_id=1655500271 instance=ExtResource("3_uueqh")]
+position = Vector2(780, 600)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="Weapons2" parent="Escenario" unique_id=402608766 instance=ExtResource("3_uueqh")]
+position = Vector2(1200, 540)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="DeadTree" parent="Escenario" unique_id=199476038 instance=ExtResource("3_uueqh")]
+position = Vector2(1620, 260)
+dibujo = "dead_tree"
+
+[node name="Barricade" parent="Escenario" unique_id=596365700 instance=ExtResource("3_uueqh")]
+position = Vector2(260, 650)
+dibujo = "barricade"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1574427587]
+y_sort_enabled = true
+
+[node name="Reliquia" parent="Interactivo" unique_id=1599969043 instance=ExtResource("4_spmdo")]
+position = Vector2(920, 560)
+objeto = "trozo_carros"
+despues_de = "capitan"
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=134504851]
+y_sort_enabled = true
+
+[node name="Capitan" parent="Enemigos" unique_id=887597903 instance=ExtResource("5_i2ckq")]
+position = Vector2(920, 560)
+tipo = "capitan"
+
+[node name="Ashigaru" parent="Enemigos" unique_id=397825600 instance=ExtResource("5_i2ckq")]
+position = Vector2(640, 480)
+
+[node name="Ashigaru2" parent="Enemigos" unique_id=911136738 instance=ExtResource("5_i2ckq")]
+position = Vector2(1260, 480)
+
+[node name="Arquero" parent="Enemigos" unique_id=89281724 instance=ExtResource("5_i2ckq")]
+position = Vector2(1560, 560)
+tipo = "arquero"
+
+[node name="Mastin" parent="Enemigos" unique_id=343954109 instance=ExtResource("5_i2ckq")]
+position = Vector2(760, 700)
+tipo = "mastin"
+
+[node name="Mastin2" parent="Enemigos" unique_id=35460045 instance=ExtResource("5_i2ckq")]
+position = Vector2(1080, 400)
+tipo = "mastin"
+
+[node name="Mastin3" parent="Enemigos" unique_id=623454004 instance=ExtResource("5_i2ckq")]
+position = Vector2(1500, 420)
+tipo = "mastin"
+
+[node name="Ronin" parent="Enemigos" unique_id=1754998141 instance=ExtResource("5_i2ckq")]
+position = Vector2(1300, 380)
+tipo = "ronin"
+
+[node name="Ronin2" parent="Enemigos" unique_id=2111403855 instance=ExtResource("5_i2ckq")]
+position = Vector2(380, 420)
+tipo = "ronin"

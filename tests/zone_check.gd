@@ -76,7 +76,7 @@ func _world() -> void:
 			if exit["to"] != "" and not exit["to"] in reached:
 				reached.append(exit["to"])
 	check(reached.size() == Rooms.ROOMS.size(), "se llega a las %d salas" % reached.size())
-	for id in Rooms.ZoneRooms.ROOMS:
+	for id in Rooms.ids().filter(func(room: String) -> bool: return not room in Rooms.SALAS["campo"]):
 		await enter(id, false)
 		var stuck := []
 		var spots: Array = Rooms.ROOMS[id].get("enemies", []).map(func(f: Array) -> Vector2: return Vector2(f[1], f[2]))

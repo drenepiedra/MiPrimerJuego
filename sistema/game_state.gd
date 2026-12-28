@@ -10,6 +10,7 @@ var save_path := SAVE_PATH
 var start_mode := "new"   # "new" | "continue"
 var save_enabled := true  # las pruebas lo desactivan
 var trial := false        # modo de prueba de zonas (ver overworld.gd): no toca la partida guardada
+var trial_room := ""      # sala que se prueba sola con F6 (ver mundo/piezas/sala.gd)
 var travel := {}          # partida que pasa de la torre al mundo, o al reves
 
 

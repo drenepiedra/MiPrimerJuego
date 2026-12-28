@@ -1,8 +1,284 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://interfaz/shop.gd" id="1_shop"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_icqsm"]
+[ext_resource type="Texture2D" path="res://assets/pickups/coin.png" id="3_8tslm"]
+[ext_resource type="PackedScene" path="res://interfaz/articulo.tscn" id="4_ldw6m"]
+[ext_resource type="Script" path="res://interfaz/articulo.gd" id="5_4qmr7"]
 
-[node name="Shop" type="CanvasLayer"]
-layer = 20
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0nkmd"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.05, 0.1, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.38, 0.46, 0.46, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r28cp"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.03, 0.025, 0.06, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.28, 0.28, 1)
+
+[node name="Shop" type="CanvasLayer" unique_id=604018410]
 process_mode = 3
+layer = 20
 script = ExtResource("1_shop")
+
+[node name="Root" type="Control" parent="." unique_id=1870958132]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_icqsm")
+
+[node name="Fondo" type="ColorRect" parent="Root" unique_id=1989145145]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.04, 0.35)
+
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=92108238]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -72.0
+offset_right = -72.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0nkmd")
+
+[node name="Columna" type="VBoxContainer" parent="Root/Panel" unique_id=307275735]
+custom_minimum_size = Vector2(370, 0)
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Cabecera" type="HBoxContainer" parent="Root/Panel/Columna" unique_id=448725424]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="Root/Panel/Columna/Cabecera" unique_id=929431655]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 1, 0.86, 1)
+theme_override_font_sizes/font_size = 28
+text = "TIENDA"
+
+[node name="Moneda" type="TextureRect" parent="Root/Panel/Columna/Cabecera" unique_id=471696217]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_8tslm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Monedas" type="Label" parent="Root/Panel/Columna/Cabecera" unique_id=1059816851]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="TituloPoderes" type="Label" parent="Root/Panel/Columna" unique_id=422812750]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.6, 0.86, 1)
+theme_override_font_sizes/font_size = 16
+text = "PODERES"
+
+[node name="Poderes" type="GridContainer" parent="Root/Panel/Columna" unique_id=1346418644]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Nova" type="VBoxContainer" parent="Root/Panel/Columna/Poderes" unique_id=210125692 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "nova"
+
+[node name="Ice" type="VBoxContainer" parent="Root/Panel/Columna/Poderes" unique_id=558444812 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "ice"
+
+[node name="Shield" type="VBoxContainer" parent="Root/Panel/Columna/Poderes" unique_id=616413712 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "shield"
+
+[node name="Bolt" type="VBoxContainer" parent="Root/Panel/Columna/Poderes" unique_id=419972081 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "bolt"
+
+[node name="TituloMejoras" type="Label" parent="Root/Panel/Columna" unique_id=151975816]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.6, 0.86, 1)
+theme_override_font_sizes/font_size = 16
+text = "MEJORAS"
+
+[node name="Mejoras" type="GridContainer" parent="Root/Panel/Columna" unique_id=866958419]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Vitality" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=1578044969 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "vitality"
+
+[node name="Damage" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=776682329 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "damage"
+
+[node name="Speed" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=1286385088 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "speed"
+
+[node name="Range" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=322851358 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "range"
+
+[node name="Fury" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=1146202875 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "fury"
+
+[node name="Shuriken" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=825997443 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "shuriken"
+
+[node name="Armor" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=301807508 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "armor"
+
+[node name="Magnet" type="VBoxContainer" parent="Root/Panel/Columna/Mejoras" unique_id=1619618335 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "magnet"
+
+[node name="TituloObjetos" type="Label" parent="Root/Panel/Columna" unique_id=713113489]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.6, 0.86, 1)
+theme_override_font_sizes/font_size = 16
+text = "OBJETOS"
+
+[node name="Objetos" type="GridContainer" parent="Root/Panel/Columna" unique_id=1325820001]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Potion" type="VBoxContainer" parent="Root/Panel/Columna/Objetos" unique_id=685847633 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+
+[node name="Phoenix" type="VBoxContainer" parent="Root/Panel/Columna/Objetos" unique_id=455860844 instance=ExtResource("4_ldw6m")]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("5_4qmr7")
+id = "phoenix"
+
+[node name="Vacio1" type="Control" parent="Root/Panel/Columna/Objetos" unique_id=1266078097]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Vacio2" type="Control" parent="Root/Panel/Columna/Objetos" unique_id=613019616]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Ficha" type="PanelContainer" parent="Root/Panel/Columna" unique_id=2113704412]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_r28cp")
+
+[node name="Lista" type="VBoxContainer" parent="Root/Panel/Columna/Ficha" unique_id=1991241041]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Nombre" type="Label" parent="Root/Panel/Columna/Ficha/Lista" unique_id=403068475]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 0.94, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Descripcion" type="Label" parent="Root/Panel/Columna/Ficha/Lista" unique_id=557644956]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.8, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Estado" type="Label" parent="Root/Panel/Columna/Ficha/Lista" unique_id=841966533]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.9, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Ayuda" type="Label" parent="Root/Panel/Columna" unique_id=934120785]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.66, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+text = "Clic / A comprar  ·  T / Esc / B cerrar"

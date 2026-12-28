@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/action_bar.gd" id="1"]
+[ext_resource type="Script" path="res://interfaz/circle_button.gd" id="2"]
+
+[node name="ActionBar" type="VBoxContainer"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1224.0
+offset_top = 135.0
+offset_right = 1276.0
+offset_bottom = 613.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+
+[node name="Tienda" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Tienda"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "shop"
+look = 3
+key_hint = "T"
+
+[node name="Hueco1" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Arma" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Cambiar de arma"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "sword"
+key_hint = "Q"
+
+[node name="Pocion" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Beber poción"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "potion"
+key_hint = "R"
+
+[node name="Fenix" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Pluma de fénix: revive sola si caes"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "phoenix"
+
+[node name="Hueco2" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Poder1" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Nova De Fuego"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "nova"
+key_hint = "1"
+
+[node name="Poder2" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Ráfaga De Hielo"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "ice"
+key_hint = "2"
+
+[node name="Poder3" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Escudo De Luz"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "shield"
+key_hint = "3"
+
+[node name="Poder4" type="Button" parent="."]
+layout_mode = 2
+tooltip_text = "Rayo En Cadena"
+focus_mode = 0
+script = ExtResource("2")
+icon_name = "bolt"
+key_hint = "4"

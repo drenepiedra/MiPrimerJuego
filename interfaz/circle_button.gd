@@ -1,3 +1,4 @@
+@tool
 extends Button
 
 # Boton redondo con icono pixel art. Lo usan la barra de acciones y la tienda.
@@ -10,9 +11,15 @@ const DIAMETER := DISC_PX * PIXEL
 
 enum Look { NORMAL, HIGHLIGHT, LOCKED, GOLD }
 
-var icon_name := "shop"
-var look := Look.NORMAL
-var key_hint := ""       # tecla, abajo a la izquierda
+@export var icon_name := "shop":  # uno de ICONS, en catalog.gd
+	set(value):
+		icon_name = value
+		queue_redraw()
+@export var look := Look.NORMAL:
+	set(value):
+		look = value
+		queue_redraw()
+@export var key_hint := ""       # tecla, abajo a la izquierda
 var count_text := ""     # cantidad o segundos que faltan
 var cooldown := 0.0      # 1 = recien usado, 0 = listo
 var highlighted := false

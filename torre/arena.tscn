@@ -1,0 +1,498 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/ruin_floor.png" id="1_kkcm3"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruin_moss.png" id="2_s1bdp"]
+[ext_resource type="Texture2D" path="res://assets/environment/wall_dark.png" id="3_860w6"]
+[ext_resource type="Texture2D" path="res://assets/environment/glow.png" id="4_qx3jn"]
+[ext_resource type="Texture2D" path="res://assets/environment/grate_door.png" id="5_rmnwu"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="6_yvm3a"]
+[ext_resource type="Texture2D" path="res://assets/environment/brazier.png" id="7_bxayp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u6cby"]
+size = Vector2(580, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bn6ex"]
+size = Vector2(580, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iv315"]
+size = Vector2(1280, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dc8lk"]
+size = Vector2(48, 720)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1rnmb"]
+size = Vector2(48, 720)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ukv8x"]
+size = Vector2(120, 48)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_qcrbu"]
+blend_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1js6u"]
+size = Vector2(120, 48)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mabys"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_7cxje"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_risay"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ec4n7"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_cat17"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_5384m"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_u73ov"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_55h6l"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_7glhy"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_l8rmp"]
+blend_mode = 1
+
+[node name="Arena" type="Node2D" unique_id=677011711]
+
+[node name="Suelo" type="Node2D" parent="." unique_id=1467610606]
+
+[node name="Piedra" type="TextureRect" parent="Suelo" unique_id=1332446009]
+texture_filter = 1
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("1_kkcm3")
+expand_mode = 1
+
+[node name="Musgo" type="TextureRect" parent="Suelo" unique_id=619709994]
+texture_filter = 1
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("2_s1bdp")
+expand_mode = 1
+
+[node name="Muros" type="Node2D" parent="." unique_id=1795695137]
+
+[node name="ArribaIzquierda" type="TextureRect" parent="Muros" unique_id=1939833781]
+modulate = Color(0.82, 0.85, 0.95, 1)
+texture_filter = 1
+texture_repeat = 2
+offset_right = 580.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("3_860w6")
+stretch_mode = 1
+
+[node name="CantoArribaIzquierda" type="ColorRect" parent="Muros" unique_id=80874836]
+offset_top = 44.0
+offset_right = 580.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.3, 0.52, 0.36, 0.8)
+
+[node name="ChoqueArribaIzquierda" type="StaticBody2D" parent="Muros" unique_id=173366511]
+position = Vector2(290, 24)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Muros/ChoqueArribaIzquierda" unique_id=576854208]
+shape = SubResource("RectangleShape2D_u6cby")
+
+[node name="ArribaDerecha" type="TextureRect" parent="Muros" unique_id=802781640]
+modulate = Color(0.82, 0.85, 0.95, 1)
+texture_filter = 1
+texture_repeat = 2
+offset_left = 700.0
+offset_right = 1280.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("3_860w6")
+stretch_mode = 1
+
+[node name="CantoArribaDerecha" type="ColorRect" parent="Muros" unique_id=1736096820]
+offset_left = 700.0
+offset_top = 44.0
+offset_right = 1280.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.3, 0.52, 0.36, 0.8)
+
+[node name="ChoqueArribaDerecha" type="StaticBody2D" parent="Muros" unique_id=880758164]
+position = Vector2(990, 24)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Muros/ChoqueArribaDerecha" unique_id=1543065788]
+shape = SubResource("RectangleShape2D_bn6ex")
+
+[node name="Abajo" type="TextureRect" parent="Muros" unique_id=1026189212]
+modulate = Color(0.82, 0.85, 0.95, 1)
+texture_filter = 1
+texture_repeat = 2
+offset_top = 672.0
+offset_right = 1280.0
+offset_bottom = 736.0
+mouse_filter = 2
+texture = ExtResource("3_860w6")
+stretch_mode = 1
+
+[node name="CantoAbajo" type="ColorRect" parent="Muros" unique_id=2116174279]
+offset_top = 716.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.3, 0.52, 0.36, 0.8)
+
+[node name="ChoqueAbajo" type="StaticBody2D" parent="Muros" unique_id=1344198488]
+position = Vector2(640, 696)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Muros/ChoqueAbajo" unique_id=559354365]
+shape = SubResource("RectangleShape2D_iv315")
+
+[node name="Izquierda" type="TextureRect" parent="Muros" unique_id=1540661764]
+modulate = Color(0.82, 0.85, 0.95, 1)
+texture_filter = 1
+texture_repeat = 2
+offset_right = 64.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("3_860w6")
+stretch_mode = 1
+
+[node name="CantoIzquierda" type="ColorRect" parent="Muros" unique_id=753519812]
+offset_top = 716.0
+offset_right = 48.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.3, 0.52, 0.36, 0.8)
+
+[node name="ChoqueIzquierda" type="StaticBody2D" parent="Muros" unique_id=1132333718]
+position = Vector2(24, 360)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Muros/ChoqueIzquierda" unique_id=1434377933]
+shape = SubResource("RectangleShape2D_dc8lk")
+
+[node name="Derecha" type="TextureRect" parent="Muros" unique_id=1515467696]
+modulate = Color(0.82, 0.85, 0.95, 1)
+texture_filter = 1
+texture_repeat = 2
+offset_left = 1232.0
+offset_right = 1296.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("3_860w6")
+stretch_mode = 1
+
+[node name="CantoDerecha" type="ColorRect" parent="Muros" unique_id=1021538267]
+offset_left = 1232.0
+offset_top = 716.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.3, 0.52, 0.36, 0.8)
+
+[node name="ChoqueDerecha" type="StaticBody2D" parent="Muros" unique_id=953479376]
+position = Vector2(1256, 360)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Muros/ChoqueDerecha" unique_id=1173155567]
+shape = SubResource("RectangleShape2D_1rnmb")
+
+[node name="Cajas" type="Node2D" parent="." unique_id=1986113191]
+
+[node name="Puerta" type="Node2D" parent="." unique_id=1523805018]
+
+[node name="Cierre" type="StaticBody2D" parent="Puerta" unique_id=1403566895]
+position = Vector2(640, 24)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Forma" type="CollisionShape2D" parent="Puerta/Cierre" unique_id=161177631]
+shape = SubResource("RectangleShape2D_ukv8x")
+
+[node name="Hueco" type="ColorRect" parent="Puerta" unique_id=38007063]
+offset_left = 580.0
+offset_right = 700.0
+offset_bottom = 52.0
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.04, 1)
+
+[node name="Luz" type="ColorRect" parent="Puerta" unique_id=140988518]
+visible = false
+offset_left = 586.0
+offset_top = 4.0
+offset_right = 694.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(0.3, 1, 0.55, 0.25)
+
+[node name="Brillo" type="Sprite2D" parent="Puerta" unique_id=922171453]
+visible = false
+modulate = Color(0.3, 1, 0.55, 0.55)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_qcrbu")
+position = Vector2(640, 28)
+scale = Vector2(2.6, 2.6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Reja" type="Sprite2D" parent="Puerta" unique_id=1534861350]
+z_index = 3
+texture_filter = 1
+position = Vector2(640, 28)
+texture = ExtResource("5_rmnwu")
+
+[node name="Cartel" type="Label" parent="Puerta" unique_id=1584843640]
+offset_left = 560.0
+offset_top = 54.0
+offset_right = 720.0
+offset_bottom = 77.0
+theme = ExtResource("6_yvm3a")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.65, 0.95, 0.75, 1)
+text = "SALIDA"
+horizontal_alignment = 1
+
+[node name="Entrada" type="Area2D" parent="Puerta" unique_id=387274662]
+position = Vector2(640, 72)
+collision_layer = 0
+
+[node name="Forma" type="CollisionShape2D" parent="Puerta/Entrada" unique_id=965826128]
+shape = SubResource("RectangleShape2D_1js6u")
+
+[node name="Antorchas" type="Node2D" parent="." unique_id=1388395150]
+
+[node name="Antorcha1" type="Sprite2D" parent="Antorchas" unique_id=946179300]
+z_index = 2
+texture_filter = 1
+position = Vector2(120, 30)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego1" type="Sprite2D" parent="Antorchas" unique_id=1411027592]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_mabys")
+position = Vector2(120, 30)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha2" type="Sprite2D" parent="Antorchas" unique_id=623310125]
+z_index = 2
+texture_filter = 1
+position = Vector2(1160, 30)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego2" type="Sprite2D" parent="Antorchas" unique_id=530838994]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_7cxje")
+position = Vector2(1160, 30)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha3" type="Sprite2D" parent="Antorchas" unique_id=546044583]
+z_index = 2
+texture_filter = 1
+position = Vector2(26, 230)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego3" type="Sprite2D" parent="Antorchas" unique_id=892496732]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_risay")
+position = Vector2(26, 230)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha4" type="Sprite2D" parent="Antorchas" unique_id=1743673299]
+z_index = 2
+texture_filter = 1
+position = Vector2(1254, 230)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego4" type="Sprite2D" parent="Antorchas" unique_id=279271994]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_ec4n7")
+position = Vector2(1254, 230)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha5" type="Sprite2D" parent="Antorchas" unique_id=639273073]
+z_index = 2
+texture_filter = 1
+position = Vector2(26, 500)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego5" type="Sprite2D" parent="Antorchas" unique_id=376588610]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_cat17")
+position = Vector2(26, 500)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha6" type="Sprite2D" parent="Antorchas" unique_id=2090473249]
+z_index = 2
+texture_filter = 1
+position = Vector2(1254, 500)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego6" type="Sprite2D" parent="Antorchas" unique_id=476407670]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_5384m")
+position = Vector2(1254, 500)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha7" type="Sprite2D" parent="Antorchas" unique_id=660343727]
+z_index = 2
+texture_filter = 1
+position = Vector2(320, 696)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego7" type="Sprite2D" parent="Antorchas" unique_id=594720334]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_u73ov")
+position = Vector2(320, 696)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Antorcha8" type="Sprite2D" parent="Antorchas" unique_id=1753160267]
+z_index = 2
+texture_filter = 1
+position = Vector2(960, 696)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_bxayp")
+
+[node name="Fuego8" type="Sprite2D" parent="Antorchas" unique_id=1270395563]
+modulate = Color(1, 0.45, 0.2, 0.85)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_55h6l")
+position = Vector2(960, 696)
+scale = Vector2(6, 6)
+texture = ExtResource("4_qx3jn")
+
+[node name="Guardado" type="Node2D" parent="." unique_id=1989016989]
+
+[node name="Brillo" type="Sprite2D" parent="Guardado" unique_id=405045320]
+modulate = Color(0.3, 1, 0.6, 0.45)
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_7glhy")
+position = Vector2(88, 640)
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("4_qx3jn")
+
+[node name="Gema" type="Node2D" parent="Guardado" unique_id=2001038675]
+z_index = 1
+position = Vector2(88, 640)
+
+[node name="Halo" type="Polygon2D" parent="Guardado/Gema" unique_id=1984744148]
+color = Color(0.3, 1, 0.6, 0.16)
+polygon = PackedVector2Array(-24, 0, 0, -12, 24, 0, 0, 12)
+
+[node name="Borde" type="Polygon2D" parent="Guardado/Gema" unique_id=664327646]
+color = Color(0.05, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-9, 0, 0, -17, 9, 0, 0, 10)
+
+[node name="Piedra" type="Polygon2D" parent="Guardado/Gema" unique_id=1137549473]
+color = Color(0.45, 1, 0.75, 1)
+polygon = PackedVector2Array(-6, 0, 0, -14, 6, 0, 0, 7)
+
+[node name="Cartel" type="Label" parent="Guardado/Gema" unique_id=1149781402]
+offset_left = -60.0
+offset_top = 6.0
+offset_right = 60.0
+offset_bottom = 29.0
+theme = ExtResource("6_yvm3a")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.55, 0.98, 0.75, 0.9)
+text = "GUARDADO"
+horizontal_alignment = 1
+
+[node name="SalidaAldea" type="Node2D" parent="." unique_id=1115637958]
+
+[node name="Hueco" type="ColorRect" parent="SalidaAldea" unique_id=588194799]
+offset_left = 590.0
+offset_top = 676.0
+offset_right = 690.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.05, 1)
+
+[node name="Escalon1" type="ColorRect" parent="SalidaAldea" unique_id=417461400]
+offset_left = 596.0
+offset_top = 678.0
+offset_right = 684.0
+offset_bottom = 686.0
+mouse_filter = 2
+color = Color(0.46, 0.32, 0.24, 1)
+
+[node name="Escalon2" type="ColorRect" parent="SalidaAldea" unique_id=1356311229]
+offset_left = 600.0
+offset_top = 690.0
+offset_right = 680.0
+offset_bottom = 698.0
+mouse_filter = 2
+color = Color(0.3496, 0.24319999, 0.18239999, 1)
+
+[node name="Escalon3" type="ColorRect" parent="SalidaAldea" unique_id=1915059375]
+offset_left = 604.0
+offset_top = 702.0
+offset_right = 676.0
+offset_bottom = 710.0
+mouse_filter = 2
+color = Color(0.2392, 0.16639999, 0.12479999, 1)
+
+[node name="Brillo" type="Sprite2D" parent="SalidaAldea" unique_id=450064290]
+modulate = Color(1, 0.62, 0.28, 0.5)
+z_index = 1
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_l8rmp")
+position = Vector2(640, 690)
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("4_qx3jn")
+
+[node name="Cartel" type="Label" parent="SalidaAldea" unique_id=1691980478]
+offset_left = 560.0
+offset_top = 652.0
+offset_right = 720.0
+offset_bottom = 675.0
+theme = ExtResource("6_yvm3a")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.8, 0.52, 1)
+text = "ALDEA  [F/B]"
+horizontal_alignment = 1

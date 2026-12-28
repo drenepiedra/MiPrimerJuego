@@ -1,9 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://efectos/projectile.gd" id="1_proj"]
+[ext_resource type="Texture2D" path="res://assets/world/arrow.png" id="2_tex"]
 
 [node name="Projectile" type="Node2D"]
 script = ExtResource("1_proj")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
+texture = ExtResource("2_tex")

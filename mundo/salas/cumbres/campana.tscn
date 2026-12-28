@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_lv6vk"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_hwypc"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_qpdnk"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_4i4ys"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_h3x4t"]
+
+[node name="Campana" type="Node2D" unique_id=1988572759]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_lv6vk")
+titulo = "Santuario de la Campana"
+suelo = "snow"
+medida = Vector2(1280, 760)
+en_el_mapa = Rect2(65, 12, 13, 9)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1763218319]
+y_sort_enabled = true
+
+[node name="ALago" parent="Salidas" unique_id=1985687545 instance=ExtResource("2_hwypc")]
+position = Vector2(0, 420)
+lleva_a = "lago"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=614296019]
+y_sort_enabled = true
+
+[node name="Bell" parent="Escenario" unique_id=482334427 instance=ExtResource("3_qpdnk")]
+position = Vector2(640, 290)
+dibujo = "bell"
+
+[node name="SnowLantern" parent="Escenario" unique_id=1463337113 instance=ExtResource("3_qpdnk")]
+position = Vector2(470, 400)
+dibujo = "snow_lantern"
+
+[node name="SnowLantern2" parent="Escenario" unique_id=929785814 instance=ExtResource("3_qpdnk")]
+position = Vector2(810, 400)
+dibujo = "snow_lantern"
+
+[node name="SnowPine" parent="Escenario" unique_id=74046430 instance=ExtResource("3_qpdnk")]
+position = Vector2(250, 260)
+dibujo = "snow_pine"
+
+[node name="SnowPine2" parent="Escenario" unique_id=543844904 instance=ExtResource("3_qpdnk")]
+position = Vector2(1040, 280)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="SnowPine3" parent="Escenario" unique_id=249958549 instance=ExtResource("3_qpdnk")]
+position = Vector2(280, 660)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="SnowPine4" parent="Escenario" unique_id=797936683 instance=ExtResource("3_qpdnk")]
+position = Vector2(1040, 660)
+dibujo = "snow_pine"
+
+[node name="SnowRock" parent="Escenario" unique_id=1100188134 instance=ExtResource("3_qpdnk")]
+position = Vector2(930, 520)
+dibujo = "snow_rock"
+
+[node name="FrostTree" parent="Escenario" unique_id=115074029 instance=ExtResource("3_qpdnk")]
+position = Vector2(400, 300)
+dibujo = "frost_tree"
+
+[node name="SnowWagon" parent="Escenario" unique_id=943764543 instance=ExtResource("3_qpdnk")]
+position = Vector2(1080, 480)
+dibujo = "snow_wagon"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=710791856]
+y_sort_enabled = true
+
+[node name="Santuario" parent="Interactivo" unique_id=1577493557 instance=ExtResource("4_4i4ys")]
+position = Vector2(640, 470)
+
+[node name="Lectura" parent="Interactivo" unique_id=408132951 instance=ExtResource("5_h3x4t")]
+position = Vector2(860, 610)
+titulo = "PLACA BAJO LA CAMPANA"
+paginas = PackedStringArray("«Se toca una vez por cada nombre olvidado.» El badajo está gastado hasta la mitad.")

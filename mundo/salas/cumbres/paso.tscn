@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_bxedu"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_xkbf0"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_6m5tu"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_pmd7p"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_85oco"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_351bu"]
+
+[node name="Paso" type="Node2D" unique_id=1817769692]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_bxedu")
+titulo = "El Paso Helado"
+suelo = "snow"
+medida = Vector2(1700, 900)
+cajas_al_azar = 2
+en_el_mapa = Rect2(43, 28, 18, 10)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=797024778]
+y_sort_enabled = true
+
+[node name="Barranco" parent="Huecos" unique_id=943385049 instance=ExtResource("2_xkbf0")]
+offset_left = 300.0
+offset_top = 380.0
+offset_right = 630.0
+offset_bottom = 530.0
+
+[node name="Barranco2" parent="Huecos" unique_id=1065981487 instance=ExtResource("2_xkbf0")]
+offset_left = 1130.0
+offset_top = 330.0
+offset_right = 1430.0
+offset_bottom = 480.0
+
+[node name="Salidas" type="Node2D" parent="." unique_id=179080653]
+y_sort_enabled = true
+
+[node name="AHilandera" parent="Salidas" unique_id=406594431 instance=ExtResource("3_6m5tu")]
+position = Vector2(850, 900)
+lado = "sur"
+lleva_a = "hilandera"
+
+[node name="ALago" parent="Salidas" unique_id=1328714249 instance=ExtResource("3_6m5tu")]
+position = Vector2(900, 0)
+lado = "norte"
+lleva_a = "lago"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=412460720]
+y_sort_enabled = true
+
+[node name="SnowPine" parent="Escenario" unique_id=1681084219 instance=ExtResource("4_pmd7p")]
+position = Vector2(220, 260)
+dibujo = "snow_pine"
+
+[node name="SnowPine2" parent="Escenario" unique_id=1724592214 instance=ExtResource("4_pmd7p")]
+position = Vector2(420, 230)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="FrostTree" parent="Escenario" unique_id=1755475812 instance=ExtResource("4_pmd7p")]
+position = Vector2(640, 270)
+dibujo = "frost_tree"
+
+[node name="SnowPine3" parent="Escenario" unique_id=1609704754 instance=ExtResource("4_pmd7p")]
+position = Vector2(1160, 230)
+dibujo = "snow_pine"
+
+[node name="SnowPine4" parent="Escenario" unique_id=1731727411 instance=ExtResource("4_pmd7p")]
+position = Vector2(1440, 250)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="SnowPine5" parent="Escenario" unique_id=53500502 instance=ExtResource("4_pmd7p")]
+position = Vector2(200, 740)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="SnowPine6" parent="Escenario" unique_id=1925104705 instance=ExtResource("4_pmd7p")]
+position = Vector2(470, 790)
+dibujo = "snow_pine"
+
+[node name="SnowPine7" parent="Escenario" unique_id=198542852 instance=ExtResource("4_pmd7p")]
+position = Vector2(1260, 790)
+dibujo = "snow_pine"
+espejo = true
+
+[node name="SnowPine8" parent="Escenario" unique_id=937023493 instance=ExtResource("4_pmd7p")]
+position = Vector2(1530, 720)
+dibujo = "snow_pine"
+
+[node name="ToriiSnow" parent="Escenario" unique_id=1606810629 instance=ExtResource("4_pmd7p")]
+position = Vector2(860, 640)
+dibujo = "torii_snow"
+
+[node name="SnowLantern" parent="Escenario" unique_id=894626129 instance=ExtResource("4_pmd7p")]
+position = Vector2(700, 560)
+dibujo = "snow_lantern"
+
+[node name="SnowLantern2" parent="Escenario" unique_id=202766113 instance=ExtResource("4_pmd7p")]
+position = Vector2(1020, 560)
+dibujo = "snow_lantern"
+
+[node name="SnowRock" parent="Escenario" unique_id=62328814 instance=ExtResource("4_pmd7p")]
+position = Vector2(560, 640)
+dibujo = "snow_rock"
+
+[node name="SnowWagon" parent="Escenario" unique_id=1101155653 instance=ExtResource("4_pmd7p")]
+position = Vector2(1420, 620)
+dibujo = "snow_wagon"
+
+[node name="FrostTree2" parent="Escenario" unique_id=2142521037 instance=ExtResource("4_pmd7p")]
+position = Vector2(340, 740)
+dibujo = "frost_tree"
+
+[node name="IceCrystal" parent="Escenario" unique_id=1903670330 instance=ExtResource("4_pmd7p")]
+position = Vector2(1500, 480)
+dibujo = "ice_crystal"
+
+[node name="FrozenSoldier" parent="Escenario" unique_id=110218380 instance=ExtResource("4_pmd7p")]
+position = Vector2(1060, 350)
+dibujo = "frozen_soldier"
+
+[node name="FrozenSoldier2" parent="Escenario" unique_id=402661025 instance=ExtResource("4_pmd7p")]
+position = Vector2(720, 330)
+dibujo = "frozen_soldier"
+fotograma = 1
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=964396356]
+y_sort_enabled = true
+
+[node name="Lectura" parent="Interactivo" unique_id=599488712 instance=ExtResource("5_85oco")]
+position = Vector2(400, 640)
+titulo = "SOLDADO DE HIELO"
+paginas = PackedStringArray("Lleva la insignia de la quinta bandera. No murió luchando: se sentó a esperar una orden que nunca llegó.")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=197348213]
+y_sort_enabled = true
+
+[node name="Guardia" parent="Enemigos" unique_id=1549711596 instance=ExtResource("6_351bu")]
+position = Vector2(900, 400)
+tipo = "guardia"
+
+[node name="Yuki" parent="Enemigos" unique_id=379725213 instance=ExtResource("6_351bu")]
+position = Vector2(520, 320)
+tipo = "yuki"
+
+[node name="Yuki2" parent="Enemigos" unique_id=2118202020 instance=ExtResource("6_351bu")]
+position = Vector2(1250, 600)
+tipo = "yuki"
+
+[node name="Guardia2" parent="Enemigos" unique_id=536899238 instance=ExtResource("6_351bu")]
+position = Vector2(1100, 260)
+tipo = "guardia"
+
+[node name="Yuki3" parent="Enemigos" unique_id=2040432316 instance=ExtResource("6_351bu")]
+position = Vector2(700, 440)
+tipo = "yuki"

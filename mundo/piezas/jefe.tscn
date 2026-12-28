@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/jefe.gd" id="1"]
+
+[node name="Jefe" type="Sprite2D"]
+script = ExtResource("1")
