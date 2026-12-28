@@ -1,72 +1,81 @@
 extends CanvasLayer
 
+# Lo que se ve encima del juego. En plena pelea solo queda el marcador de la esquina;
+# cuando la sala esta en calma vuelven los botones (tienda, arma, poderes, mapa).
+
 const ActionBar := preload("res://interfaz/action_bar.gd")
-const Marcador := preload("res://mundo/trincheras/marcador.gd")
+const Marcador := preload("res://interfaz/marcador.gd")
+const Racha := preload("res://interfaz/racha.gd")
+const Consejos := preload("res://interfaz/consejos.gd")
+const READ_TIME := 4.0  # lo que se deja leer el objetivo en plena pelea
+
+var calm := true
 
 var _message_token := 0
 var _objective_time := 0.0
+var _look_time := 0.0
+var _buttons: Array[Control] = []
 
 @onready var floor_label: Label = $Root/FloorLabel
-@onready var coins_label: Label = $Root/CoinsLabel
-@onready var health_fill: ColorRect = $Root/HealthBG/HealthFill
-@onready var health_label: Label = $Root/HealthLabel
 @onready var objective_label: Label = $Root/ObjectiveLabel
-@onready var controls_label: Label = $Root/ControlsLabel
 @onready var message_label: Label = $Root/MessageLabel
 @onready var boss_box: Control = $Root/BossBox
 @onready var boss_name: Label = $Root/BossBox/BossName
 @onready var boss_fill: ColorRect = $Root/BossBox/BossBarBG/BossBarFill
 @onready var save_label: Label = $Root/SaveLabel
-@onready var weapon_label: Label = $Root/WeaponLabel
 @onready var fade: ColorRect = $Root/Fade
+@onready var racha: Racha = $Root/Racha
+@onready var consejos: Consejos = $Root/Consejos
+@onready var _marker: Marcador = $Root/Marcador
 @onready var _bar: ActionBar = $Root/ActionBar
-
-var _compact: Marcador
 
 
 func _ready() -> void:
 	fade.visible = true  # en la escena esta oculto: es negro y lo taparia todo
+	_buttons.append(_bar)
 
 
-func add_action_bar(main, player) -> void:
+func setup(main, player) -> void:
 	_bar.setup(main, player)
-	_compact = Marcador.new()
-	$Root.add_child(_compact)
-	$Root.move_child(_compact, fade.get_index())  # el fundido a negro lo tapa
-	_compact.setup(main, player)
+	_marker.setup(main, player)
+	racha.setup(player)
+	consejos.setup(main, player, self)
 
 
-# Marcador recogido en una esquina: vida, arma, monedas y lo que se lleva encima.
-func set_compact(on: bool) -> void:
-	_compact.visible = on
-	for node in [floor_label, coins_label, $Root/HealthFrame, $Root/HealthBG, health_label, weapon_label, controls_label, _bar]:
-		if node:
-			node.visible = not on
-	objective_label.modulate.a = 1.0
-	_objective_time = 0.0
+# Botones que, como la barra de la derecha, se apartan al pelear.
+func add_buttons(node: Control) -> void:
+	$Root.add_child(node)
+	$Root.move_child(node, fade.get_index())
+	_buttons.append(node)
 
 
 func _process(delta: float) -> void:
-	# En el marcador recogido, el objetivo se lee un momento y se va.
-	if _compact and _compact.visible:
-		_objective_time += delta
-		objective_label.modulate.a = clampf(4.0 - _objective_time, 0.0, 1.0)
+	_look_time -= delta
+	if _look_time <= 0.0:
+		_look_time = 0.2
+		calm = not get_tree().get_nodes_in_group("enemies").any(func(e) -> bool: return e.alive)
+	for node in _buttons:
+		node.modulate.a = move_toward(node.modulate.a, 1.0 if calm else 0.0, delta * 4.0)
+		node.visible = node.modulate.a > 0.0
+	# En calma el objetivo se queda a la vista; peleando se lee un momento y se va.
+	_objective_time += delta
+	var shown := 1.0 if calm else clampf(READ_TIME - _objective_time, 0.0, 1.0)
+	objective_label.modulate.a = move_toward(objective_label.modulate.a, shown, delta * 4.0)
+	floor_label.modulate.a = objective_label.modulate.a
+
+
+# Al cambiar de sala: la vida perdida antes no se vuelve a pintar.
+func settle() -> void:
+	_marker.settle()
+
+
+func set_place(title: String) -> void:
+	floor_label.text = title
+	_objective_time = 0.0
 
 
 func set_floor(number: int, boss_floor: bool) -> void:
-	var suffix := "  ·  BOSS" if boss_floor else ""
-	floor_label.text = "PISO %d%s" % [number, suffix]
-
-
-func set_coins(amount: int) -> void:
-	coins_label.text = "Monedas: %d" % amount
-
-
-func set_health(current: int, maximum: int) -> void:
-	var ratio := clampf(float(current) / float(maximum), 0.0, 1.0)
-	health_fill.size = Vector2(240.0 * ratio, 18.0)
-	health_fill.color = Color(0.5, 0.1, 0.13).lerp(Color(0.95, 0.28, 0.3), ratio)
-	health_label.text = "%d / %d" % [current, maximum]
+	set_place("PISO %d%s" % [number, "  ·  JEFE" if boss_floor else ""])
 
 
 func set_objective(text: String, color: Color) -> void:
@@ -74,11 +83,6 @@ func set_objective(text: String, color: Color) -> void:
 		_objective_time = 0.0
 	objective_label.text = text
 	objective_label.add_theme_color_override("font_color", color)
-
-
-func set_weapon(weapon: String) -> void:
-	var name := "ESPADA" if weapon == "sword" else "SHURIKEN"
-	weapon_label.text = "ARMA: %s   [Q/X]" % name
 
 
 func set_boss(title: String, max_hp: int) -> void:

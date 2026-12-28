@@ -1,7 +1,7 @@
 extends Node
 
-# Prueba de la sala de muestra: la pausa del golpe siempre acaba, la camara vuelve
-# a su sitio, y fuera de la sala no queda nada encendido.
+# Prueba del estilo del juego: la pausa del golpe siempre acaba, la camara vuelve a
+# su sitio, los shuriken se gastan y vuelven, las rachas pagan y los avisos se aprenden.
 # Ejecutar: godot --headless --path . res://tests/muestra_check.tscn
 
 var failed := 0
@@ -27,13 +27,13 @@ func _ready() -> void:
 			get_tree().paused = false
 			d.queue_free()
 	var player = main.player
-	check(main.impact.active == null, "en la aldea no hay golpes nuevos")
-	check(main.hud.floor_label.visible and not main.hud._compact.visible, "en la aldea, el marcador de siempre")
+	await wait(0.4)
+	check(main.hud.calm and main.hud._bar.visible, "en la aldea, con calma, salen los botones")
+	check(main.hud.consejos.showing == "mover", "lo primero que se enseña es moverse")
 
 	main._enter_room("trincheras", Vector2(1880, 455))
-	await wait(0.1)
-	check(main.impact.active == main.impact, "en las trincheras, encendidos")
-	check(main.hud._compact.visible and not main.hud.floor_label.visible and not main.hud._bar.visible, "marcador recogido")
+	await wait(0.7)
+	check(not main.hud.calm and not main.hud._bar.visible, "con enemigos, los botones se apartan")
 	var foes := get_tree().get_nodes_in_group("enemies")
 	for e in foes:
 		e.set_physics_process(false)
@@ -70,16 +70,59 @@ func _ready() -> void:
 	foes[2].take_damage(9999, Vector2.LEFT)
 	check(not foes[2].alive, "el golpe mortal mata")
 	main._enter_room("colina", Vector2(800, 600))
-	check(Engine.time_scale == 1.0 and main.impact.active == null, "al salir en pleno golpe todo queda apagado")
-	check(main.hud.floor_label.visible and main.hud._bar.visible and player.sprite.material == null, "y vuelve el marcador de siempre")
+	check(Engine.time_scale == 1.0 and main.camera.zoom == Vector2.ONE, "al salir en pleno golpe no queda nada de la sala anterior")
 	await wait(0.2)
 	check(main.camera.offset == Vector2.ZERO, "sin restos de sacudida en la sala siguiente")
 	player.health = 40
 	main._enter_room("trincheras", Vector2(1880, 455))
-	check(main.hud._compact._shown == 40, "la vida perdida en otra sala no se pinta como un golpe nuevo")
+	check(main.hud._marker._shown == 40, "la vida perdida en otra sala no se pinta como un golpe nuevo")
+	await _stars(main, player)
+	await _streak(main, player)
 	main.impact.stop(1.0)
 	main.queue_free()
 	await wait(0.1)
 	check(Engine.time_scale == 1.0, "cambiar de escena en plena pausa devuelve el tiempo")
 	print("MUESTRA CHECK OK" if failed == 0 else "MUESTRA CHECK: %d FALLOS" % failed)
 	get_tree().quit(failed)
+
+
+func _stars(main, player) -> void:
+	player.set_weapon("shuriken")
+	player.stars = 1
+	player._attack_cd = 0.0
+	player._attack()
+	check(player.stars == 0, "lanzar gasta un shuriken")
+	await wait(0.2)
+	var flying := get_tree().get_nodes_in_group("projectiles").size()
+	player._attack_cd = 0.0
+	player._attack()
+	await wait(0.2)
+	check(player.stars == 0 and get_tree().get_nodes_in_group("projectiles").size() <= flying, "sin shuriken no se lanza nada")
+	var foe = get_tree().get_nodes_in_group("enemies").filter(func(e) -> bool: return e.alive)[0]
+	foe.set_physics_process(false)
+	foe.global_position = player.global_position + Vector2(-40, 0)
+	player.target = foe
+	player.set_weapon("sword")
+	player._attack_cd = 0.0
+	player._attack()
+	check(player.stars >= 1, "un golpe de espada devuelve un shuriken")
+	await wait(0.3)
+	player.stars = 0
+	player._star_time = 0.0
+	await wait(player.STAR_REFILL + 0.4)
+	check(player.stars == 1, "y con el tiempo vuelven solos")
+
+
+func _streak(main, player) -> void:
+	main.hud.racha.lose()
+	var before: int = main.coins
+	for i in 4:
+		main.hud.racha.add()
+	main.hud.racha.cash()
+	check(main.coins == before + 4 and main.hud.racha.count == 0, "una racha de cuatro paga cuatro monedas")
+	for i in 4:
+		main.hud.racha.add()
+	player._invuln = 0.0
+	player.take_damage(1, player.global_position + Vector2(10, 0))
+	main.hud.racha.cash()
+	check(main.coins == before + 4, "si te dan, la racha se pierde")

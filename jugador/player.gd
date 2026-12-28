@@ -5,6 +5,8 @@ signal died
 signal target_changed(enemy)
 signal weapon_changed(weapon: String)
 signal phoenix_used
+signal stars_empty      # ha querido lanzar y no le quedan
+signal star_recovered   # la espada le ha devuelto un shuriken
 
 const SPEED := 250.0
 const ATTACK_RANGE := 58.0
@@ -13,6 +15,9 @@ const ATTACK_COOLDOWN := 0.35
 const SHURIKEN_DAMAGE := 20
 const SHURIKEN_COOLDOWN := 0.5
 const SHURIKEN_SPEED := 720.0
+# Los shuriken se gastan: vuelven golpeando con la espada, y muy despacio solos.
+const MAX_STARS := 6
+const STAR_REFILL := 2.2
 const THROW_WINDUP := 0.07  # lo que dura el primer fotograma de lanzar: el shuriken sale al estirar el brazo
 const INVULN_TIME := 0.8
 const MAX_HEALTH := 100
@@ -35,7 +40,7 @@ const Fx := preload("res://efectos/fx.gd")
 const Arena := preload("res://torre/arena.gd")
 const PROJECTILE := preload("res://efectos/projectile.tscn")
 const Powers := preload("res://jugador/powers.gd")
-const Impacto := preload("res://mundo/trincheras/impacto.gd")
+const Impacto := preload("res://efectos/impacto.gd")
 const GHOST_SHADER := preload("res://jugador/dash_ghost.gdshader")
 
 var speed := SPEED
@@ -44,6 +49,8 @@ var attack_damage := ATTACK_DAMAGE
 var attack_cooldown := ATTACK_COOLDOWN
 var shuriken_damage := SHURIKEN_DAMAGE
 var shuriken_cooldown := SHURIKEN_COOLDOWN
+var max_stars := MAX_STARS
+var stars := MAX_STARS
 var max_health := MAX_HEALTH
 var health := MAX_HEALTH
 var damage_taken := 1.0
@@ -59,6 +66,7 @@ var weapon := "sword"
 var _attack_cd := 0.0
 var _attack_timer := 0.0
 var _throw_timer := 0.0
+var _star_time := 0.0
 var _throw_aim := Vector2.ZERO
 var _invuln := 0.0
 var _knockback := Vector2.ZERO
@@ -99,6 +107,10 @@ func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
+	_star_time = _star_time + delta if stars < max_stars else 0.0
+	if _star_time >= STAR_REFILL:
+		_star_time = 0.0
+		stars += 1
 	if is_hooked():
 		_ride_hook(delta)
 		return
@@ -329,6 +341,11 @@ func _attack() -> void:
 	if dead or is_hooked() or _attack_cd > 0.0:
 		return
 	var with_sword := weapon == "sword"
+	if not with_sword and stars <= 0:
+		_attack_cd = 0.25
+		Audio.play_sfx("jump", 0.6)
+		stars_empty.emit()
+		return
 	_attack_cd = attack_cooldown if with_sword else shuriken_cooldown
 	_attack_timer = 0.25
 
@@ -343,6 +360,7 @@ func _attack() -> void:
 			Impacto.active.slash(aim, attack_range)
 		_hit_enemies(aim)
 	else:
+		stars -= 1
 		_throw_aim = aim
 		_throw_timer = THROW_WINDUP
 
@@ -364,8 +382,16 @@ func _hit_enemies(aim: Vector2) -> void:
 			if ang > cone:
 				continue
 		enemy.take_damage(attack_damage, to.normalized() if dist > 0.01 else aim)
+		if enemy.is_in_group("enemies"):
+			_recover_stars(1 if enemy.alive else 2)
 		if has_ability("hoja_ardiente") and enemy.alive and enemy.is_in_group("enemies"):
 			Burn.ignite(enemy)
+
+
+func _recover_stars(amount: int) -> void:
+	if stars < max_stars:
+		stars = mini(max_stars, stars + amount)
+		star_recovered.emit()
 
 
 func _throw_shuriken(aim: Vector2) -> void:
@@ -488,6 +514,7 @@ func revive(pos: Vector2) -> void:
 	dead = false
 	_hook_to = Vector2.INF
 	health = max_health
+	stars = max_stars
 	global_position = pos
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
@@ -538,6 +565,9 @@ func apply_upgrades(levels: Dictionary) -> void:
 	attack_range = ATTACK_RANGE + 15 * rng
 	attack_cooldown = maxf(0.14, ATTACK_COOLDOWN * pow(0.85, fury))
 	shuriken_damage = int(round(attack_damage * 0.65)) + 8 * shu
+	var had := max_stars
+	max_stars = MAX_STARS + shu
+	stars = clampi(stars + maxi(0, max_stars - had), 0, max_stars)
 	shuriken_cooldown = maxf(0.2, SHURIKEN_COOLDOWN * pow(0.85, fury))
 
 	damage_taken = 1.0 - 0.08 * int(upgrade_levels.get("armor", 0))

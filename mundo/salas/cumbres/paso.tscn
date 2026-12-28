@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_pmd7p"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_85oco"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_351bu"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Paso" type="Node2D" unique_id=1817769692]
 texture_repeat = 2
@@ -155,3 +156,6 @@ tipo = "guardia"
 [node name="Yuki3" parent="Enemigos" unique_id=2040432316 instance=ExtResource("6_351bu")]
 position = Vector2(700, 440)
 tipo = "yuki"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "paso"

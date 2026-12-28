@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_y0kxr"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="4_1x4an"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="5_31a48"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Puerta" type="Node2D" unique_id=2126497800]
 texture_repeat = 2
@@ -106,3 +107,6 @@ tipo = "mastin"
 [node name="Mastin2" parent="Enemigos" unique_id=327041061 instance=ExtResource("5_31a48")]
 position = Vector2(420, 620)
 tipo = "mastin"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "puerta"

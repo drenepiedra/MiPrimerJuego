@@ -63,6 +63,7 @@ func _ready() -> void:
 	var near = main._spawn_enemy("slime", START)
 	near.set_physics_process(false)
 	var hp: int = near.health
+	_player.stars = _player.max_stars
 	for data in [[Vector2.RIGHT, "throw_side", false], [Vector2.LEFT, "throw_side", true],
 			[Vector2.UP, "throw_up", false], [Vector2.DOWN, "throw_down", false]]:
 		near.global_position = START + data[0] * 50.0
@@ -77,6 +78,28 @@ func _ready() -> void:
 	# 5) Al terminar vuelve a la animacion normal.
 	await get_tree().create_timer(0.3).timeout
 	assert(_player.sprite.animation.begins_with("idle_"))
+
+	# 6) Los shuriken se acaban: sin ninguno no se lanza, y un tajo que acierta devuelve uno.
+	for star in _shurikens():
+		star.queue_free()
+	await get_tree().process_frame
+	_player.stars = 1
+	_player._attack_cd = 0.0
+	_player._attack()
+	assert(_player.stars == 0)
+	_player._attack_cd = 0.0
+	var flying_before := _shurikens().size()
+	_player._attack()
+	assert(_player.stars == 0 and _shurikens().size() == flying_before)
+	_player.set_weapon("sword")
+	near.health = 500
+	near.global_position = START + Vector2(50, 0)
+	_player.target = near
+	_player._attack_cd = 0.0
+	_player._attack()
+	await get_tree().create_timer(0.4).timeout
+	print("ESPADA devuelve shuriken: ", _player.stars)
+	assert(_player.stars >= 1)
 
 	print("WEAPON CHECK OK")
 	get_tree().quit()

@@ -131,7 +131,6 @@ func _buy(item: Dictionary) -> void:
 	else:
 		_player.buy_upgrade(item["id"])
 	_main.coins -= price
-	_main.hud.set_coins(_main.coins)
 	Audio.play_sfx("coin", 0.8)
 	_main._save_checkpoint()
 	_refresh()

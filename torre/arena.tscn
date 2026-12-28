@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/glow.png" id="4_qx3jn"]
 [ext_resource type="Texture2D" path="res://assets/environment/grate_door.png" id="5_rmnwu"]
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="6_yvm3a"]
-[ext_resource type="Texture2D" path="res://assets/environment/brazier.png" id="7_bxayp"]
+[ext_resource type="Texture2D" path="res://assets/world/lantern.png" id="7_bxayp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6cby"]
 size = Vector2(580, 48)
@@ -277,13 +277,16 @@ collision_layer = 0
 shape = SubResource("RectangleShape2D_1js6u")
 
 [node name="Antorchas" type="Node2D" parent="." unique_id=1388395150]
+z_index = 1
 
 [node name="Antorcha1" type="Sprite2D" parent="Antorchas" unique_id=946179300]
 z_index = 2
 texture_filter = 1
 position = Vector2(120, 30)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego1" type="Sprite2D" parent="Antorchas" unique_id=1411027592]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -298,8 +301,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(1160, 30)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego2" type="Sprite2D" parent="Antorchas" unique_id=530838994]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -314,8 +319,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(26, 230)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego3" type="Sprite2D" parent="Antorchas" unique_id=892496732]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -330,8 +337,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(1254, 230)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego4" type="Sprite2D" parent="Antorchas" unique_id=279271994]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -346,8 +355,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(26, 500)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego5" type="Sprite2D" parent="Antorchas" unique_id=376588610]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -362,8 +373,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(1254, 500)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego6" type="Sprite2D" parent="Antorchas" unique_id=476407670]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -378,8 +391,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(320, 696)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego7" type="Sprite2D" parent="Antorchas" unique_id=594720334]
 modulate = Color(1, 0.45, 0.2, 0.85)
@@ -394,8 +409,10 @@ texture = ExtResource("4_qx3jn")
 z_index = 2
 texture_filter = 1
 position = Vector2(960, 696)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1, 1)
 texture = ExtResource("7_bxayp")
+offset = Vector2(0, -14)
+hframes = 8
 
 [node name="Fuego8" type="Sprite2D" parent="Antorchas" unique_id=1270395563]
 modulate = Color(1, 0.45, 0.2, 0.85)

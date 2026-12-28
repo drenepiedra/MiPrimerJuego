@@ -5,12 +5,14 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_devx0"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_axvlm"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="5_brg08"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Tumba" type="Node2D" unique_id=1875321122]
 texture_repeat = 2
 y_sort_enabled = true
 script = ExtResource("1_p2son")
 titulo = "Tumba sin Nombre"
+suelo = "dusk"
 en_el_mapa = Rect2(1, 7, 11, 6)
 
 [node name="Huecos" type="Node2D" parent="." unique_id=1081998270]
@@ -93,3 +95,6 @@ monedas = 40
 objeto = "potion"
 titulo = "TUMBA SIN NOMBRE"
 paginas = PackedStringArray("Un sombrero verde, igual que el tuyo. La misma mella en el ala. La misma cuerda atada dos veces.", "«Al que abrió las puertas. Que nadie diga su nombre, para que no pueda volver.»", "La tierra está removida desde dentro.")
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "tumba"

@@ -13,7 +13,6 @@ func _ready() -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	await _shot("bar_empty")
 	main.coins = 24
-	main.hud.set_coins(24)
 	player.health = 45
 	player.apply_upgrades({"nova": 3, "ice": 1, "shield": 1, "damage": 2, "range": 3})
 	player.items = {"potion": 2}

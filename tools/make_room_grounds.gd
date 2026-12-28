@@ -10,35 +10,36 @@ extends SceneTree
 
 const Rooms := preload("res://mundo/datos/rooms.gd")
 const Plan := preload("res://mundo/datos/ground_plan.gd")
+const Estilos := preload("res://mundo/ambiente/estilos.gd")
 const DIR := "res://assets/world/"
 const BELOW := 72.0  # tierra de mas por abajo, igual que en overworld.gd
 
-const GRASS: Array[Color] = [Color8(27, 31, 35), Color8(34, 41, 40), Color8(42, 52, 44), Color8(54, 66, 48), Color8(72, 84, 54), Color8(98, 108, 66), Color8(132, 138, 84)]
-const DIRT: Array[Color] = [Color8(35, 27, 33), Color8(47, 36, 39), Color8(60, 46, 45), Color8(75, 58, 53), Color8(92, 73, 63), Color8(114, 92, 76), Color8(138, 114, 92)]
-const SLAB: Array[Color] = [Color8(33, 30, 41), Color8(48, 45, 57), Color8(66, 62, 73), Color8(86, 81, 88), Color8(108, 102, 105), Color8(134, 127, 124), Color8(162, 154, 144)]
+const GRASS: Array[Color] = [Color8(10, 20, 34), Color8(14, 32, 44), Color8(20, 48, 54), Color8(30, 68, 62), Color8(50, 96, 72), Color8(86, 132, 86), Color8(142, 178, 108)]
+const DIRT: Array[Color] = [Color8(28, 24, 46), Color8(42, 36, 60), Color8(58, 50, 74), Color8(78, 68, 90), Color8(100, 90, 106), Color8(128, 118, 124), Color8(160, 150, 144)]
+const SLAB: Array[Color] = [Color8(26, 24, 50), Color8(40, 38, 70), Color8(58, 56, 92), Color8(80, 78, 114), Color8(106, 104, 138), Color8(138, 136, 164), Color8(176, 174, 192)]
 const ASH: Array[Color] = [Color8(24, 17, 26), Color8(35, 24, 32), Color8(47, 32, 38), Color8(61, 42, 45), Color8(78, 55, 53), Color8(100, 72, 64), Color8(126, 94, 78)]
 const DRY: Array[Color] = [Color8(35, 26, 32), Color8(46, 35, 37), Color8(60, 47, 42), Color8(77, 62, 49), Color8(97, 80, 58), Color8(122, 103, 72), Color8(150, 130, 92)]
-const WATER: Array[Color] = [Color8(18, 18, 30), Color8(26, 28, 43), Color8(36, 40, 58), Color8(54, 62, 80), Color8(98, 108, 122)]
+const DUSK: Array[Color] = [Color8(26, 11, 36), Color8(40, 17, 46), Color8(57, 25, 56), Color8(78, 36, 66), Color8(104, 51, 74), Color8(140, 76, 84), Color8(182, 116, 100)]
+const DUSK_SLAB: Array[Color] = [Color8(34, 20, 48), Color8(52, 32, 66), Color8(74, 48, 84), Color8(100, 68, 102), Color8(130, 92, 118), Color8(166, 124, 138), Color8(208, 168, 166)]
+const DUSK_BLADES: Array[Color] = [Color8(40, 19, 46), Color8(58, 28, 52), Color8(84, 42, 56), Color8(116, 62, 58), Color8(154, 92, 60), Color8(200, 138, 72), Color8(246, 196, 108)]
 const LEAVES: Array[Color] = [Color8(122, 38, 36), Color8(170, 60, 40), Color8(206, 98, 46), Color8(226, 148, 66)]
-const SILK: Array[Color] = [Color8(14, 24, 32), Color8(20, 34, 41), Color8(28, 48, 51), Color8(39, 65, 61), Color8(56, 86, 73), Color8(84, 114, 90), Color8(122, 146, 112)]
-const SILK_PATH: Array[Color] = [Color8(26, 27, 38), Color8(37, 38, 49), Color8(52, 53, 62), Color8(70, 71, 76), Color8(93, 93, 93), Color8(122, 120, 114), Color8(156, 152, 142)]
+const SILK: Array[Color] = [Color8(7, 18, 34), Color8(9, 30, 46), Color8(12, 46, 58), Color8(19, 68, 72), Color8(34, 98, 88), Color8(68, 142, 112), Color8(130, 192, 146)]
+const SILK_PATH: Array[Color] = [Color8(22, 22, 48), Color8(34, 34, 66), Color8(50, 50, 86), Color8(70, 70, 108), Color8(96, 96, 132), Color8(128, 130, 158), Color8(168, 172, 188)]
 const THREAD: Array[Color] = [Color8(78, 98, 106), Color8(120, 142, 146), Color8(170, 188, 188), Color8(216, 228, 224)]
-const BASALT: Array[Color] = [Color8(17, 13, 20), Color8(28, 21, 29), Color8(41, 31, 38), Color8(57, 43, 48), Color8(76, 57, 59), Color8(101, 77, 73), Color8(132, 104, 92)]
-const IRON_SLAB: Array[Color] = [Color8(25, 21, 30), Color8(40, 34, 43), Color8(56, 48, 56), Color8(74, 64, 69), Color8(95, 82, 83), Color8(122, 106, 101), Color8(154, 135, 122)]
+const BASALT: Array[Color] = [Color8(18, 8, 26), Color8(30, 14, 38), Color8(44, 21, 50), Color8(62, 30, 62), Color8(84, 42, 74), Color8(114, 60, 86), Color8(154, 90, 102)]
+const IRON_SLAB: Array[Color] = [Color8(24, 16, 40), Color8(38, 28, 58), Color8(56, 42, 78), Color8(78, 58, 98), Color8(104, 80, 118), Color8(136, 108, 138), Color8(176, 146, 164)]
 const EMBER: Array[Color] = [Color8(92, 24, 26), Color8(158, 44, 30), Color8(226, 92, 36), Color8(255, 172, 72), Color8(255, 232, 150)]
-const SNOW: Array[Color] = [Color8(56, 68, 104), Color8(74, 90, 128), Color8(95, 114, 152), Color8(121, 141, 176), Color8(150, 169, 198), Color8(182, 198, 218), Color8(216, 228, 238)]
-const SNOW_PATH: Array[Color] = [Color8(48, 54, 82), Color8(62, 70, 100), Color8(80, 89, 119), Color8(102, 112, 140), Color8(126, 136, 160), Color8(154, 163, 182), Color8(190, 198, 210)]
-const FROST: Array[Color] = [Color8(70, 92, 134), Color8(96, 124, 164), Color8(130, 158, 192), Color8(168, 192, 216), Color8(204, 222, 236), Color8(232, 242, 248), Color8(250, 253, 255)]
-const ICE: Array[Color] = [Color8(28, 54, 96), Color8(38, 74, 120), Color8(52, 98, 148), Color8(76, 128, 176), Color8(116, 166, 204), Color8(172, 210, 232), Color8(226, 244, 252)]
+const SNOW: Array[Color] = [Color8(24, 32, 82), Color8(33, 46, 106), Color8(46, 66, 134), Color8(66, 94, 164), Color8(98, 130, 192), Color8(146, 176, 220), Color8(208, 228, 248)]
+const SNOW_PATH: Array[Color] = [Color8(30, 28, 72), Color8(44, 42, 94), Color8(62, 62, 120), Color8(86, 88, 148), Color8(116, 120, 174), Color8(152, 158, 200), Color8(196, 204, 228)]
+const FROST: Array[Color] = [Color8(48, 72, 142), Color8(70, 102, 174), Color8(104, 142, 204), Color8(146, 184, 228), Color8(190, 220, 244), Color8(226, 242, 252), Color8(252, 254, 255)]
+const ICE: Array[Color] = [Color8(18, 52, 118), Color8(24, 78, 150), Color8(34, 110, 182), Color8(56, 150, 212), Color8(104, 194, 236), Color8(170, 230, 250), Color8(230, 250, 255)]
 const LILY: Array[Color] = [Color8(20, 16, 42), Color8(29, 23, 58), Color8(40, 32, 76), Color8(54, 44, 96), Color8(72, 60, 118), Color8(98, 88, 146), Color8(134, 128, 178)]
 const LILY_SLAB: Array[Color] = [Color8(22, 24, 50), Color8(34, 40, 72), Color8(48, 58, 94), Color8(66, 80, 118), Color8(90, 108, 144), Color8(122, 142, 172), Color8(164, 184, 204)]
 const LILY_BLADES: Array[Color] = [Color8(16, 26, 52), Color8(18, 42, 66), Color8(24, 62, 80), Color8(36, 90, 98), Color8(58, 126, 120), Color8(96, 168, 146), Color8(156, 212, 180)]
-const LILY_WATER: Array[Color] = [Color8(12, 38, 66), Color8(16, 62, 88), Color8(22, 88, 108), Color8(64, 176, 172), Color8(176, 244, 226)]
-const PETALS: Array[Color] = [Color8(120, 20, 56), Color8(190, 34, 62), Color8(240, 74, 78)]
 # Rampas de cada suelo: tierra, camino, losas, hierba y piedras.
 const STYLES := {
 	"village": {"soil": GRASS, "path": DIRT, "slab": SLAB, "blades": GRASS, "stones": SLAB},
-	"field": {"soil": ASH, "path": ASH, "slab": SLAB, "blades": DRY, "stones": ASH},
+	"dusk": {"soil": DUSK, "path": DUSK, "slab": DUSK_SLAB, "blades": DUSK_BLADES, "stones": DUSK_SLAB},
 	"silk": {"soil": SILK, "path": SILK_PATH, "slab": SLAB, "blades": SILK, "stones": SILK_PATH},
 	"forge": {"soil": BASALT, "path": BASALT, "slab": IRON_SLAB, "blades": BASALT, "stones": BASALT},
 	"lily": {"soil": LILY, "path": LILY, "slab": LILY_SLAB, "blades": LILY_BLADES, "stones": LILY_SLAB},
@@ -70,19 +71,15 @@ func _initialize() -> void:
 	var ids: Array = Rooms.ROOMS.keys().filter(func(id: String) -> bool: return only.is_empty() or id in only)
 	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: _paint_room(ids[i]), ids.size())
 	WorkerThreadPool.wait_for_group_task_completion(task)
-	if only.is_empty():
-		_bank("bank", false)
-		_bank("bank_village", true)
-		_rim("rim_village", GRASS)
 	if only.is_empty() or "bordes" in only:
-		_bank("bank_silk", true, SILK, [Color8(9, 14, 20), Color8(15, 23, 30), Color8(23, 35, 42), Color8(34, 49, 54), Color8(48, 66, 66), Color8(68, 88, 80)])
-		_bank("bank_forge", false, BASALT, [Color8(12, 9, 14), Color8(20, 15, 21), Color8(31, 23, 30), Color8(45, 34, 40), Color8(62, 47, 50), Color8(84, 65, 63)])
-		_bank("bank_snow", true, FROST.slice(3), [Color8(28, 33, 56), Color8(38, 46, 74), Color8(54, 65, 98), Color8(74, 88, 124), Color8(98, 114, 150), Color8(130, 146, 176)])
-		_bank("bank_lily", true, LILY, [Color8(9, 7, 22), Color8(15, 13, 34), Color8(24, 21, 50), Color8(36, 32, 68), Color8(52, 47, 90), Color8(76, 70, 118)])
-		_rim("rim_lily", LILY)
-		_rim("rim_silk", SILK)
-		_rim("rim_forge", BASALT)
-		_rim("rim_snow", FROST)
+		_bank("village", GRASS, [Color8(9, 12, 28), Color8(15, 21, 40), Color8(24, 34, 56), Color8(36, 50, 74), Color8(52, 70, 94), Color8(76, 98, 116)])
+		_bank("dusk", DUSK_BLADES, [Color8(16, 6, 24), Color8(26, 11, 34), Color8(40, 18, 48), Color8(58, 28, 62), Color8(82, 42, 76), Color8(114, 64, 92)])
+		_bank("silk", SILK, [Color8(5, 11, 24), Color8(9, 20, 36), Color8(14, 34, 50), Color8(22, 51, 64), Color8(34, 72, 78), Color8(56, 100, 94)])
+		_bank("forge", BASALT, [Color8(12, 5, 18), Color8(21, 10, 28), Color8(34, 16, 42), Color8(50, 25, 56), Color8(70, 38, 70), Color8(98, 56, 84)])
+		_bank("snow", FROST.slice(2), [Color8(18, 20, 60), Color8(28, 34, 84), Color8(44, 54, 112), Color8(66, 80, 144), Color8(94, 114, 176), Color8(132, 154, 206)])
+		_bank("lily", LILY, [Color8(9, 7, 22), Color8(15, 13, 34), Color8(24, 21, 50), Color8(36, 32, 68), Color8(52, 47, 90), Color8(76, 70, 118)])
+		for style in STYLES:
+			_rim("rim_" + style, STYLES[style]["soil"] if style != "snow" else FROST)
 	quit()
 
 
@@ -142,7 +139,7 @@ func _paint_room(id: String) -> void:
 	var salt := absi(id.hash()) % 997
 	var village := id == "aldea"
 	var stone: bool = Plan.PLAN[id].get("stone", false)
-	var ground: String = room.get("ground", "field")
+	var ground: String = room["ground"]
 	var style: Dictionary = STYLES[ground]
 	var soil: Array[Color] = style["soil"]
 	var trodden: Array[Color] = style["path"]
@@ -207,7 +204,7 @@ func _paint_room(id: String) -> void:
 			elif ground == "snow":
 				# Ventisqueros: lomos claros con su sombra azul.
 				tone += 0.9 + 1.5 * sin(x * 0.02 + y * 0.075 + 5.0 * big)
-			elif ground == "field" and _noise(x * 0.022 + 40.0, y * 0.03 + salt) > 0.56:
+			elif ground == "dusk" and _noise(x * 0.022 + 40.0, y * 0.03 + salt) > 0.56:
 				# Tierra reseca y agrietada.
 				var s := _stones(x + 3.0 * wob, y, 17.0, salt + 5)
 				if s[0] < 1.1 and fine > 0.3:
@@ -219,11 +216,11 @@ func _paint_room(id: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = salt + 11
 	if not stone:
-		_ruts(img, id, rng, light, ASH if ground == "field" else trodden)
+		_ruts(img, id, rng, light, trodden)
 	for lake: Rect2 in room.get("ice", []):
 		_frozen_lake(img, Rect2(lake.position * 0.5, lake.size * 0.5), light, salt)
-	if ground in ["village", "field", "silk", "lily"]:
-		_puddles(img, rng, dist, light, 5 if village else 4 + size.x / 200, stone, LILY_WATER if ground == "lily" else WATER)
+	if ground in ["village", "dusk", "silk", "lily"]:
+		_puddles(img, rng, dist, light, 5 if village else 4 + size.x / 200, stone, _water(ground))
 	if ground != "forge":
 		_blades(img, rng, dist, light, village, salt, style["blades"], room)
 	_pebbles(img, rng, dist, light, village, style["stones"], room)
@@ -231,16 +228,14 @@ func _paint_room(id: String) -> void:
 		for prop in room["props"]:
 			if prop[0] == "maple":
 				_fallen_leaves(img, rng, Vector2(prop[1], prop[2] - 10) * 0.5)
-	elif ground == "field":
+	elif ground in ["dusk", "lily"]:
 		_battle_scraps(img, rng, dist)
-	elif ground == "lily":
-		_battle_scraps(img, rng, dist)
-		_petals(img, rng)
 	elif ground == "silk":
 		_threads(img, rng)
-	if room.has("zone") or ground == "lily":
+	_petals(img, rng, Estilos.of(ground)["petals"].slice(1, 5))
+	if room.has("pits"):
 		img.convert(Image.FORMAT_RGBA8)
-		for pit: Rect2 in room.get("pits", []):
+		for pit: Rect2 in room["pits"]:
 			_dig(img, Rect2(pit.position * 0.5, pit.size * 0.5), ground, salt)
 	var err := img.save_png(DIR + "grounds/%s.png" % id)
 	if err != OK:
@@ -271,7 +266,7 @@ func _light_map(room: Dictionary, size: Vector2i) -> PackedVector2Array:
 		if thing[0] == "campfire":  # tierra quemada
 			_each(size, at + Vector2(0, -4), Vector2(30, 17), func(i: int, k: float) -> void: map[i].x -= 2.8 * minf(1.0, k * 1.8))
 	for pit: Rect2 in room.get("pits", []) + room.get("walls", []):
-		var lava: bool = room.get("ground", "") == "forge"
+		var lava: bool = room["ground"] == "forge"
 		var half := Rect2(pit.position * 0.5, pit.size * 0.5)
 		var box := Rect2i(half.grow(16.0)).intersection(Rect2i(Vector2i.ZERO, size))
 		for y in range(box.position.y, box.end.y):
@@ -316,7 +311,7 @@ func _blades(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32Array, l
 			var d := dist[i]
 			var thick := _noise(x * 0.028 + salt, y * 0.036 + 9.0)
 			var edge := 0.3 * (rng.randf() - 0.5)
-			var wanted := thick + edge > (0.34 if village else 0.57) if d > 0.0 else (d > -5.0 and rng.randf() < 0.3) if village else false
+			var wanted := thick + edge > (0.34 if village else 0.66 if room["ground"] in ["dusk", "snow"] else 0.57) if d > 0.0 else (d > -5.0 and rng.randf() < 0.3) if village else false
 			if wanted and rng.randf() < 0.75 and not Rooms.ZoneRooms.on_ice(room, Vector2(x, y) * 2.0):
 				var base := 1.0 + 2.6 * thick + rng.randf_range(-0.4, 0.7)
 				for k in rng.randi_range(2, 4):
@@ -440,19 +435,26 @@ func _frozen_lake(img: Image, lake: Rect2, light: PackedVector2Array, salt: int)
 			img.set_pixel(x, y, _lit(ramp, tone, light[y * w + x]))
 
 
+# Agua de los charcos y de la orilla, del mismo tono que la que corre (agua.gdshader).
+func _water(ground: String) -> Array[Color]:
+	var look: Array = Estilos.of(ground)["water"]
+	return [look[0].darkened(0.2), look[0], look[1], look[2].lerp(look[3], 0.3), look[3]]
+
+
 # Abre una grieta: contorno de roca rota y pared a la vista por arriba. El hueco queda
 # transparente y overworld.gd pone detras el fondo o la lava. Se pasa un poco del
 # rectangulo que choca, para que el jugador nunca pise el vacio.
 func _dig(img: Image, pit: Rect2, ground: String, salt: int) -> void:
 	var size := img.get_size()
-	var wall: Array[Color] = {"silk": SILK_PATH, "forge": BASALT, "snow": ICE, "lily": LILY_SLAB}[ground]
-	var lip: Array[Color] = {"silk": SILK, "forge": IRON_SLAB, "snow": FROST, "lily": LILY_SLAB}[ground]
+	var wall: Array[Color] = ICE if ground == "snow" else STYLES[ground]["slab"]
+	var lip: Array[Color] = FROST if ground == "snow" else STYLES[ground]["slab"]
 	# Los lados que dan fuera de la sala no se redondean.
 	var open := pit
 	if pit.position.y <= 0.0:
 		open = open.grow_side(SIDE_TOP, 60.0)
 	if pit.end.y * 2.0 >= size.y * 2.0 - BELOW:
 		open = open.grow_side(SIDE_BOTTOM, 60.0)
+	var water := _water(ground)
 	var half := open.size * 0.5
 	var round_ := minf(minf(half.x, half.y) * 0.75, 30.0)
 	# Cuanto se mete un punto en el hueco (en pixeles); las esquinas van redondeadas.
@@ -483,27 +485,27 @@ func _dig(img: Image, pit: Rect2, ground: String, salt: int) -> void:
 				var c := wall[clampi(int(tone), 0, 6)]
 				if ground == "forge" and run > drop - 3.0:
 					c = EMBER[2]
-				elif ground == "lily" and run > drop - 2.0:
-					c = LILY_WATER[4]
+				elif ground != "forge" and run > drop - 2.0:
+					c = water[4]
 				img.set_pixel(x, y, c)
 			elif ground == "forge" and d < 3.0:
 				img.set_pixel(x, y, EMBER[1] if d < 1.5 else EMBER[3])
-			elif ground == "lily" and d < 3.2:  # espuma clara en la orilla
-				img.set_pixel(x, y, LILY_WATER[4] if d < 1.7 else LILY_WATER[3])
+			elif ground != "forge" and d < 3.2:  # espuma clara en la orilla
+				img.set_pixel(x, y, water[4] if d < 1.7 else water[3])
 			elif d < 1.6:
 				img.set_pixel(x, y, wall[0])
 			else:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 
 
-# Petalos rojos que ha ido dejando el viento, en regueros.
-func _petals(img: Image, rng: RandomNumberGenerator) -> void:
+# Petalos que ha ido dejando el viento, en regueros.
+func _petals(img: Image, rng: RandomNumberGenerator, colors: Array) -> void:
 	var w := img.get_width()
 	for n in w * img.get_height() / 260:
 		var at := Vector2i(rng.randi_range(2, w - 4), rng.randi_range(2, img.get_height() - 3))
 		if _noise(at.x * 0.02 + 90.0, at.y * 0.035) + 0.3 * rng.randf() < 0.74:
 			continue
-		var c := PETALS[rng.randi() % 3]
+		var c: Color = colors[rng.randi() % colors.size()]
 		_dot(img, at.x, at.y, c)
 		_dot(img, at.x + 1, at.y, c)
 		if rng.randf() < 0.4:
@@ -583,14 +585,10 @@ func _battle_scraps(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32A
 
 
 # ------------------------------------------------------------- roca del borde
-func _bank(file: String, mossy: bool, moss: Array[Color] = GRASS, rocks: Array = []) -> void:
+func _bank(style: String, moss: Array[Color], rock: Array) -> void:
+	var mossy := style != "forge"
 	const N := 192
 	var img := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
-	var rock := [Color8(13, 9, 17), Color8(21, 15, 25), Color8(32, 24, 35), Color8(45, 34, 45), Color8(60, 46, 55), Color8(79, 62, 66)]
-	if mossy:
-		rock = [Color8(12, 13, 20), Color8(19, 21, 29), Color8(29, 32, 40), Color8(41, 45, 50), Color8(56, 60, 62), Color8(76, 80, 76)]
-	if not rocks.is_empty():
-		rock = rocks
 	for y in N:
 		for x in N:
 			var s := _stones(x, y, 24.0, 31, 8)
@@ -605,7 +603,7 @@ func _bank(file: String, mossy: bool, moss: Array[Color] = GRASS, rocks: Array =
 			if s[0] > 2.0 and to.y > 1.0 and _noise(x / 16.0, y / 16.0, 12) + 0.35 * fine > (0.68 if mossy else 1.0):
 				c = (moss if mossy else DRY)[clampi(int(tone * 0.8), 0, mini(4, moss.size() - 1))]
 			img.set_pixel(x, y, c)
-	img.save_png(DIR + file + ".png")
+	img.save_png("%sbank_%s.png" % [DIR, style])
 
 
 # Hierba que cuelga del borde.

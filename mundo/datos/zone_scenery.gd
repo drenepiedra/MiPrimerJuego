@@ -9,10 +9,8 @@ extends RefCounted
 const DIR := "res://assets/world/zonas/"
 const LAVA_TEX := preload("res://assets/world/zonas/lava.png")
 const LAVA_SHADER := preload("res://mundo/objetos/lava.gdshader")
-const BANKS := {"lily": preload("res://assets/world/bank_lily.png"), "silk": preload("res://assets/world/bank_silk.png"), "forge": preload("res://assets/world/bank_forge.png"), "snow": preload("res://assets/world/bank_snow.png")}
-const RIMS := {"lily": preload("res://assets/world/rim_lily.png"), "silk": preload("res://assets/world/rim_silk.png"), "forge": preload("res://assets/world/rim_forge.png"), "snow": preload("res://assets/world/rim_snow.png")}
-# Fondo de las grietas: color liso y tono del dibujo. El borde va en el suelo de la sala.
-const PITS := {"lily": [Color8(12, 38, 66), Color.WHITE], "silk": [Color8(5, 12, 14), Color(0.55, 0.95, 0.85)], "forge": [Color8(30, 10, 14), Color.WHITE], "snow": [Color8(10, 22, 52), Color(0.75, 1.5, 2.3)]}
+const BANKS := {"lily": preload("res://assets/world/bank_lily.png"), "dusk": preload("res://assets/world/bank_dusk.png"), "village": preload("res://assets/world/bank_village.png"), "silk": preload("res://assets/world/bank_silk.png"), "forge": preload("res://assets/world/bank_forge.png"), "snow": preload("res://assets/world/bank_snow.png")}
+const RIMS := {"lily": preload("res://assets/world/rim_lily.png"), "dusk": preload("res://assets/world/rim_dusk.png"), "village": preload("res://assets/world/rim_village.png"), "silk": preload("res://assets/world/rim_silk.png"), "forge": preload("res://assets/world/rim_forge.png"), "snow": preload("res://assets/world/rim_snow.png")}
 const PLANTS_TEX := preload("res://assets/world/zonas/plants.png")
 const PLANT_ROWS := 9
 const PLANTS := {"silk": [0, 0, 0, 1, 1, 2], "forge": [3, 3, 4, 5], "snow": [6, 6, 7, 7, 8]}
@@ -54,6 +52,14 @@ const PROPS := {
 # Motas en el aire de cada suelo: [cuantas por superficie, vida, hacia donde,
 # velocidades, tamaños, color, opacidad].
 const AIR := {
+	"dusk": [
+		[26000.0, 7.0, Vector2(-1.0, -0.15), 24.0, 62.0, 3.0, 4.0, Color(1.0, 0.78, 0.36), 0.9],
+		[40000.0, 6.0, Vector2(0.6, -1.0), 12.0, 42.0, 2.0, 3.0, Color(1.0, 0.46, 0.3), 0.85],
+	],
+	"village": [
+		[50000.0, 9.0, Vector2(-0.5, 1.0), 16.0, 34.0, 3.0, 4.0, Color(0.96, 0.42, 0.3), 0.9],
+		[30000.0, 5.0, Vector2(1.0, -0.2), 4.0, 16.0, 2.0, 3.0, Color(0.9, 1.0, 0.5), 0.95],
+	],
 	"lily": [
 		[30000.0, 8.0, Vector2(-1.0, 0.45), 18.0, 46.0, 3.0, 4.0, Color(0.96, 0.26, 0.32), 0.95],
 		[42000.0, 5.0, Vector2(0.4, -1.0), 4.0, 14.0, 2.0, 3.0, Color(0.62, 1.0, 0.9), 0.95],
@@ -71,3 +77,30 @@ const AIR := {
 		[26000.0, 7.0, Vector2(-1.0, 0.35), 60.0, 130.0, 2.0, 3.0, Color(0.82, 0.92, 1.0), 0.7],
 	],
 }
+
+
+# Una de las filas de AIR, repartida por toda la sala.
+static func air(row: Array, size: Vector2) -> CPUParticles2D:
+	var motes := CPUParticles2D.new()
+	motes.position = size * 0.5
+	motes.z_index = 8
+	motes.amount = maxi(8, int(size.x * size.y / row[0]))
+	motes.lifetime = row[1]
+	motes.preprocess = row[1]
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = size * 0.5
+	motes.direction = row[2]
+	motes.spread = 25.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = row[3]
+	motes.initial_velocity_max = row[4]
+	motes.scale_amount_min = row[5]
+	motes.scale_amount_max = row[6]
+	# Aparece y se apaga.
+	var fade := Gradient.new()
+	fade.set_color(0, Color(row[7], 0.0))
+	fade.set_color(1, Color(row[7], 0.0))
+	fade.add_point(0.3, Color(row[7], row[8]))
+	fade.add_point(0.7, Color(row[7], row[8] * 0.8))
+	motes.color_ramp = fade
+	return motes

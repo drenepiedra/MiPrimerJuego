@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_cn8ep"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="6_70oyo"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="7_im3e2"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Capullos" type="Node2D" unique_id=1871188031]
 texture_repeat = 2
@@ -219,3 +220,6 @@ tipo = "arana"
 [node name="Marioneta3" parent="Enemigos" unique_id=2145215426 instance=ExtResource("7_im3e2")]
 position = Vector2(1650, 700)
 tipo = "marioneta"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "capullos"

@@ -43,6 +43,8 @@ del fondo para pasar de piso.
   desvanece. Si estás quieto, sale hacia donde miras. Se recarga en 0,6 s.
 - **Clic izquierdo**: atacar con el arma activa (mira hacia el ratón o al objetivo fijado).
 - **Clic derecho**: también lanza, pero solo con los shuriken en mano.
+- Los **shuriken se acaban** (6, en azul bajo la vida). Vuelven solos poco a poco, pero con la
+  **espada** vuelven antes: uno por tajo que acierta y dos si derrota al enemigo.
 - **Q**: cambiar entre **espada** (solo tajo) y **shuriken** (solo lanzar).
 - **E**: fijar al enemigo más cercano (el shuriken y el ataque apuntan a él).
 - **F**: hablar, leer, descansar y usar lo que tengas al lado.
@@ -51,7 +53,9 @@ del fondo para pasar de piso.
 - **T**: abrir la tienda (en cualquier momento; el juego se pausa).
 - **1, 2, 3, 4**: usar los poderes comprados.
 - **R**: beber una poción de la mochila.
-- Todo eso también se puede pulsar con el ratón en los **botones redondos** de la derecha.
+- Todo eso también se puede pulsar con el ratón en los **botones redondos** de la derecha,
+  que se esconden mientras quedan enemigos.
+- El juego enseña cada tecla abajo a la izquierda cuando hace falta, hasta que la usas una vez.
 - **Subir a la puerta del fondo** cuando se abra para pasar de piso.
 
 ### Mando (gamepad)
@@ -122,7 +126,7 @@ columna un poder u objeto que no tienes abre la tienda en ese artículo.
 - **Botas ligeras**: +8% velocidad.
 - **Espada larga**: +15 alcance.
 - **Guantes de duelo**: -15% recarga de ataque.
-- **Estrellas**: +8 daño de shuriken.
+- **Estrellas**: +8 daño de shuriken y uno más para lanzar.
 - **Armadura**: -8% daño recibido.
 - **Imán**: atrae las monedas desde más lejos.
 
@@ -168,7 +172,8 @@ Los poderes, las mejoras y los objetos se guardan con la partida y se aplican al
    - Los ataques que **caen al piso** (orbes, lunas y rocas) avisan con una diana
      roja un segundo antes: solo dañan a quien siga dentro.
    - Y se repiten con más vida y variantes más duras como **II, III...**
-5. Los enemigos sueltan **monedas** y, a veces, **pociones** de vida.
+5. Los enemigos sueltan **monedas** y, a veces, **pociones** de vida. Derrotar a tres o más seguidos
+   sin que te toquen es una **racha**: al acabar paga una moneda por enemigo.
 6. En la torre, si caes pierdes 5 monedas y reinicias el piso con la vida llena.
 7. **Guardado automático** al empezar cada piso (gema verde junto al inicio).
 
@@ -184,13 +189,13 @@ Cada carpeta junta las escenas (`.tscn`) y los scripts (`.gd`) de un mismo tema:
 | `mundo/` | `overworld`: construye y mueve la partida fuera de la torre (hereda de `torre/main.gd`) | `overworld.tscn` |
 | `mundo/datos/` | Lista de salas, caminos, fichas del escenario, diálogos y objetos de la historia | |
 | `mundo/objetos/` | Lo que funciona dentro de una sala: trampas, telarañas, muro secreto, monedas, puzle de la bandera | `pickup.tscn` |
-| `mundo/trincheras/` | Estilo nuevo de la sala de los lirios: ambiente, golpes y marcador | `ambiente.tscn` |
+| `mundo/ambiente/` | Flores, matas, agua, hojas y luz de cada sala; los colores de cada zona están en `estilos.gd` | `ambiente.tscn` |
 | `torre/` | La torre por pisos y su arena | `main.tscn`, `arena.tscn` |
 | `jugador/` | Samurái, armas y poderes | `player.tscn` |
 | `enemigos/` | Enemigos de la torre, del Campo y de las zonas | `galeria.tscn` (todos juntos) |
 | `enemigos/jefes/` | Jefes del mundo y sus ataques. Los 6 de la torre están en `enemy.gd` | cada jefe |
-| `efectos/` | Disparos, peligros de los jefes y efectos de golpe | `projectile.tscn` |
-| `interfaz/` | Marcador, botones, tienda, diálogos y mapa | `hud.tscn`, `shop.tscn`, `dialogue.tscn` |
+| `efectos/` | Disparos, peligros de los jefes, y pausa, sacudida y destellos de los golpes | `projectile.tscn` |
+| `interfaz/` | Marcador, racha, consejos, botones, tienda, diálogos y mapa | `hud.tscn`, `shop.tscn`, `dialogue.tscn` |
 | `sistema/` | Partida guardada (`GameState`) y sonido (`Audio`) | |
 | `assets/` | Dibujos, música y letra | |
 | `tools/` | Generadores de los dibujos y sonidos | |
@@ -204,7 +209,9 @@ Cada carpeta junta las escenas (`.tscn`) y los scripts (`.gd`) de un mismo tema:
    arrastra su escena desde `mundo/piezas/` a la sala.
 4. **F6** juega solo esa sala, sin tocar la partida guardada.
 
-- Las cajas al azar, las matas de hierba y las luces solo salen al jugar.
+- Las cajas al azar y las luces solo salen al jugar.
+- `Suelo`, en la raíz de la sala, elige el estilo (colores, flores y agua): `lily`, `dusk`, `village`,
+  `silk`, `forge` o `snow`. Después de cambiarlo hay que volver a pintar el suelo.
 - Las salidas se pegan solas al borde. Si mueves una salida, un barranco, un muro o el hielo, hay que
   volver a pintar el suelo, que lleva dibujados los caminos: `tools/make_room_grounds.gd`
   (los caminos están en `mundo/datos/ground_plan.gd` y `zone_rooms.gd`).
@@ -244,6 +251,7 @@ godot --path . res://tests/shop_shot.tscn
 godot --path . res://tests/world_shot.tscn
 godot --path . res://tests/map_shot.tscn
 godot --path . res://tests/lock_shot.tscn
+godot --path . res://tests/estilo_shot.tscn
 ```
 
 ## Regenerar assets

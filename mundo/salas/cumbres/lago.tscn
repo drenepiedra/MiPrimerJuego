@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_ok0sm"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="5_wgc5u"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_5mrtl"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Lago" type="Node2D" unique_id=1850933257]
 texture_repeat = 2
@@ -173,3 +174,6 @@ tipo = "yuki"
 [node name="Guardia4" parent="Enemigos" unique_id=905688072 instance=ExtResource("6_5mrtl")]
 position = Vector2(1660, 420)
 tipo = "guardia"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "lago"

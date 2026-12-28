@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_37huq"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_6b8jj"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_384wy"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Santuario" type="Node2D" unique_id=263327503]
 texture_repeat = 2
@@ -74,3 +75,6 @@ position = Vector2(640, 340)
 [node name="Mastil" parent="Interactivo" unique_id=1871548927 instance=ExtResource("4_384wy")]
 position = Vector2(360, 420)
 tipo = "mastil"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "santuario"

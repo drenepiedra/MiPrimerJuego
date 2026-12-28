@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_mx30m"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="6_bvnkf"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="7_d4hyq"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Escoria" type="Node2D" unique_id=126283748]
 texture_repeat = 2
@@ -155,3 +156,6 @@ tipo = "ascua"
 [node name="Ascua4" parent="Enemigos" unique_id=434935628 instance=ExtResource("7_d4hyq")]
 position = Vector2(1060, 660)
 tipo = "ascua"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "escoria"

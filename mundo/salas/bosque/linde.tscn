@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_2hpld"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_on0kt"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_1kteu"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Linde" type="Node2D" unique_id=1438752856]
 texture_repeat = 2
@@ -163,3 +164,6 @@ tipo = "marioneta"
 [node name="Arana4" parent="Enemigos" unique_id=1815106152 instance=ExtResource("6_1kteu")]
 position = Vector2(1440, 300)
 tipo = "arana"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "linde"

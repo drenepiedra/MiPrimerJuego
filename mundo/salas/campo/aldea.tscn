@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_rb2ov"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_0dvet"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/vecino.tscn" id="5_jvq0q"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Aldea" type="Node2D" unique_id=638599326]
 texture_repeat = 2
@@ -131,3 +132,6 @@ nombre = "TOBEI, SOLDADO VIEJO"
 mira_a_la_izquierda = true
 sentado = true
 medio_ancho = 26.0
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "aldea"
