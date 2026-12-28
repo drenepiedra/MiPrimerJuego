@@ -7,7 +7,7 @@ extends Node
 func _ready() -> void:
 	GameState.save_enabled = false
 	_watchdog()
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().process_frame

@@ -4,14 +4,14 @@ extends Node
 # Recuerdos, en user://cierre_*.png.
 # Ejecutar sin --headless: godot --path . res://tests/lock_shot.tscn
 
-const BannerPuzzle := preload("res://banner_puzzle.gd")
+const BannerPuzzle := preload("res://mundo/objetos/banner_puzzle.gd")
 
 var main
 
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	main = load("res://overworld.tscn").instantiate()
+	main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await wait(0.3)
 	for d in main.get_children():

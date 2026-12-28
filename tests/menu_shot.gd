@@ -5,7 +5,7 @@ extends Node
 
 
 func _ready() -> void:
-	var menu = load("res://start_menu.tscn").instantiate()
+	var menu = load("res://inicio/start_menu.tscn").instantiate()
 	add_child(menu)
 	await get_tree().create_timer(1.2).timeout
 	await RenderingServer.frame_post_draw

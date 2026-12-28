@@ -6,7 +6,7 @@ extends Node
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://overworld.tscn").instantiate()
+	var main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.3).timeout
 	for d in main.get_children():

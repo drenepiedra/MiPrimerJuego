@@ -7,7 +7,7 @@ extends Node
 func _ready() -> void:
 	GameState.save_enabled = false
 	_watchdog()
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	var player = get_tree().get_first_node_in_group("player")
@@ -103,7 +103,7 @@ func _ready() -> void:
 	main._add_crate_group(crate)
 
 	# 4c) Las cajas paran los disparos del jugador y de los enemigos.
-	const SHOT := preload("res://projectile.tscn")
+	const SHOT := preload("res://efectos/projectile.tscn")
 	for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
 		for friendly in [true, false]:
 			for covered in [true, false]:

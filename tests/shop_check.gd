@@ -1,6 +1,6 @@
 extends Node
 
-const Catalog := preload("res://catalog.gd")
+const Catalog := preload("res://interfaz/catalog.gd")
 
 # Comprueba compras de la tienda y mejoras aplicadas al jugador.
 # Ejecutar: godot --headless --path . res://tests/shop_check.tscn
@@ -8,7 +8,7 @@ const Catalog := preload("res://catalog.gd")
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -18,7 +18,7 @@ func _ready() -> void:
 	main.hud.set_coins(100)
 	player.health = 50
 
-	var shop = load("res://shop.tscn").instantiate()
+	var shop = load("res://interfaz/shop.tscn").instantiate()
 	add_child(shop)
 	shop.open(player, main)
 

@@ -3,8 +3,8 @@ extends Node
 # Capturas del mapa en varios momentos de la partida, en user://mapa_*.png.
 # Ejecutar sin --headless: godot --path . res://tests/map_shot.tscn
 
-const MapScreen := preload("res://map_screen.gd")
-const Rooms := preload("res://rooms.gd")
+const MapScreen := preload("res://interfaz/map_screen.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
 
 
 func _ready() -> void:

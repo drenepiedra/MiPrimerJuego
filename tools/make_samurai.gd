@@ -9,7 +9,7 @@ extends SceneTree
 # con un borde claro.
 # Ejecutar: godot --headless --path . --script res://tools/make_samurai.gd
 
-const Catalog := preload("res://catalog.gd")
+const Catalog := preload("res://interfaz/catalog.gd")
 const BASE := "res://assets/characters/samurai/samurai_base.png"
 const OUT := "res://assets/characters/samurai/samurai.png"
 const CELL := 160

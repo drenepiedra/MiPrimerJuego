@@ -101,5 +101,5 @@ const lines = Object.keys(FX).filter((n) => data[n]).map((n) => {
   const d = data[n];
   return `\t"${n}": {"tex": preload("res://assets/fx/${n}.png"), "cell": Vector2(${d.cell}), "pivot": Vector2(${d.pivot}), "frames": ${d.frames}, "cols": ${d.cols}, "fps": ${d.fps}.0, "loop": ${d.loop}},`;
 });
-writeFileSync(join(ROOT, "fx_sheets.gd"),
+writeFileSync(join(ROOT, "efectos/fx_sheets.gd"),
   `extends RefCounted\n\n# Hojas de efectos. Lo escribe tools/export_fx.mjs: no editar a mano.\n\nconst SHEETS := {\n${lines.join("\n")}\n}\n`);

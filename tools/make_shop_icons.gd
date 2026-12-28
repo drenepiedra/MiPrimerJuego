@@ -5,7 +5,7 @@ extends SceneTree
 #  - assets/ui/circle_buttons.png: 4 discos de 26x26 (normal, resaltado, bloqueado, dorado)
 # Ejecutar: godot --headless --path . --script res://tools/make_shop_icons.gd
 
-const Catalog := preload("res://catalog.gd")
+const Catalog := preload("res://interfaz/catalog.gd")
 const OUTLINE := Color8(18, 14, 30)
 const DISC := 26
 

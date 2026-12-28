@@ -5,8 +5,8 @@ extends Node
 # Ejecutar: godot --headless --path . res://tests/zone_check.tscn
 # (con "-- mundo", "-- enemigos" o el nombre de un jefe al final, solo esa parte)
 
-const Rooms := preload("res://rooms.gd")
-const Scenery := preload("res://zone_scenery.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
+const Scenery := preload("res://mundo/datos/zone_scenery.gd")
 const FEET_UP := 44.0
 
 var main
@@ -52,7 +52,7 @@ func enter(id: String, empty := true) -> void:
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	main = load("res://overworld.tscn").instantiate()
+	main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await wait(0.1)
 	await close_talk()

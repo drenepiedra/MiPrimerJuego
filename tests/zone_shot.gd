@@ -4,7 +4,7 @@ extends Node
 # user://pelea_*, paseo_* y hoja_*.png. Ejecutar sin --headless: godot --path . res://tests/zone_shot.tscn
 # (con "-- madre_seda" al final, solo ese jefe; "paseo", "mapa" y "salas" para lo demas)
 
-const Rooms := preload("res://rooms.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
 # jefe -> [sala, sitio del jefe, sitio del jugador, [estado, animacion, segundos, cuando se retrata]...]
 const FIGHTS := {
 	"madre_seda": ["telar", Vector2(980, 460), Vector2(700, 520), [["windup", 0.46, 0.62], ["webs", 0.55, 0.75], ["threads", 0.85, 1.5], ["crouch", 0.5, 0.86]]],
@@ -21,7 +21,7 @@ const ANIMS := {"windup": "windup", "webs": "throw", "threads": "raise", "crouch
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://overworld.tscn").instantiate()
+	var main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.3).timeout
 	for d in main.get_children():

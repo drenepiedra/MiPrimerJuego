@@ -56,23 +56,23 @@ func _ready() -> void:
 	GameState.delete_save()
 
 	# Las salidas van y vienen entre las mismas salas, y todo queda dentro.
-	var rooms: Dictionary = load("res://rooms.gd").ROOMS
+	var rooms: Dictionary = load("res://mundo/datos/rooms.gd").ROOMS
 	for id in rooms:
 		for exit in rooms[id]["exits"]:
 			if exit["to"] != "":
-				var back: Dictionary = load("res://rooms.gd").exit_of(exit["to"], id)
+				var back: Dictionary = load("res://mundo/datos/rooms.gd").exit_of(exit["to"], id)
 				check(not back.is_empty(), "%s <-> %s" % [id, exit["to"]])
 
 	# Cada sala tiene su camino y su suelo pintado a medida.
 	for id in rooms:
 		var ground: Texture2D = load("res://assets/world/grounds/%s.png" % id)
 		var wanted := Vector2i((rooms[id]["size"] + Vector2(0, 72)) / 2.0)
-		check(ground != null and Vector2i(ground.get_size()) == wanted and load("res://ground_plan.gd").PLAN.has(id), "%s: suelo a medida" % id)
+		check(ground != null and Vector2i(ground.get_size()) == wanted and load("res://mundo/datos/ground_plan.gd").PLAN.has(id), "%s: suelo a medida" % id)
 
 	# Partida nueva: empieza en la aldea con la introduccion.
 	check(GameState.start_scene() == GameState.WORLD_SCENE, "la partida nueva empieza en el mundo")
 	GameState.start_mode = "new"
-	await start("res://overworld.tscn")
+	await start("res://mundo/overworld.tscn")
 	check(main.room_id == "aldea", "empieza en la aldea")
 	check(get_tree().paused, "la introduccion pausa el juego")
 	check(await close_talk() > 0 and not get_tree().paused, "la introduccion se cierra")
@@ -100,13 +100,13 @@ func _ready() -> void:
 
 	# Cada sala se construye y no deja a nadie dentro de un obstaculo.
 	for id in rooms:
-		main._enter_room(id, load("res://rooms.gd").exit_point(id, rooms[id]["exits"][0]) + load("res://rooms.gd").inward(rooms[id]["exits"][0]["side"]) * 112.0)
+		main._enter_room(id, load("res://mundo/datos/rooms.gd").exit_point(id, rooms[id]["exits"][0]) + load("res://mundo/datos/rooms.gd").inward(rooms[id]["exits"][0]["side"]) * 112.0)
 		await wait(0.05)
 		await close_talk()
 		var stuck := false
 		for r in main._obstacles:
 			for exit in rooms[id]["exits"]:
-				var door: Vector2 = load("res://rooms.gd").exit_point(id, exit) + load("res://rooms.gd").inward(exit["side"]) * 112.0
+				var door: Vector2 = load("res://mundo/datos/rooms.gd").exit_point(id, exit) + load("res://mundo/datos/rooms.gd").inward(exit["side"]) * 112.0
 				if r.grow(16.0).has_point(door):
 					stuck = true
 			for foe in rooms[id].get("enemies", []):
@@ -320,19 +320,19 @@ func _ready() -> void:
 	check(GameState.start_scene() == GameState.WORLD_SCENE, "la partida continua en el mundo")
 	saved["place"] = "tower"
 	GameState.travel = saved
-	await start("res://main.tscn")
+	await start("res://torre/main.tscn")
 	check(main.floor_number == 7 and main.world_data["flags"].has("garfio"), "la torre sigue en su piso y conserva lo hecho")
 	check(GameState.start_scene() == GameState.TOWER_SCENE, "guardar en la torre continua en la torre")
 	var back_data: Dictionary = main.save_data()
 	back_data["arrive"] = "tower"
 	GameState.travel = back_data
-	await start("res://overworld.tscn")
+	await start("res://mundo/overworld.tscn")
 	check(main.room_id == "aldea" and main.floor_number == 7 and main.has_flag("garfio"), "de la torre se sale a la aldea")
 
 	# Una partida de antes del mundo conserva piso, monedas y mejoras.
 	GameState.write_save({"floor": 12, "coins": 34, "health": 90, "upgrades": {"damage": 2}, "weapon": "sword"})
 	check(GameState.start_scene() == GameState.WORLD_SCENE, "las partidas viejas empiezan en la aldea")
-	await start("res://overworld.tscn")
+	await start("res://mundo/overworld.tscn")
 	await close_talk()
 	check(main.floor_number == 12 and main.coins == 34 and player.attack_damage == 50, "con su piso, monedas y mejoras")
 

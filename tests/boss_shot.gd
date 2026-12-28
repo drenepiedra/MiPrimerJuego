@@ -10,7 +10,7 @@ const SPOTS := [Vector2(230, 260), Vector2(500, 250), Vector2(760, 260), Vector2
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.8).timeout
 	var player = get_tree().get_first_node_in_group("player")

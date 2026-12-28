@@ -5,9 +5,9 @@ extends Node
 # siempre se puede acabar.
 # Ejecutar: godot --headless --path . res://tests/lock_check.tscn
 
-const Rooms := preload("res://rooms.gd")
-const BannerPuzzle := preload("res://banner_puzzle.gd")
-const Relics := preload("res://relics.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
+const BannerPuzzle := preload("res://mundo/objetos/banner_puzzle.gd")
+const Relics := preload("res://mundo/datos/relics.gd")
 
 var main
 var player
@@ -44,7 +44,7 @@ func start() -> void:
 	if main:
 		main.queue_free()
 		await get_tree().process_frame
-	main = load("res://overworld.tscn").instantiate()
+	main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await wait(0.05)
 	await close_talk()

@@ -6,13 +6,13 @@ extends Node
 # Ejecutar: godot --headless --path . res://tests/strike_check.tscn
 
 const CASES := {5: "arcane", 10: "", 15: "moon", 30: "rock"}
-const Hazard := preload("res://hazard.tscn")
+const Hazard := preload("res://efectos/hazard.tscn")
 
 
 func _ready() -> void:
 	GameState.save_enabled = false
 	Engine.time_scale = 3.0
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	var player = get_tree().get_first_node_in_group("player")

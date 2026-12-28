@@ -1,0 +1,222 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://torre/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://jugador/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://interfaz/hud.gd" id="3_hud"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="4_theme"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(640, 600)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("3_hud")
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4_theme")
+
+[node name="FloorLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 10.0
+offset_right = 480.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "PISO 1"
+
+[node name="CoinsLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 50.0
+offset_right = 380.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "Monedas: 0"
+
+[node name="HealthFrame" type="ColorRect" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 84.0
+offset_right = 270.0
+offset_bottom = 110.0
+mouse_filter = 2
+color = Color(0.58, 0.66, 0.82, 1)
+
+[node name="HealthBG" type="ColorRect" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 268.0
+offset_bottom = 108.0
+mouse_filter = 2
+color = Color(0.05, 0.04, 0.1, 0.95)
+
+[node name="HealthFill" type="ColorRect" parent="HUD/Root/HealthBG"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 242.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.9, 0.25, 0.28, 1)
+
+[node name="HealthLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 268.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WeaponLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 112.0
+offset_right = 380.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.95, 1)
+theme_override_font_sizes/font_size = 17
+text = "ARMA: ESPADA   [Q/X]"
+
+[node name="ObjectiveLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 700.0
+offset_top = 44.0
+offset_right = 1256.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "Enemigos: 3"
+horizontal_alignment = 2
+
+[node name="ControlsLabel" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 698.0
+offset_right = 1256.0
+offset_bottom = 716.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.75, 1)
+theme_override_font_sizes/font_size = 12
+text = "WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Q/X espada o shuriken  ·  E o LB/RB fijar objetivo  ·  1-4 o LT/RT poderes  ·  R/R3 poción  ·  T/Y tienda"
+
+[node name="SaveLabel" type="Label" parent="HUD/Root"]
+visible = false
+layout_mode = 0
+offset_left = 900.0
+offset_top = 10.0
+offset_right = 1256.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 16
+text = "PARTIDA GUARDADA"
+horizontal_alignment = 2
+
+[node name="BossBox" type="Control" parent="HUD/Root"]
+visible = false
+layout_mode = 0
+offset_left = 340.0
+offset_top = 642.0
+offset_right = 940.0
+offset_bottom = 698.0
+mouse_filter = 2
+
+[node name="BossCapL" type="ColorRect" parent="HUD/Root/BossBox"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = -4.0
+offset_right = 50.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.82, 0.88, 0.98, 1)
+
+[node name="BossCapR" type="ColorRect" parent="HUD/Root/BossBox"]
+layout_mode = 0
+offset_left = 550.0
+offset_top = -4.0
+offset_right = 558.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.82, 0.88, 0.98, 1)
+
+[node name="BossFrame" type="ColorRect" parent="HUD/Root/BossBox"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = -2.0
+offset_right = 552.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.6, 0.68, 0.85, 1)
+
+[node name="BossBarBG" type="ColorRect" parent="HUD/Root/BossBox"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 0.0
+offset_right = 550.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.06, 0.055, 0.11, 0.95)
+
+[node name="BossBarFill" type="ColorRect" parent="HUD/Root/BossBox/BossBarBG"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 498.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.9, 0.22, 0.25, 1)
+
+[node name="BossName" type="Label" parent="HUD/Root/BossBox"]
+layout_mode = 0
+offset_top = 24.0
+offset_right = 600.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "GUARDIÁN"
+horizontal_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="HUD/Root"]
+visible = false
+layout_mode = 0
+offset_left = 140.0
+offset_top = 380.0
+offset_right = 1140.0
+offset_bottom = 450.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="HUD/Root"]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
