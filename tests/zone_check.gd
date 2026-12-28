@@ -5,8 +5,8 @@ extends Node
 # Ejecutar: godot --headless --path . res://tests/zone_check.tscn
 # (con "-- mundo", "-- enemigos" o el nombre de un jefe al final, solo esa parte)
 
-const Rooms := preload("res://rooms.gd")
-const Scenery := preload("res://zone_scenery.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
+const Scenery := preload("res://mundo/datos/zone_scenery.gd")
 const FEET_UP := 44.0
 
 var main
@@ -52,7 +52,7 @@ func enter(id: String, empty := true) -> void:
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	main = load("res://overworld.tscn").instantiate()
+	main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await wait(0.1)
 	await close_talk()
@@ -76,7 +76,7 @@ func _world() -> void:
 			if exit["to"] != "" and not exit["to"] in reached:
 				reached.append(exit["to"])
 	check(reached.size() == Rooms.ROOMS.size(), "se llega a las %d salas" % reached.size())
-	for id in Rooms.ZoneRooms.ROOMS:
+	for id in Rooms.ids().filter(func(room: String) -> bool: return not room in Rooms.SALAS["campo"]):
 		await enter(id, false)
 		var stuck := []
 		var spots: Array = Rooms.ROOMS[id].get("enemies", []).map(func(f: Array) -> Vector2: return Vector2(f[1], f[2]))

@@ -8,8 +8,8 @@ extends SceneTree
 # Ejecutar: godot --headless --path . --script res://tools/make_room_grounds.gd
 # (con "-- aldea puerta" al final solo se rehacen esas salas)
 
-const Rooms := preload("res://rooms.gd")
-const Plan := preload("res://ground_plan.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
+const Plan := preload("res://mundo/datos/ground_plan.gd")
 const DIR := "res://assets/world/"
 const BELOW := 72.0  # tierra de mas por abajo, igual que en overworld.gd
 

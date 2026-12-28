@@ -7,7 +7,7 @@ extends Node
 func _ready() -> void:
 	GameState.save_enabled = false
 	_watchdog()
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -86,7 +86,7 @@ func _ready() -> void:
 	# 8) Clic en la bolsa abre la tienda, no ataca, y comprar con clic funciona.
 	main.coins = 30
 	player._attack_cd = 0.0
-	await _click(bar._shop_btn)
+	await _click(bar.get_node("Tienda"))
 	assert(main.shop_open and player._attack_cd == 0.0)
 	var shop = main.get_children().filter(func(n) -> bool: return n.has_method("_buy"))[0]
 	await _click(shop._cells["ice"]["button"])

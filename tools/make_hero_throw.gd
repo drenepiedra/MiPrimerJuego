@@ -5,7 +5,7 @@ extends SceneTree
 #    remate) x 3 filas (de lado, abajo, arriba), celdas de 76x48.
 # Ejecutar: godot --headless --path . --script res://tools/make_hero_throw.gd
 
-const Catalog := preload("res://catalog.gd")
+const Catalog := preload("res://interfaz/catalog.gd")
 const SHEET := "res://assets/characters/hero_knight/hero_knight.png"
 const OUT := "res://assets/characters/hero_knight/hero_knight_throw.png"
 const CELL := Vector2i(76, 48)

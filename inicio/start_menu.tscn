@@ -1,0 +1,384 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="1_g231d"]
+[ext_resource type="Script" path="res://inicio/start_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/cover/battlefield.png" id="3_ge5ag"]
+[ext_resource type="Texture2D" path="res://assets/cover/banners.png" id="4_8pu3f"]
+[ext_resource type="Texture2D" path="res://assets/cover/samurai.png" id="5_ld1m0"]
+
+[sub_resource type="Gradient" id="Gradient_i8ef2"]
+colors = PackedColorArray(1, 0.78, 0.4, 0.95, 0.75, 0.2, 0.16, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3i34v"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.05, 0.1, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.52, 0.3, 0.28, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_58mwl"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.42, 0.12, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.98, 0.9, 0.76, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jfgxf"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.24, 0.08, 0.11, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.6, 0.36, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qp8th"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.6, 0.36, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nydjs"]
+content_margin_left = 22.0
+content_margin_top = 20.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
+bg_color = Color(0.09, 0.05, 0.1, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.3, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lfqtf"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.03, 0.03, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 0.3, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yjpir"]
+bg_color = Color(0.86, 0.32, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xjsl"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.05, 0.1, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.3, 0.28, 1)
+
+[node name="StartMenu" type="Control" unique_id=680086478]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_g231d")
+script = ExtResource("1_menu")
+
+[node name="Portada" type="CanvasLayer" parent="." unique_id=203840861]
+layer = -1
+
+[node name="Batalla" type="Sprite2D" parent="Portada" unique_id=1771199975]
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("3_ge5ag")
+centered = false
+
+[node name="Estandartes" type="Sprite2D" parent="Portada" unique_id=306446137]
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("4_8pu3f")
+centered = false
+hframes = 4
+vframes = 2
+
+[node name="Samurai" type="Sprite2D" parent="Portada" unique_id=1094984832]
+texture_filter = 1
+position = Vector2(72, 234)
+scale = Vector2(3, 3)
+texture = ExtResource("5_ld1m0")
+centered = false
+hframes = 4
+vframes = 2
+
+[node name="Pavesas" type="CPUParticles2D" parent="Portada" unique_id=801633049]
+position = Vector2(560, 700)
+amount = 38
+lifetime = 7.0
+preprocess = 7.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 40)
+direction = Vector2(0.45, -1)
+spread = 14.0
+gravity = Vector2(5, -3)
+initial_velocity_min = 40.0
+initial_velocity_max = 95.0
+scale_amount_min = 3.0
+scale_amount_max = 3.0
+color_ramp = SubResource("Gradient_i8ef2")
+
+[node name="Columna" type="VBoxContainer" parent="." unique_id=1997010428]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 640.0
+offset_right = -46.0
+offset_bottom = -84.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Titulo1" type="Label" parent="Columna" unique_id=1769458048]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 48
+text = "LA TORRE DE"
+
+[node name="Titulo2" type="Label" parent="Columna" unique_id=1459644744]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 72
+text = "LOS GUARDIANES"
+
+[node name="Lema" type="Label" parent="Columna" unique_id=12465494]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+text = "Recorre un mundo en ruinas, vence a sus guardianes y recuerda quién eras."
+
+[node name="Hueco1" type="Control" parent="Columna" unique_id=1132573961]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Opciones" type="HBoxContainer" parent="Columna" unique_id=1525635831]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Acciones" type="VBoxContainer" parent="Columna/Opciones" unique_id=301577191]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Jugar" type="Button" parent="Columna/Opciones/Acciones" unique_id=581191779]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_colors/font_focus_color = Color(1, 0.76, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_hover_color = Color(1, 0.76, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_3i34v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_58mwl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jfgxf")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qp8th")
+text = "JUGAR"
+
+[node name="Partida" type="Label" parent="Columna/Opciones/Acciones" unique_id=736084487]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 15
+text = "No hay partida guardada.
+Empezarás en la Aldea de los Faroles."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NuevaPartida" type="Button" parent="Columna/Opciones/Acciones" unique_id=807509033]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_colors/font_focus_color = Color(1, 0.76, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_hover_color = Color(1, 0.76, 0.5, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_3i34v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_58mwl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jfgxf")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qp8th")
+text = "NUEVA PARTIDA"
+
+[node name="Salir" type="Button" parent="Columna/Opciones/Acciones" unique_id=26959301]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_colors/font_focus_color = Color(1, 0.76, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_hover_color = Color(1, 0.76, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_3i34v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_58mwl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jfgxf")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qp8th")
+text = "SALIR"
+
+[node name="Ajustes" type="PanelContainer" parent="Columna/Opciones" unique_id=1590952847]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_nydjs")
+
+[node name="Lista" type="VBoxContainer" parent="Columna/Opciones/Ajustes" unique_id=495510047]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Titulo" type="Label" parent="Columna/Opciones/Ajustes/Lista" unique_id=23164128]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.36, 1)
+theme_override_font_sizes/font_size = 24
+text = "AJUSTES"
+
+[node name="Hueco" type="Control" parent="Columna/Opciones/Ajustes/Lista" unique_id=1315872121]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="FilaMusica" type="HBoxContainer" parent="Columna/Opciones/Ajustes/Lista" unique_id=1819367118]
+layout_mode = 2
+
+[node name="Nombre" type="Label" parent="Columna/Opciones/Ajustes/Lista/FilaMusica" unique_id=299879968]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_font_sizes/font_size = 17
+text = "MÚSICA"
+
+[node name="MusicaValor" type="Label" parent="Columna/Opciones/Ajustes/Lista/FilaMusica" unique_id=362758592]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "55%"
+horizontal_alignment = 2
+
+[node name="Musica" type="HSlider" parent="Columna/Opciones/Ajustes/Lista" unique_id=660009959]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_lfqtf")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_yjpir")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_yjpir")
+max_value = 1.0
+step = 0.05
+value = 0.55
+
+[node name="FilaSonido" type="HBoxContainer" parent="Columna/Opciones/Ajustes/Lista" unique_id=865667298]
+layout_mode = 2
+
+[node name="Nombre" type="Label" parent="Columna/Opciones/Ajustes/Lista/FilaSonido" unique_id=1153623356]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.9, 0.76, 1)
+theme_override_font_sizes/font_size = 17
+text = "SONIDO"
+
+[node name="SonidoValor" type="Label" parent="Columna/Opciones/Ajustes/Lista/FilaSonido" unique_id=204175328]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "80%"
+horizontal_alignment = 2
+
+[node name="Sonido" type="HSlider" parent="Columna/Opciones/Ajustes/Lista" unique_id=831684163]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_lfqtf")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_yjpir")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_yjpir")
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="Nota" type="Label" parent="Columna/Opciones/Ajustes/Lista" unique_id=385081276]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 13
+text = "El volumen se guarda solo."
+
+[node name="Hueco2" type="Control" parent="Columna" unique_id=447022904]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Ayuda" type="PanelContainer" parent="Columna" unique_id=23316108]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0xjsl")
+
+[node name="Lineas" type="VBoxContainer" parent="Columna/Ayuda" unique_id=243793255]
+layout_mode = 2
+
+[node name="Linea1" type="Label" parent="Columna/Ayuda/Lineas" unique_id=1238942937]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 14
+text = "WASD/flechas o stick/D-pad mover  ·  Clic/A atacar  ·  Q/X cambiar arma"
+
+[node name="Linea2" type="Label" parent="Columna/Ayuda/Lineas" unique_id=871053230]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 14
+text = "T/Y tienda  ·  1-4 poderes (mando: LT elegir, RT usar)"
+
+[node name="Linea3" type="Label" parent="Columna/Ayuda/Lineas" unique_id=1174341742]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 14
+text = "R/R3 poción  ·  E/LB fijar objetivo  ·  F/B hablar y usar  ·  M/Back mapa"
+
+[node name="Confirmar" type="ConfirmationDialog" parent="." unique_id=838578321]
+unique_name_in_owner = true
+title = "Nueva partida"
+ok_button_text = "Sí, empezar"
+dialog_text = "Se borrará la partida guardada.
+¿Quieres empezar de cero?"
+cancel_button_text = "Cancelar"

@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_o66tq"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_kf8f3"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_6w82y"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="4_1ys11"]
+
+[node name="Estandarte" type="Node2D" unique_id=1955212448]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_o66tq")
+titulo = "La Última Bandera"
+medida = Vector2(1500, 860)
+cajas_al_azar = 3
+en_el_mapa = Rect2(0, 26, 10, 9)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=778150065]
+y_sort_enabled = true
+
+[node name="APozo" parent="Salidas" unique_id=1924835338 instance=ExtResource("2_kf8f3")]
+position = Vector2(1500, 430)
+lado = "este"
+lleva_a = "pozo"
+
+[node name="ATumba" parent="Salidas" unique_id=1498160874 instance=ExtResource("2_kf8f3")]
+position = Vector2(750, 0)
+lado = "norte"
+lleva_a = "tumba"
+necesita = "portaestandarte"
+aviso = "LA PUERTA SE ABRE SI CAE EL PORTAESTANDARTE"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1704182612]
+y_sort_enabled = true
+
+[node name="BannerRed" parent="Escenario" unique_id=1966507500 instance=ExtResource("3_6w82y")]
+position = Vector2(200, 230)
+dibujo = "banner_red"
+
+[node name="BannerRed2" parent="Escenario" unique_id=2094419665 instance=ExtResource("3_6w82y")]
+position = Vector2(380, 200)
+dibujo = "banner_red"
+
+[node name="BannerRed3" parent="Escenario" unique_id=1191602070 instance=ExtResource("3_6w82y")]
+position = Vector2(560, 200)
+dibujo = "banner_red"
+
+[node name="BannerRed4" parent="Escenario" unique_id=558663672 instance=ExtResource("3_6w82y")]
+position = Vector2(960, 200)
+dibujo = "banner_red"
+
+[node name="BannerRed5" parent="Escenario" unique_id=1090856581 instance=ExtResource("3_6w82y")]
+position = Vector2(1140, 200)
+dibujo = "banner_red"
+
+[node name="BannerRed6" parent="Escenario" unique_id=1386879200 instance=ExtResource("3_6w82y")]
+position = Vector2(1320, 230)
+dibujo = "banner_red"
+
+[node name="BannerRed7" parent="Escenario" unique_id=1598287659 instance=ExtResource("3_6w82y")]
+position = Vector2(180, 700)
+dibujo = "banner_red"
+
+[node name="BannerRed8" parent="Escenario" unique_id=224457959 instance=ExtResource("3_6w82y")]
+position = Vector2(1320, 720)
+dibujo = "banner_red"
+
+[node name="Weapons" parent="Escenario" unique_id=895908233 instance=ExtResource("3_6w82y")]
+position = Vector2(300, 560)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="Weapons2" parent="Escenario" unique_id=1874704136 instance=ExtResource("3_6w82y")]
+position = Vector2(520, 740)
+dibujo = "weapons"
+
+[node name="Weapons3" parent="Escenario" unique_id=1799595742 instance=ExtResource("3_6w82y")]
+position = Vector2(1010, 720)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="Weapons4" parent="Escenario" unique_id=2104334808 instance=ExtResource("3_6w82y")]
+position = Vector2(1220, 600)
+dibujo = "weapons"
+fotograma = 3
+
+[node name="Weapons5" parent="Escenario" unique_id=1311676099 instance=ExtResource("3_6w82y")]
+position = Vector2(840, 780)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=1962500540]
+y_sort_enabled = true
+
+[node name="Jefe" parent="Enemigos" unique_id=675346363 instance=ExtResource("4_1ys11")]
+position = Vector2(620, 400)
+tipo = "portaestandarte"

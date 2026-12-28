@@ -8,7 +8,7 @@ extends Node
 #  - Las cajas paran la guadaña y los huesos.
 # Ejecutar: godot --headless --path . res://tests/skeleton_check.tscn
 
-const Projectile := preload("res://projectile.tscn")
+const Projectile := preload("res://efectos/projectile.tscn")
 const FAR := {"throw_windup": "scythe", "bones_windup": "bones", "leap_windup": "leap"}
 
 var main
@@ -19,7 +19,7 @@ var boss
 func _ready() -> void:
 	GameState.save_enabled = false
 	Engine.time_scale = 3.0
-	main = load("res://main.tscn").instantiate()
+	main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	player = get_tree().get_first_node_in_group("player")

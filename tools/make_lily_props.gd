@@ -5,7 +5,7 @@ extends SceneTree
 # Un pixel del dibujo son dos del juego; se guardan ya ampliados.
 # Ejecutar: godot --headless --path . --script res://tools/make_lily_props.gd
 
-const DIR := "res://trincheras/dibujos/"
+const DIR := "res://mundo/trincheras/dibujos/"
 const RED: Array[Color] = [Color8(46, 10, 40), Color8(92, 14, 52), Color8(150, 22, 58), Color8(208, 38, 62), Color8(248, 76, 76), Color8(255, 150, 122), Color8(255, 220, 186)]
 const STEM: Array[Color] = [Color8(12, 30, 48), Color8(18, 58, 70), Color8(34, 98, 96), Color8(72, 156, 134)]
 const PLUME: Array[Color] = [Color8(52, 52, 96), Color8(96, 98, 150), Color8(158, 164, 206), Color8(224, 230, 246)]

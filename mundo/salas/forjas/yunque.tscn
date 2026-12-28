@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_pvyhc"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_tqyli"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_0i2sj"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="4_8o7eq"]
+
+[node name="Yunque" type="Node2D" unique_id=601754323]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_pvyhc")
+titulo = "El Yunque Mayor"
+suelo = "forge"
+medida = Vector2(1500, 900)
+cajas_al_azar = 3
+en_el_mapa = Rect2(58, 17, 18, 12)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=810360153]
+y_sort_enabled = true
+
+[node name="AFundicion" parent="Salidas" unique_id=179720904 instance=ExtResource("2_tqyli")]
+position = Vector2(0, 480)
+lleva_a = "fundicion"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=811970553]
+y_sort_enabled = true
+
+[node name="Furnace" parent="Escenario" unique_id=610106314 instance=ExtResource("3_0i2sj")]
+position = Vector2(560, 230)
+dibujo = "furnace"
+
+[node name="Furnace2" parent="Escenario" unique_id=658029896 instance=ExtResource("3_0i2sj")]
+position = Vector2(960, 230)
+dibujo = "furnace"
+espejo = true
+
+[node name="Crucible" parent="Escenario" unique_id=543701346 instance=ExtResource("3_0i2sj")]
+position = Vector2(400, 250)
+dibujo = "crucible"
+
+[node name="Crucible2" parent="Escenario" unique_id=548026387 instance=ExtResource("3_0i2sj")]
+position = Vector2(1100, 250)
+dibujo = "crucible"
+
+[node name="Bellows" parent="Escenario" unique_id=86624463 instance=ExtResource("3_0i2sj")]
+position = Vector2(760, 220)
+dibujo = "bellows"
+
+[node name="Basalt" parent="Escenario" unique_id=534900617 instance=ExtResource("3_0i2sj")]
+position = Vector2(200, 280)
+dibujo = "basalt"
+
+[node name="Basalt2" parent="Escenario" unique_id=183828873 instance=ExtResource("3_0i2sj")]
+position = Vector2(1340, 300)
+dibujo = "basalt"
+espejo = true
+
+[node name="Basalt3" parent="Escenario" unique_id=1749444518 instance=ExtResource("3_0i2sj")]
+position = Vector2(220, 800)
+dibujo = "basalt"
+espejo = true
+
+[node name="Basalt4" parent="Escenario" unique_id=844672645 instance=ExtResource("3_0i2sj")]
+position = Vector2(1330, 800)
+dibujo = "basalt"
+
+[node name="SwordGrave" parent="Escenario" unique_id=1537378207 instance=ExtResource("3_0i2sj")]
+position = Vector2(1240, 720)
+dibujo = "sword_grave"
+
+[node name="SwordGrave2" parent="Escenario" unique_id=904455806 instance=ExtResource("3_0i2sj")]
+position = Vector2(380, 740)
+dibujo = "sword_grave"
+
+[node name="GreatSword" parent="Escenario" unique_id=1356181917 instance=ExtResource("3_0i2sj")]
+position = Vector2(1240, 290)
+dibujo = "great_sword"
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=822226714]
+y_sort_enabled = true
+
+[node name="Jefe" parent="Enemigos" unique_id=1750837858 instance=ExtResource("4_8o7eq")]
+position = Vector2(980, 460)
+tipo = "maestro_yunque"

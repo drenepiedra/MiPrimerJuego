@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_5ij53"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_knghf"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_uumpg"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/peligro.tscn" id="4_cnuqw"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_cn8ep"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="6_70oyo"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="7_im3e2"]
+
+[node name="Capullos" type="Node2D" unique_id=1871188031]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_5ij53")
+titulo = "Jardín de los Capullos"
+suelo = "silk"
+medida = Vector2(1900, 950)
+cajas_al_azar = 3
+en_el_mapa = Rect2(29, 19, 20, 12)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=1121804639]
+y_sort_enabled = true
+
+[node name="Barranco" parent="Huecos" unique_id=515834659 instance=ExtResource("2_knghf")]
+offset_left = 560.0
+offset_top = 560.0
+offset_right = 890.0
+offset_bottom = 690.0
+
+[node name="Salidas" type="Node2D" parent="." unique_id=822724491]
+y_sort_enabled = true
+
+[node name="ALinde" parent="Salidas" unique_id=2146525285 instance=ExtResource("3_uumpg")]
+position = Vector2(0, 450)
+lleva_a = "linde"
+
+[node name="AHilandera" parent="Salidas" unique_id=1055768005 instance=ExtResource("3_uumpg")]
+position = Vector2(900, 0)
+lado = "norte"
+lleva_a = "hilandera"
+
+[node name="ATelar" parent="Salidas" unique_id=818325362 instance=ExtResource("3_uumpg")]
+position = Vector2(1900, 500)
+lado = "este"
+lleva_a = "telar"
+
+[node name="Peligros" type="Node2D" parent="." unique_id=540204437]
+y_sort_enabled = true
+
+[node name="Telaraña" parent="Peligros" unique_id=690763388 instance=ExtResource("4_cnuqw")]
+position = Vector2(560, 450)
+tipo = "telaraña"
+
+[node name="Telaraña2" parent="Peligros" unique_id=1887828566 instance=ExtResource("4_cnuqw")]
+position = Vector2(1010, 540)
+tipo = "telaraña"
+
+[node name="Telaraña3" parent="Peligros" unique_id=1314488603 instance=ExtResource("4_cnuqw")]
+position = Vector2(1240, 520)
+tipo = "telaraña"
+
+[node name="Telaraña4" parent="Peligros" unique_id=400983899 instance=ExtResource("4_cnuqw")]
+position = Vector2(1560, 480)
+tipo = "telaraña"
+
+[node name="Telaraña5" parent="Peligros" unique_id=2035688132 instance=ExtResource("4_cnuqw")]
+position = Vector2(700, 380)
+tipo = "telaraña"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1555271756]
+y_sort_enabled = true
+
+[node name="Bamboo" parent="Escenario" unique_id=622136185 instance=ExtResource("5_cn8ep")]
+position = Vector2(240, 230)
+dibujo = "bamboo"
+
+[node name="WebbedBamboo" parent="Escenario" unique_id=1624943638 instance=ExtResource("5_cn8ep")]
+position = Vector2(520, 230)
+dibujo = "webbed_bamboo"
+
+[node name="Bamboo2" parent="Escenario" unique_id=280619022 instance=ExtResource("5_cn8ep")]
+position = Vector2(740, 200)
+dibujo = "bamboo"
+espejo = true
+
+[node name="Bamboo3" parent="Escenario" unique_id=1752478196 instance=ExtResource("5_cn8ep")]
+position = Vector2(1080, 210)
+dibujo = "bamboo"
+
+[node name="SilkTree" parent="Escenario" unique_id=113482733 instance=ExtResource("5_cn8ep")]
+position = Vector2(1300, 300)
+dibujo = "silk_tree"
+
+[node name="WebbedBamboo2" parent="Escenario" unique_id=2126302691 instance=ExtResource("5_cn8ep")]
+position = Vector2(1530, 230)
+dibujo = "webbed_bamboo"
+espejo = true
+
+[node name="Bamboo4" parent="Escenario" unique_id=1910986556 instance=ExtResource("5_cn8ep")]
+position = Vector2(1690, 240)
+dibujo = "bamboo"
+
+[node name="Bamboo5" parent="Escenario" unique_id=632467692 instance=ExtResource("5_cn8ep")]
+position = Vector2(200, 830)
+dibujo = "bamboo"
+espejo = true
+
+[node name="Bamboo6" parent="Escenario" unique_id=1678741263 instance=ExtResource("5_cn8ep")]
+position = Vector2(1030, 860)
+dibujo = "bamboo"
+
+[node name="Bamboo7" parent="Escenario" unique_id=1649060054 instance=ExtResource("5_cn8ep")]
+position = Vector2(1350, 850)
+dibujo = "bamboo"
+espejo = true
+
+[node name="WebbedBamboo3" parent="Escenario" unique_id=371659517 instance=ExtResource("5_cn8ep")]
+position = Vector2(1660, 850)
+dibujo = "webbed_bamboo"
+
+[node name="Cocoon" parent="Escenario" unique_id=1066205780 instance=ExtResource("5_cn8ep")]
+position = Vector2(380, 340)
+dibujo = "cocoon"
+
+[node name="Cocoon2" parent="Escenario" unique_id=1382535933 instance=ExtResource("5_cn8ep")]
+position = Vector2(450, 370)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Cocoon3" parent="Escenario" unique_id=181961050 instance=ExtResource("5_cn8ep")]
+position = Vector2(1150, 340)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Cocoon4" parent="Escenario" unique_id=1925587604 instance=ExtResource("5_cn8ep")]
+position = Vector2(1430, 340)
+dibujo = "cocoon"
+
+[node name="Mushrooms" parent="Escenario" unique_id=2107387443 instance=ExtResource("5_cn8ep")]
+position = Vector2(960, 760)
+dibujo = "mushrooms"
+
+[node name="Mushrooms2" parent="Escenario" unique_id=449966838 instance=ExtResource("5_cn8ep")]
+position = Vector2(1800, 640)
+dibujo = "mushrooms"
+espejo = true
+
+[node name="Cocoon5" parent="Escenario" unique_id=1861952443 instance=ExtResource("5_cn8ep")]
+position = Vector2(410, 730)
+dibujo = "cocoon"
+
+[node name="Cocoon6" parent="Escenario" unique_id=2079975663 instance=ExtResource("5_cn8ep")]
+position = Vector2(1480, 640)
+dibujo = "cocoon"
+fotograma = 1
+
+[node name="Cocoon7" parent="Escenario" unique_id=770298777 instance=ExtResource("5_cn8ep")]
+position = Vector2(1550, 670)
+dibujo = "cocoon"
+
+[node name="MossLantern" parent="Escenario" unique_id=234963675 instance=ExtResource("5_cn8ep")]
+position = Vector2(800, 330)
+dibujo = "moss_lantern"
+
+[node name="MossLantern2" parent="Escenario" unique_id=825001903 instance=ExtResource("5_cn8ep")]
+position = Vector2(1010, 330)
+dibujo = "moss_lantern"
+
+[node name="MossLantern3" parent="Escenario" unique_id=2001142811 instance=ExtResource("5_cn8ep")]
+position = Vector2(1700, 420)
+dibujo = "moss_lantern"
+
+[node name="Stump" parent="Escenario" unique_id=1050655728 instance=ExtResource("5_cn8ep")]
+position = Vector2(1120, 660)
+dibujo = "stump"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1558340600]
+y_sort_enabled = true
+
+[node name="Cofre" parent="Interactivo" unique_id=83384481 instance=ExtResource("6_70oyo")]
+position = Vector2(300, 640)
+clave = "capullos"
+monedas = 30
+objeto = "potion"
+titulo = "CAPULLO ABIERTO"
+paginas = PackedStringArray("Dentro no hay nadie. Solo un zurrón de viaje y la forma de una persona, hueca, tejida por dentro.")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=1537930343]
+y_sort_enabled = true
+
+[node name="Marioneta" parent="Enemigos" unique_id=1126328888 instance=ExtResource("7_im3e2")]
+position = Vector2(700, 460)
+tipo = "marioneta"
+
+[node name="Arana" parent="Enemigos" unique_id=1099088665 instance=ExtResource("7_im3e2")]
+position = Vector2(480, 560)
+tipo = "arana"
+
+[node name="Arana2" parent="Enemigos" unique_id=2080264307 instance=ExtResource("7_im3e2")]
+position = Vector2(1000, 700)
+tipo = "arana"
+
+[node name="Marioneta2" parent="Enemigos" unique_id=1782206498 instance=ExtResource("7_im3e2")]
+position = Vector2(1300, 560)
+tipo = "marioneta"
+
+[node name="Arana3" parent="Enemigos" unique_id=545453971 instance=ExtResource("7_im3e2")]
+position = Vector2(1420, 420)
+tipo = "arana"
+
+[node name="Arana4" parent="Enemigos" unique_id=217696527 instance=ExtResource("7_im3e2")]
+position = Vector2(1600, 580)
+tipo = "arana"
+
+[node name="Arana5" parent="Enemigos" unique_id=1064202657 instance=ExtResource("7_im3e2")]
+position = Vector2(1240, 760)
+tipo = "arana"
+
+[node name="Marioneta3" parent="Enemigos" unique_id=2145215426 instance=ExtResource("7_im3e2")]
+position = Vector2(1650, 700)
+tipo = "marioneta"

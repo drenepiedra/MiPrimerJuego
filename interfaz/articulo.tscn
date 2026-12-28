@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/articulo.gd" id="1"]
+[ext_resource type="Script" path="res://interfaz/circle_button.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/pickups/coin.png" id="3"]
+
+[node name="Articulo" type="VBoxContainer"]
+custom_minimum_size = Vector2(84, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+script = ExtResource("1")
+
+[node name="Boton" type="Button" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("2")
+icon_name = "potion"
+
+[node name="Precio" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Moneda" type="TextureRect" parent="Precio"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cantidad" type="Label" parent="Precio"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "4"

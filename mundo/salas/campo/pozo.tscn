@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_3vvad"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_x6r6a"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_eddt8"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/peligro.tscn" id="4_5b53k"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_110hr"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_yrkfy"]
+
+[node name="Pozo" type="Node2D" unique_id=30480305]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_3vvad")
+titulo = "El Pozo de las Lanzas"
+medida = Vector2(1500, 850)
+cajas_al_azar = 2
+en_el_mapa = Rect2(13, 26, 15, 8)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=838268602]
+y_sort_enabled = true
+
+[node name="Barranco" parent="Huecos" unique_id=1835648460 instance=ExtResource("2_x6r6a")]
+offset_left = 640.0
+offset_top = 330.0
+offset_right = 940.0
+offset_bottom = 500.0
+
+[node name="Salidas" type="Node2D" parent="." unique_id=853977762]
+y_sort_enabled = true
+
+[node name="ASantuario" parent="Salidas" unique_id=1020190647 instance=ExtResource("3_eddt8")]
+position = Vector2(500, 0)
+lado = "norte"
+lleva_a = "santuario"
+
+[node name="ACarros" parent="Salidas" unique_id=866512847 instance=ExtResource("3_eddt8")]
+position = Vector2(1500, 480)
+lado = "este"
+lleva_a = "carros"
+
+[node name="AEstandarte" parent="Salidas" unique_id=1458163147 instance=ExtResource("3_eddt8")]
+position = Vector2(0, 430)
+lleva_a = "estandarte"
+necesita = "bandera"
+aviso = "NADIE PASA SIN LA PRIMERA BANDERA"
+
+[node name="Peligros" type="Node2D" parent="." unique_id=1100672371]
+y_sort_enabled = true
+
+[node name="Lanzas" parent="Peligros" unique_id=1976832006 instance=ExtResource("4_5b53k")]
+position = Vector2(420, 340)
+
+[node name="Lanzas2" parent="Peligros" unique_id=804953847 instance=ExtResource("4_5b53k")]
+position = Vector2(420, 410)
+
+[node name="Lanzas3" parent="Peligros" unique_id=397290042 instance=ExtResource("4_5b53k")]
+position = Vector2(420, 480)
+
+[node name="Lanzas4" parent="Peligros" unique_id=1149981301 instance=ExtResource("4_5b53k")]
+position = Vector2(420, 550)
+
+[node name="Lanzas5" parent="Peligros" unique_id=414569216 instance=ExtResource("4_5b53k")]
+position = Vector2(760, 230)
+
+[node name="Lanzas6" parent="Peligros" unique_id=1300073087 instance=ExtResource("4_5b53k")]
+position = Vector2(830, 230)
+
+[node name="Lanzas7" parent="Peligros" unique_id=1002368427 instance=ExtResource("4_5b53k")]
+position = Vector2(760, 610)
+
+[node name="Lanzas8" parent="Peligros" unique_id=1194134364 instance=ExtResource("4_5b53k")]
+position = Vector2(830, 610)
+
+[node name="Lanzas9" parent="Peligros" unique_id=1108503986 instance=ExtResource("4_5b53k")]
+position = Vector2(1100, 400)
+
+[node name="Lanzas10" parent="Peligros" unique_id=1582352294 instance=ExtResource("4_5b53k")]
+position = Vector2(1100, 470)
+
+[node name="Lanzas11" parent="Peligros" unique_id=159503023 instance=ExtResource("4_5b53k")]
+position = Vector2(1100, 540)
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1826212871]
+y_sort_enabled = true
+
+[node name="BannerRed" parent="Escenario" unique_id=2105029471 instance=ExtResource("5_110hr")]
+position = Vector2(250, 300)
+dibujo = "banner_red"
+
+[node name="BannerRed2" parent="Escenario" unique_id=1489385813 instance=ExtResource("5_110hr")]
+position = Vector2(250, 600)
+dibujo = "banner_red"
+
+[node name="Weapons" parent="Escenario" unique_id=1561350171 instance=ExtResource("5_110hr")]
+position = Vector2(560, 640)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="Weapons2" parent="Escenario" unique_id=1280876675 instance=ExtResource("5_110hr")]
+position = Vector2(1010, 280)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="DeadTree" parent="Escenario" unique_id=1924467305 instance=ExtResource("5_110hr")]
+position = Vector2(1300, 250)
+dibujo = "dead_tree"
+
+[node name="Weapons3" parent="Escenario" unique_id=1173047753 instance=ExtResource("5_110hr")]
+position = Vector2(1220, 700)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="Barricade" parent="Escenario" unique_id=1451218614 instance=ExtResource("5_110hr")]
+position = Vector2(520, 760)
+dibujo = "barricade"
+
+[node name="BannerBlue" parent="Escenario" unique_id=965750808 instance=ExtResource("5_110hr")]
+position = Vector2(1010, 740)
+dibujo = "banner_blue"
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=998541151]
+y_sort_enabled = true
+
+[node name="Ashigaru" parent="Enemigos" unique_id=713131963 instance=ExtResource("6_yrkfy")]
+position = Vector2(1240, 560)
+
+[node name="Cuervo" parent="Enemigos" unique_id=1907067024 instance=ExtResource("6_yrkfy")]
+position = Vector2(940, 260)
+tipo = "cuervo"
+
+[node name="Arquero" parent="Enemigos" unique_id=1994915498 instance=ExtResource("6_yrkfy")]
+position = Vector2(560, 580)
+tipo = "arquero"
+
+[node name="Ashigaru2" parent="Enemigos" unique_id=447647759 instance=ExtResource("6_yrkfy")]
+position = Vector2(300, 440)
+
+[node name="Cuervo2" parent="Enemigos" unique_id=761416860 instance=ExtResource("6_yrkfy")]
+position = Vector2(1000, 660)
+tipo = "cuervo"
+
+[node name="Mastin" parent="Enemigos" unique_id=1371681359 instance=ExtResource("6_yrkfy")]
+position = Vector2(1180, 680)
+tipo = "mastin"
+
+[node name="Mastin2" parent="Enemigos" unique_id=722617703 instance=ExtResource("6_yrkfy")]
+position = Vector2(1320, 380)
+tipo = "mastin"
+
+[node name="Ronin" parent="Enemigos" unique_id=126245878 instance=ExtResource("6_yrkfy")]
+position = Vector2(790, 700)
+tipo = "ronin"
+
+[node name="Ronin2" parent="Enemigos" unique_id=1998297011 instance=ExtResource("6_yrkfy")]
+position = Vector2(480, 260)
+tipo = "ronin"

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemigos/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://enemigos/jefes/maestro_yunque.gd" id="2_script"]
+[ext_resource type="SpriteFrames" path="res://assets/generated/maestro_yunque_frames.tres" id="9_frames"]
+
+[node name="MaestroDelYunque" instance=ExtResource("1_enemy")]
+z_index = 0
+script = ExtResource("2_script")
+
+[node name="Sprite" parent="." index="1"]
+position = Vector2(16, -103)
+sprite_frames = ExtResource("9_frames")
+animation = &"idle"

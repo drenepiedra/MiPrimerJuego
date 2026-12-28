@@ -9,7 +9,7 @@ extends "res://tools/boss_painter.gd"
 #  - assets/map/puff.png     bolas de nube que tapan lo que no se ha pisado
 # Ejecutar: godot --headless --path . --script res://tools/make_world_map.gd
 
-const Rooms := preload("res://rooms.gd")
+const Rooms := preload("res://mundo/datos/rooms.gd")
 # Los mismos que en map_screen.gd, a la mitad.
 const CELL := 6.0
 const ORIGIN := Vector2(92, 73)
@@ -60,7 +60,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	outline = INK
 	line = INK
-	for id in Rooms.FIELD:
+	for id in Rooms.SALAS["campo"]:
 		var r: Rect2 = Rooms.ROOMS[id]["map"]
 		_rooms[id] = Rect2(ORIGIN + r.position * CELL, r.size * CELL)
 	_scroll()

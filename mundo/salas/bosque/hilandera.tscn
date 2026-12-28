@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_6q2a6"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_kuwqs"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_oenpw"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_ij5t8"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_4ukyf"]
+
+[node name="Hilandera" type="Node2D" unique_id=708820837]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_6q2a6")
+titulo = "Santuario de la Hilandera"
+suelo = "silk"
+medida = Vector2(1280, 760)
+en_el_mapa = Rect2(32, 3, 13, 8)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=542925889]
+y_sort_enabled = true
+
+[node name="ACapullos" parent="Salidas" unique_id=1728732181 instance=ExtResource("2_kuwqs")]
+position = Vector2(640, 760)
+lado = "sur"
+lleva_a = "capullos"
+
+[node name="APaso" parent="Salidas" unique_id=1210337700 instance=ExtResource("2_kuwqs")]
+position = Vector2(640, 0)
+lado = "norte"
+lleva_a = "paso"
+necesita = "hoja_ardiente"
+aviso = "HIELO NEGRO CIERRA EL PASO. SOLO EL FUEGO LO ABRE"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1878472797]
+y_sort_enabled = true
+
+[node name="MossLantern" parent="Escenario" unique_id=977951365 instance=ExtResource("3_oenpw")]
+position = Vector2(480, 360)
+dibujo = "moss_lantern"
+
+[node name="MossLantern2" parent="Escenario" unique_id=573969846 instance=ExtResource("3_oenpw")]
+position = Vector2(800, 360)
+dibujo = "moss_lantern"
+
+[node name="MossLantern3" parent="Escenario" unique_id=679528051 instance=ExtResource("3_oenpw")]
+position = Vector2(480, 560)
+dibujo = "moss_lantern"
+
+[node name="MossLantern4" parent="Escenario" unique_id=1815567783 instance=ExtResource("3_oenpw")]
+position = Vector2(800, 560)
+dibujo = "moss_lantern"
+
+[node name="SilkTree" parent="Escenario" unique_id=1212661 instance=ExtResource("3_oenpw")]
+position = Vector2(230, 330)
+dibujo = "silk_tree"
+
+[node name="Bamboo" parent="Escenario" unique_id=1344069140 instance=ExtResource("3_oenpw")]
+position = Vector2(1040, 290)
+dibujo = "bamboo"
+espejo = true
+
+[node name="WebbedBamboo" parent="Escenario" unique_id=164099520 instance=ExtResource("3_oenpw")]
+position = Vector2(260, 640)
+dibujo = "webbed_bamboo"
+espejo = true
+
+[node name="Bamboo2" parent="Escenario" unique_id=371247179 instance=ExtResource("3_oenpw")]
+position = Vector2(1090, 650)
+dibujo = "bamboo"
+
+[node name="Mushrooms" parent="Escenario" unique_id=823155757 instance=ExtResource("3_oenpw")]
+position = Vector2(380, 300)
+dibujo = "mushrooms"
+
+[node name="Mushrooms2" parent="Escenario" unique_id=990973643 instance=ExtResource("3_oenpw")]
+position = Vector2(950, 600)
+dibujo = "mushrooms"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=2076899095]
+y_sort_enabled = true
+
+[node name="Santuario" parent="Interactivo" unique_id=1189571773 instance=ExtResource("4_ij5t8")]
+position = Vector2(640, 400)
+
+[node name="Lectura" parent="Interactivo" unique_id=1999981495 instance=ExtResource("5_4ukyf")]
+position = Vector2(960, 440)
+titulo = "RUECA DE PIEDRA"
+paginas = PackedStringArray("Antes de ser la Madre fue hilandera. Tejió los mantos de las seis banderas con sus propias manos.", "Cuando se abrieron las puertas, tejió para esconder a sus hijos. No supo parar.")

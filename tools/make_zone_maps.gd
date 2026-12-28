@@ -52,10 +52,9 @@ func _initialize() -> void:
 		_rooms.clear()
 		_roads.clear()
 		_things.clear()
-		for id in Rooms.ZoneRooms.ROOMS:
-			if Rooms.ZoneRooms.ROOMS[id]["zone"] == zone:
-				var r: Rect2 = Rooms.ROOMS[id]["map"]
-				_rooms[id] = Rect2(ORIGIN + r.position * CELL, r.size * CELL)
+		for id in Rooms.SALAS[zone]:
+			var r: Rect2 = Rooms.ROOMS[id]["map"]
+			_rooms[id] = Rect2(ORIGIN + r.position * CELL, r.size * CELL)
 		_scroll()
 	quit(0 if _ok else 1)
 

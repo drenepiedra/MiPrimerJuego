@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_25qbx"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/hueco.tscn" id="2_hslsf"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_7vcx8"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_8pic0"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="5_wc71o"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="6_k214e"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="7_t7n6r"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="8_vl8d3"]
+
+[node name="Barranco" type="Node2D" unique_id=796818635]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_25qbx")
+titulo = "El Barranco"
+medida = Vector2(1700, 800)
+en_el_mapa = Rect2(49, 27, 14, 7)
+
+[node name="Huecos" type="Node2D" parent="." unique_id=2131510557]
+y_sort_enabled = true
+
+[node name="Barranco" parent="Huecos" unique_id=49875196 instance=ExtResource("2_hslsf")]
+offset_left = 540.0
+offset_right = 780.0
+offset_bottom = 800.0
+
+[node name="Barranco2" parent="Huecos" unique_id=443512861 instance=ExtResource("2_hslsf")]
+offset_left = 1060.0
+offset_right = 1310.0
+offset_bottom = 800.0
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1866374248]
+y_sort_enabled = true
+
+[node name="ACarros" parent="Salidas" unique_id=38547216 instance=ExtResource("3_7vcx8")]
+position = Vector2(0, 400)
+lleva_a = "carros"
+
+[node name="ALinde" parent="Salidas" unique_id=763920707 instance=ExtResource("3_7vcx8")]
+position = Vector2(1700, 400)
+lado = "este"
+lleva_a = "linde"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1704122475]
+y_sort_enabled = true
+
+[node name="BannerBlue" parent="Escenario" unique_id=2117179393 instance=ExtResource("4_8pic0")]
+position = Vector2(330, 250)
+dibujo = "banner_blue"
+
+[node name="DeadTree" parent="Escenario" unique_id=242449341 instance=ExtResource("4_8pic0")]
+position = Vector2(200, 680)
+dibujo = "dead_tree"
+
+[node name="DeadTree2" parent="Escenario" unique_id=1701613113 instance=ExtResource("4_8pic0")]
+position = Vector2(920, 230)
+dibujo = "dead_tree"
+
+[node name="Weapons" parent="Escenario" unique_id=41933414 instance=ExtResource("4_8pic0")]
+position = Vector2(420, 610)
+dibujo = "weapons"
+fotograma = 1
+
+[node name="Weapons2" parent="Escenario" unique_id=1059052892 instance=ExtResource("4_8pic0")]
+position = Vector2(900, 680)
+dibujo = "weapons"
+fotograma = 3
+
+[node name="BannerWhite" parent="Escenario" unique_id=99170202 instance=ExtResource("4_8pic0")]
+position = Vector2(1500, 260)
+dibujo = "banner_white"
+
+[node name="DeadTree3" parent="Escenario" unique_id=1380009006 instance=ExtResource("4_8pic0")]
+position = Vector2(1560, 720)
+dibujo = "dead_tree"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1477574156]
+y_sort_enabled = true
+
+[node name="PosteGarfio" parent="Interactivo" unique_id=41538011 instance=ExtResource("5_wc71o")]
+position = Vector2(430, 420)
+tipo = "poste"
+
+[node name="PosteGarfio2" parent="Interactivo" unique_id=543293436 instance=ExtResource("5_wc71o")]
+position = Vector2(890, 420)
+tipo = "poste"
+
+[node name="PosteGarfio3" parent="Interactivo" unique_id=44485373 instance=ExtResource("5_wc71o")]
+position = Vector2(960, 420)
+tipo = "poste"
+
+[node name="PosteGarfio4" parent="Interactivo" unique_id=1014749125 instance=ExtResource("5_wc71o")]
+position = Vector2(1420, 420)
+tipo = "poste"
+
+[node name="Lectura" parent="Interactivo" unique_id=1798024382 instance=ExtResource("6_k214e")]
+position = Vector2(250, 330)
+dibujo = "sign"
+titulo = "CARTEL ASTILLADO"
+paginas = PackedStringArray("«Puente al Bosque de Seda.» El puente ya no está. Quedan los postes con argolla de los enganchadores.")
+
+[node name="Cofre" parent="Interactivo" unique_id=1122116858 instance=ExtResource("7_t7n6r")]
+position = Vector2(1530, 430)
+clave = "barranco"
+objeto = "phoenix"
+titulo = "OFRENDA DEL BARRANCO"
+paginas = PackedStringArray("Alguien cruzó antes que tú y dejó aquí todo lo que llevaba. Una pluma de fénix todavía está tibia.", "Más allá solo hay hilos blancos entre los árboles. Se mueven cuando no hay viento.")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=339076576]
+y_sort_enabled = true
+
+[node name="Cuervo" parent="Enemigos" unique_id=508824892 instance=ExtResource("8_vl8d3")]
+position = Vector2(380, 560)
+tipo = "cuervo"
+
+[node name="Arquero" parent="Enemigos" unique_id=1800561069 instance=ExtResource("8_vl8d3")]
+position = Vector2(900, 600)
+tipo = "arquero"
+
+[node name="Cuervo2" parent="Enemigos" unique_id=1158199191 instance=ExtResource("8_vl8d3")]
+position = Vector2(960, 280)
+tipo = "cuervo"
+
+[node name="Ashigaru" parent="Enemigos" unique_id=1163477353 instance=ExtResource("8_vl8d3")]
+position = Vector2(1450, 600)
+
+[node name="Mastin" parent="Enemigos" unique_id=609465367 instance=ExtResource("8_vl8d3")]
+position = Vector2(250, 520)
+tipo = "mastin"
+
+[node name="Mastin2" parent="Enemigos" unique_id=867406512 instance=ExtResource("8_vl8d3")]
+position = Vector2(1540, 560)
+tipo = "mastin"
+
+[node name="Ronin" parent="Enemigos" unique_id=2142818885 instance=ExtResource("8_vl8d3")]
+position = Vector2(1390, 250)
+tipo = "ronin"

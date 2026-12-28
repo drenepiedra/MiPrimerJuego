@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_v5mcn"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_g2y6v"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_rb2ov"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_0dvet"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/vecino.tscn" id="5_jvq0q"]
+
+[node name="Aldea" type="Node2D" unique_id=638599326]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_v5mcn")
+titulo = "Aldea de los Faroles"
+suelo = "village"
+medida = Vector2(1700, 900)
+en_el_mapa = Rect2(60, 16, 16, 9)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1019534434]
+y_sort_enabled = true
+
+[node name="APuerta" parent="Salidas" unique_id=439720113 instance=ExtResource("2_g2y6v")]
+position = Vector2(0, 560)
+lleva_a = "puerta"
+
+[node name="AEscoria" parent="Salidas" unique_id=1680064159 instance=ExtResource("2_g2y6v")]
+position = Vector2(1700, 520)
+lado = "este"
+lleva_a = "escoria"
+necesita = "garfio"
+aviso = "SIN ALGO CON QUE CRUZAR LA LAVA, NO SE PASA A LAS FORJAS"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1412108311]
+y_sort_enabled = true
+
+[node name="HouseA" parent="Escenario" unique_id=1245846785 instance=ExtResource("3_rb2ov")]
+position = Vector2(300, 330)
+dibujo = "house_a"
+
+[node name="HouseB" parent="Escenario" unique_id=950413023 instance=ExtResource("3_rb2ov")]
+position = Vector2(760, 310)
+dibujo = "house_b"
+
+[node name="HouseA2" parent="Escenario" unique_id=1704453751 instance=ExtResource("3_rb2ov")]
+position = Vector2(1390, 800)
+dibujo = "house_a"
+espejo = true
+
+[node name="HouseC" parent="Escenario" unique_id=577686918 instance=ExtResource("3_rb2ov")]
+position = Vector2(620, 850)
+dibujo = "house_c"
+
+[node name="Well" parent="Escenario" unique_id=783974249 instance=ExtResource("3_rb2ov")]
+position = Vector2(1080, 420)
+dibujo = "well"
+
+[node name="Campfire" parent="Escenario" unique_id=1041456192 instance=ExtResource("3_rb2ov")]
+position = Vector2(250, 660)
+dibujo = "campfire"
+
+[node name="Maple" parent="Escenario" unique_id=406646576 instance=ExtResource("3_rb2ov")]
+position = Vector2(535, 300)
+dibujo = "maple"
+
+[node name="Maple2" parent="Escenario" unique_id=823025588 instance=ExtResource("3_rb2ov")]
+position = Vector2(1610, 640)
+dibujo = "maple"
+
+[node name="Maple3" parent="Escenario" unique_id=1104210817 instance=ExtResource("3_rb2ov")]
+position = Vector2(868, 845)
+dibujo = "maple"
+
+[node name="Stall" parent="Escenario" unique_id=1337571549 instance=ExtResource("3_rb2ov")]
+position = Vector2(640, 480)
+dibujo = "stall"
+
+[node name="Lantern" parent="Escenario" unique_id=1545591055 instance=ExtResource("3_rb2ov")]
+position = Vector2(170, 480)
+
+[node name="Lantern2" parent="Escenario" unique_id=78426744 instance=ExtResource("3_rb2ov")]
+position = Vector2(430, 470)
+
+[node name="Lantern3" parent="Escenario" unique_id=1336446864 instance=ExtResource("3_rb2ov")]
+position = Vector2(1030, 660)
+
+[node name="Lantern4" parent="Escenario" unique_id=1120608922 instance=ExtResource("3_rb2ov")]
+position = Vector2(1240, 385)
+
+[node name="Lantern5" parent="Escenario" unique_id=1381769088 instance=ExtResource("3_rb2ov")]
+position = Vector2(1500, 385)
+
+[node name="Lantern6" parent="Escenario" unique_id=1926048059 instance=ExtResource("3_rb2ov")]
+position = Vector2(330, 790)
+
+[node name="Lantern7" parent="Escenario" unique_id=1904129762 instance=ExtResource("3_rb2ov")]
+position = Vector2(1180, 600)
+
+[node name="PaperLanterns" parent="Escenario" unique_id=1093244258 instance=ExtResource("3_rb2ov")]
+position = Vector2(1130, 240)
+dibujo = "paper_lanterns"
+
+[node name="Fence" parent="Escenario" unique_id=958861418 instance=ExtResource("3_rb2ov")]
+position = Vector2(100, 380)
+dibujo = "fence"
+
+[node name="Fence2" parent="Escenario" unique_id=1291982212 instance=ExtResource("3_rb2ov")]
+position = Vector2(100, 740)
+dibujo = "fence"
+
+[node name="Cat" parent="Escenario" unique_id=1760507280 instance=ExtResource("3_rb2ov")]
+position = Vector2(850, 345)
+dibujo = "cat"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1272644876]
+y_sort_enabled = true
+
+[node name="Santuario" parent="Interactivo" unique_id=1412859262 instance=ExtResource("4_0dvet")]
+position = Vector2(900, 560)
+
+[node name="Torre" parent="Interactivo" unique_id=1331679771 instance=ExtResource("4_0dvet")]
+position = Vector2(1370, 330)
+tipo = "torre"
+
+[node name="Hana" parent="Interactivo" unique_id=1570692848 instance=ExtResource("5_jvq0q")]
+position = Vector2(740, 470)
+nombre = "HANA, LA FAROLERA"
+
+[node name="Tobei" parent="Interactivo" unique_id=797119236 instance=ExtResource("5_jvq0q")]
+position = Vector2(330, 652)
+quien = "tobei"
+nombre = "TOBEI, SOLDADO VIEJO"
+mira_a_la_izquierda = true
+sentado = true
+medio_ancho = 26.0

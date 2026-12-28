@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_ujdso"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_umk42"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_y0kxr"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="4_1x4an"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="5_31a48"]
+
+[node name="Puerta" type="Node2D" unique_id=2126497800]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_ujdso")
+titulo = "Puerta Caída"
+cajas_al_azar = 2
+en_el_mapa = Rect2(48, 17, 9, 6)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=1355767675]
+y_sort_enabled = true
+
+[node name="AAldea" parent="Salidas" unique_id=1149627976 instance=ExtResource("2_umk42")]
+position = Vector2(1280, 390)
+lado = "este"
+lleva_a = "aldea"
+
+[node name="ATrincheras" parent="Salidas" unique_id=479077787 instance=ExtResource("2_umk42")]
+position = Vector2(0, 390)
+lleva_a = "trincheras"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=401929689]
+y_sort_enabled = true
+
+[node name="Palisade" parent="Escenario" unique_id=617786422 instance=ExtResource("3_y0kxr")]
+position = Vector2(700, 180)
+dibujo = "palisade"
+
+[node name="Palisade2" parent="Escenario" unique_id=565865568 instance=ExtResource("3_y0kxr")]
+position = Vector2(700, 270)
+dibujo = "palisade"
+
+[node name="Palisade3" parent="Escenario" unique_id=613870257 instance=ExtResource("3_y0kxr")]
+position = Vector2(796, 180)
+dibujo = "palisade"
+
+[node name="Palisade4" parent="Escenario" unique_id=706882556 instance=ExtResource("3_y0kxr")]
+position = Vector2(700, 560)
+dibujo = "palisade"
+
+[node name="Palisade5" parent="Escenario" unique_id=928417388 instance=ExtResource("3_y0kxr")]
+position = Vector2(700, 640)
+dibujo = "palisade"
+
+[node name="BannerRed" parent="Escenario" unique_id=1259965246 instance=ExtResource("3_y0kxr")]
+position = Vector2(610, 250)
+dibujo = "banner_red"
+
+[node name="BannerRed2" parent="Escenario" unique_id=123557291 instance=ExtResource("3_y0kxr")]
+position = Vector2(610, 580)
+dibujo = "banner_red"
+
+[node name="DeadTree" parent="Escenario" unique_id=541246464 instance=ExtResource("3_y0kxr")]
+position = Vector2(1090, 220)
+dibujo = "dead_tree"
+
+[node name="Weapons" parent="Escenario" unique_id=1907167143 instance=ExtResource("3_y0kxr")]
+position = Vector2(520, 360)
+dibujo = "weapons"
+
+[node name="Weapons2" parent="Escenario" unique_id=1490674896 instance=ExtResource("3_y0kxr")]
+position = Vector2(860, 500)
+dibujo = "weapons"
+fotograma = 3
+
+[node name="Weapons3" parent="Escenario" unique_id=965880767 instance=ExtResource("3_y0kxr")]
+position = Vector2(330, 560)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="Campfire" parent="Escenario" unique_id=1392451999 instance=ExtResource("3_y0kxr")]
+position = Vector2(960, 590)
+dibujo = "campfire"
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1244925605]
+y_sort_enabled = true
+
+[node name="Lectura" parent="Interactivo" unique_id=876657554 instance=ExtResource("4_1x4an")]
+position = Vector2(960, 300)
+paginas = PackedStringArray("«Aquí juró el ejército de las seis banderas. Aquí se rompió el juramento.»", "Debajo hay seis nombres. El último está raspado con un cuchillo.")
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=1422779621]
+y_sort_enabled = true
+
+[node name="Ashigaru" parent="Enemigos" unique_id=1475713948 instance=ExtResource("5_31a48")]
+position = Vector2(430, 250)
+
+[node name="Ashigaru2" parent="Enemigos" unique_id=1629334959 instance=ExtResource("5_31a48")]
+position = Vector2(300, 470)
+
+[node name="Cuervo" parent="Enemigos" unique_id=908137069 instance=ExtResource("5_31a48")]
+position = Vector2(500, 560)
+tipo = "cuervo"
+
+[node name="Mastin" parent="Enemigos" unique_id=337035900 instance=ExtResource("5_31a48")]
+position = Vector2(240, 360)
+tipo = "mastin"
+
+[node name="Mastin2" parent="Enemigos" unique_id=327041061 instance=ExtResource("5_31a48")]
+position = Vector2(420, 620)
+tipo = "mastin"

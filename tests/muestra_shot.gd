@@ -19,7 +19,7 @@ func _ready() -> void:
 	GameState.save_enabled = false
 	seed(7)
 	_photos = "fotos" in OS.get_cmdline_user_args()
-	main = load("res://overworld.tscn").instantiate()
+	main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	for d in main.get_children():

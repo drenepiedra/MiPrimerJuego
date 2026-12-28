@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/piezas/sala.gd" id="1_cvohc"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_37huq"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_6b8jj"]
+[ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_384wy"]
+
+[node name="Santuario" type="Node2D" unique_id=263327503]
+texture_repeat = 2
+y_sort_enabled = true
+script = ExtResource("1_cvohc")
+titulo = "Santuario del Juramento"
+en_el_mapa = Rect2(14, 17, 11, 6)
+
+[node name="Salidas" type="Node2D" parent="." unique_id=492766340]
+y_sort_enabled = true
+
+[node name="ATrincheras" parent="Salidas" unique_id=538736255 instance=ExtResource("2_37huq")]
+position = Vector2(1280, 390)
+lado = "este"
+lleva_a = "trincheras"
+
+[node name="APozo" parent="Salidas" unique_id=1704070862 instance=ExtResource("2_37huq")]
+position = Vector2(640, 720)
+lado = "sur"
+lleva_a = "pozo"
+
+[node name="Escenario" type="Node2D" parent="." unique_id=1044939667]
+y_sort_enabled = true
+
+[node name="Lantern" parent="Escenario" unique_id=2027677199 instance=ExtResource("3_6b8jj")]
+position = Vector2(510, 300)
+
+[node name="Lantern2" parent="Escenario" unique_id=2125752054 instance=ExtResource("3_6b8jj")]
+position = Vector2(770, 300)
+
+[node name="Lantern3" parent="Escenario" unique_id=1552186984 instance=ExtResource("3_6b8jj")]
+position = Vector2(510, 480)
+
+[node name="Lantern4" parent="Escenario" unique_id=429588949 instance=ExtResource("3_6b8jj")]
+position = Vector2(770, 480)
+
+[node name="BannerWhite" parent="Escenario" unique_id=807337259 instance=ExtResource("3_6b8jj")]
+position = Vector2(400, 240)
+dibujo = "banner_white"
+
+[node name="BannerWhite2" parent="Escenario" unique_id=918728744 instance=ExtResource("3_6b8jj")]
+position = Vector2(880, 240)
+dibujo = "banner_white"
+
+[node name="DeadTree" parent="Escenario" unique_id=1436119606 instance=ExtResource("3_6b8jj")]
+position = Vector2(230, 330)
+dibujo = "dead_tree"
+
+[node name="DeadTree2" parent="Escenario" unique_id=335838369 instance=ExtResource("3_6b8jj")]
+position = Vector2(1040, 220)
+dibujo = "dead_tree"
+
+[node name="Weapons" parent="Escenario" unique_id=27634511 instance=ExtResource("3_6b8jj")]
+position = Vector2(320, 520)
+dibujo = "weapons"
+
+[node name="Weapons2" parent="Escenario" unique_id=1372960064 instance=ExtResource("3_6b8jj")]
+position = Vector2(960, 560)
+dibujo = "weapons"
+fotograma = 2
+
+[node name="Interactivo" type="Node2D" parent="." unique_id=1044179096]
+y_sort_enabled = true
+
+[node name="Santuario" parent="Interactivo" unique_id=16129004 instance=ExtResource("4_384wy")]
+position = Vector2(640, 340)
+
+[node name="Mastil" parent="Interactivo" unique_id=1871548927 instance=ExtResource("4_384wy")]
+position = Vector2(360, 420)
+tipo = "mastil"

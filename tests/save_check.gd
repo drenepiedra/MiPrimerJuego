@@ -17,7 +17,7 @@ func _ready() -> void:
 	})
 	GameState.start_mode = "continue"
 
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().process_frame

@@ -6,7 +6,7 @@ extends Node
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://main.tscn").instantiate()
+	var main = load("res://torre/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(1.2).timeout
 	await RenderingServer.frame_post_draw

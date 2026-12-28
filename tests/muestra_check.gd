@@ -19,7 +19,7 @@ func wait(seconds: float) -> void:
 
 func _ready() -> void:
 	GameState.save_enabled = false
-	var main = load("res://overworld.tscn").instantiate()
+	var main = load("res://mundo/overworld.tscn").instantiate()
 	add_child(main)
 	await wait(0.1)
 	for d in main.get_children():
