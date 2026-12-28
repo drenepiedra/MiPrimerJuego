@@ -203,7 +203,7 @@ func _add_braziers() -> void:
 		_add_glow(p, Color(1.0, 0.45, 0.2, 0.85), 6.0, 1)
 
 
-func _add_vignette(strength := 1.0) -> void:
+func _add_vignette(strength := 1.0) -> TextureRect:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -215,6 +215,7 @@ func _add_vignette(strength := 1.0) -> void:
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(tr)
+	return tr
 
 
 func _texture_rect(rect: Rect2, tex: Texture2D, tint: Color) -> void:

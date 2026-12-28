@@ -30,12 +30,18 @@ const SNOW: Array[Color] = [Color8(56, 68, 104), Color8(74, 90, 128), Color8(95,
 const SNOW_PATH: Array[Color] = [Color8(48, 54, 82), Color8(62, 70, 100), Color8(80, 89, 119), Color8(102, 112, 140), Color8(126, 136, 160), Color8(154, 163, 182), Color8(190, 198, 210)]
 const FROST: Array[Color] = [Color8(70, 92, 134), Color8(96, 124, 164), Color8(130, 158, 192), Color8(168, 192, 216), Color8(204, 222, 236), Color8(232, 242, 248), Color8(250, 253, 255)]
 const ICE: Array[Color] = [Color8(28, 54, 96), Color8(38, 74, 120), Color8(52, 98, 148), Color8(76, 128, 176), Color8(116, 166, 204), Color8(172, 210, 232), Color8(226, 244, 252)]
+const LILY: Array[Color] = [Color8(20, 16, 42), Color8(29, 23, 58), Color8(40, 32, 76), Color8(54, 44, 96), Color8(72, 60, 118), Color8(98, 88, 146), Color8(134, 128, 178)]
+const LILY_SLAB: Array[Color] = [Color8(22, 24, 50), Color8(34, 40, 72), Color8(48, 58, 94), Color8(66, 80, 118), Color8(90, 108, 144), Color8(122, 142, 172), Color8(164, 184, 204)]
+const LILY_BLADES: Array[Color] = [Color8(16, 26, 52), Color8(18, 42, 66), Color8(24, 62, 80), Color8(36, 90, 98), Color8(58, 126, 120), Color8(96, 168, 146), Color8(156, 212, 180)]
+const LILY_WATER: Array[Color] = [Color8(12, 38, 66), Color8(16, 62, 88), Color8(22, 88, 108), Color8(64, 176, 172), Color8(176, 244, 226)]
+const PETALS: Array[Color] = [Color8(120, 20, 56), Color8(190, 34, 62), Color8(240, 74, 78)]
 # Rampas de cada suelo: tierra, camino, losas, hierba y piedras.
 const STYLES := {
 	"village": {"soil": GRASS, "path": DIRT, "slab": SLAB, "blades": GRASS, "stones": SLAB},
 	"field": {"soil": ASH, "path": ASH, "slab": SLAB, "blades": DRY, "stones": ASH},
 	"silk": {"soil": SILK, "path": SILK_PATH, "slab": SLAB, "blades": SILK, "stones": SILK_PATH},
 	"forge": {"soil": BASALT, "path": BASALT, "slab": IRON_SLAB, "blades": BASALT, "stones": BASALT},
+	"lily": {"soil": LILY, "path": LILY, "slab": LILY_SLAB, "blades": LILY_BLADES, "stones": LILY_SLAB},
 	"snow": {"soil": SNOW, "path": SNOW_PATH, "slab": SNOW_PATH, "blades": FROST, "stones": SNOW_PATH},
 }
 const WARM := Color(1.28, 1.02, 0.78)
@@ -72,6 +78,8 @@ func _initialize() -> void:
 		_bank("bank_silk", true, SILK, [Color8(9, 14, 20), Color8(15, 23, 30), Color8(23, 35, 42), Color8(34, 49, 54), Color8(48, 66, 66), Color8(68, 88, 80)])
 		_bank("bank_forge", false, BASALT, [Color8(12, 9, 14), Color8(20, 15, 21), Color8(31, 23, 30), Color8(45, 34, 40), Color8(62, 47, 50), Color8(84, 65, 63)])
 		_bank("bank_snow", true, FROST.slice(3), [Color8(28, 33, 56), Color8(38, 46, 74), Color8(54, 65, 98), Color8(74, 88, 124), Color8(98, 114, 150), Color8(130, 146, 176)])
+		_bank("bank_lily", true, LILY, [Color8(9, 7, 22), Color8(15, 13, 34), Color8(24, 21, 50), Color8(36, 32, 68), Color8(52, 47, 90), Color8(76, 70, 118)])
+		_rim("rim_lily", LILY)
 		_rim("rim_silk", SILK)
 		_rim("rim_forge", BASALT)
 		_rim("rim_snow", FROST)
@@ -214,8 +222,8 @@ func _paint_room(id: String) -> void:
 		_ruts(img, id, rng, light, ASH if ground == "field" else trodden)
 	for lake: Rect2 in room.get("ice", []):
 		_frozen_lake(img, Rect2(lake.position * 0.5, lake.size * 0.5), light, salt)
-	if ground in ["village", "field", "silk"]:
-		_puddles(img, rng, dist, light, 5 if village else 4 + size.x / 200, stone)
+	if ground in ["village", "field", "silk", "lily"]:
+		_puddles(img, rng, dist, light, 5 if village else 4 + size.x / 200, stone, LILY_WATER if ground == "lily" else WATER)
 	if ground != "forge":
 		_blades(img, rng, dist, light, village, salt, style["blades"], room)
 	_pebbles(img, rng, dist, light, village, style["stones"], room)
@@ -225,9 +233,12 @@ func _paint_room(id: String) -> void:
 				_fallen_leaves(img, rng, Vector2(prop[1], prop[2] - 10) * 0.5)
 	elif ground == "field":
 		_battle_scraps(img, rng, dist)
+	elif ground == "lily":
+		_battle_scraps(img, rng, dist)
+		_petals(img, rng)
 	elif ground == "silk":
 		_threads(img, rng)
-	if room.has("zone"):
+	if room.has("zone") or ground == "lily":
 		img.convert(Image.FORMAT_RGBA8)
 		for pit: Rect2 in room.get("pits", []):
 			_dig(img, Rect2(pit.position * 0.5, pit.size * 0.5), ground, salt)
@@ -343,7 +354,7 @@ func _pebbles(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32Array, 
 
 
 # Charcos con el cielo reflejado.
-func _puddles(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32Array, light: PackedVector2Array, count: int, stone: bool) -> void:
+func _puddles(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32Array, light: PackedVector2Array, count: int, stone: bool, water: Array[Color]) -> void:
 	var w := img.get_width()
 	for attempt in 300:
 		if count == 0:
@@ -361,15 +372,15 @@ func _puddles(img: Image, rng: RandomNumberGenerator, dist: PackedFloat32Array, 
 				var k := 1.0 - (Vector2(x - at.x, y - at.y) / half).length() + 0.7 * (_noise(x * 0.13, y * 0.2) - 0.5)
 				if k <= 0.0:
 					continue
-				var c := WATER[1 if y < at.y - 2 else 2]
+				var c := water[1 if y < at.y - 2 else 2]
 				if k < 0.1:
 					c = img.get_pixel(x, y).darkened(0.35) if y < at.y else img.get_pixel(x, y).lightened(0.14)
 				elif _noise(x * 0.09, y * 0.7 + at.x) > 0.74:
-					c = WATER[3]
+					c = water[3]
 				elif k < 0.22 and y < at.y:
-					c = WATER[0]
+					c = water[0]
 				elif _noise(x * 0.12, y * 0.9 + at.y) > 0.87:
-					c = WATER[4]
+					c = water[4]
 				_dot(img, x, y, c)
 
 
@@ -434,8 +445,8 @@ func _frozen_lake(img: Image, lake: Rect2, light: PackedVector2Array, salt: int)
 # rectangulo que choca, para que el jugador nunca pise el vacio.
 func _dig(img: Image, pit: Rect2, ground: String, salt: int) -> void:
 	var size := img.get_size()
-	var wall: Array[Color] = {"silk": SILK_PATH, "forge": BASALT, "snow": ICE}[ground]
-	var lip: Array[Color] = {"silk": SILK, "forge": IRON_SLAB, "snow": FROST}[ground]
+	var wall: Array[Color] = {"silk": SILK_PATH, "forge": BASALT, "snow": ICE, "lily": LILY_SLAB}[ground]
+	var lip: Array[Color] = {"silk": SILK, "forge": IRON_SLAB, "snow": FROST, "lily": LILY_SLAB}[ground]
 	# Los lados que dan fuera de la sala no se redondean.
 	var open := pit
 	if pit.position.y <= 0.0:
@@ -472,13 +483,31 @@ func _dig(img: Image, pit: Rect2, ground: String, salt: int) -> void:
 				var c := wall[clampi(int(tone), 0, 6)]
 				if ground == "forge" and run > drop - 3.0:
 					c = EMBER[2]
+				elif ground == "lily" and run > drop - 2.0:
+					c = LILY_WATER[4]
 				img.set_pixel(x, y, c)
 			elif ground == "forge" and d < 3.0:
 				img.set_pixel(x, y, EMBER[1] if d < 1.5 else EMBER[3])
+			elif ground == "lily" and d < 3.2:  # espuma clara en la orilla
+				img.set_pixel(x, y, LILY_WATER[4] if d < 1.7 else LILY_WATER[3])
 			elif d < 1.6:
 				img.set_pixel(x, y, wall[0])
 			else:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
+
+
+# Petalos rojos que ha ido dejando el viento, en regueros.
+func _petals(img: Image, rng: RandomNumberGenerator) -> void:
+	var w := img.get_width()
+	for n in w * img.get_height() / 260:
+		var at := Vector2i(rng.randi_range(2, w - 4), rng.randi_range(2, img.get_height() - 3))
+		if _noise(at.x * 0.02 + 90.0, at.y * 0.035) + 0.3 * rng.randf() < 0.74:
+			continue
+		var c := PETALS[rng.randi() % 3]
+		_dot(img, at.x, at.y, c)
+		_dot(img, at.x + 1, at.y, c)
+		if rng.randf() < 0.4:
+			_dot(img, at.x + 1, at.y - 1, c)
 
 
 # Hilos de seda tendidos por el suelo y telas pegadas a la tierra.

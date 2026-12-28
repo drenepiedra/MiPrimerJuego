@@ -1,8 +1,10 @@
 extends CanvasLayer
 
 const ActionBar := preload("res://action_bar.gd")
+const Marcador := preload("res://trincheras/marcador.gd")
 
 var _message_token := 0
+var _objective_time := 0.0
 
 @onready var floor_label: Label = $Root/FloorLabel
 @onready var coins_label: Label = $Root/CoinsLabel
@@ -18,6 +20,8 @@ var _message_token := 0
 var save_label: Label
 var weapon_label: Label
 var fade: ColorRect
+var _bar: ActionBar
+var _compact: Marcador
 
 
 func _ready() -> void:
@@ -39,6 +43,28 @@ func add_action_bar(main, player) -> void:
 	$Root.add_child(bar)
 	$Root.move_child(bar, fade.get_index())  # el fundido a negro tapa los botones
 	bar.setup(main, player)
+	_bar = bar
+	_compact = Marcador.new()
+	$Root.add_child(_compact)
+	$Root.move_child(_compact, fade.get_index())
+	_compact.setup(main, player)
+
+
+# Marcador recogido en una esquina: vida, arma, monedas y lo que se lleva encima.
+func set_compact(on: bool) -> void:
+	_compact.visible = on
+	for node in [floor_label, coins_label, $Root/HealthFrame, $Root/HealthBG, health_label, weapon_label, controls_label, _bar]:
+		if node:
+			node.visible = not on
+	objective_label.modulate.a = 1.0
+	_objective_time = 0.0
+
+
+func _process(delta: float) -> void:
+	# En el marcador recogido, el objetivo se lee un momento y se va.
+	if _compact and _compact.visible:
+		_objective_time += delta
+		objective_label.modulate.a = clampf(4.0 - _objective_time, 0.0, 1.0)
 
 
 func set_floor(number: int, boss_floor: bool) -> void:
@@ -58,6 +84,8 @@ func set_health(current: int, maximum: int) -> void:
 
 
 func set_objective(text: String, color: Color) -> void:
+	if objective_label.text != text:
+		_objective_time = 0.0
 	objective_label.text = text
 	objective_label.add_theme_color_override("font_color", color)
 

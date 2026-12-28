@@ -85,6 +85,7 @@ const BONE_COL := Color(1.0, 0.2, 0.18)
 const STRIKE_DELAY := 1.0
 const STRIKE_GAP := 0.16
 
+const Impacto := preload("res://trincheras/impacto.gd")
 var kind := "boar"
 var boss_kind := ""
 var display_name := ""
@@ -1577,6 +1578,8 @@ func take_damage(amount: int, dir: Vector2) -> void:
 		Fx.spawn(get_parent(), "hit", global_position + Vector2(0, -8) - dir * 6.0, dir.angle(), 1.4 if is_boss else 1.1)
 	Audio.play_sfx("hit", randf_range(0.92, 1.08))
 	_knockback = dir * 110.0 if is_boss else Vector2.ZERO
+	if Impacto.active:
+		Impacto.active.hit(self, dir, health <= 0)
 	if has_own_script:
 		_play_hit()
 	elif is_boss:

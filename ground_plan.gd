@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Por donde pasan los caminos de cada sala. Lo usan el dibujo del suelo
@@ -18,7 +19,7 @@ const FIELD := {
 		[Vector2(1000, 580), Vector2(1200, 640), Vector2(1260, 740)],
 	], "plazas": [[Vector2(900, 575), 118.0], [Vector2(1370, 370), 84.0]]},
 	"puerta": {"paths": [[Vector2(1300, 390), Vector2(1000, 400), Vector2(620, 420), Vector2(300, 380), Vector2(-20, 390)]]},
-	"trincheras": {"paths": [
+	"trincheras": {"stone": true, "paths": [
 		[Vector2(2020, 450), Vector2(1560, 440), Vector2(1060, 480), Vector2(740, 440), Vector2(360, 450), Vector2(-20, 450)],
 		[Vector2(700, -20), Vector2(690, 240), Vector2(740, 440)],
 		[Vector2(1200, 1000), Vector2(1200, 720), Vector2(1160, 470)],

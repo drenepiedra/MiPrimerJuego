@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 # Salas de las zonas de fuera del Campo: Bosque de Seda, Las Forjas y Cumbres
