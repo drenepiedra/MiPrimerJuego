@@ -84,6 +84,10 @@ Se puede jugar indistintamente con teclado/ratón o con mando (Xbox/PlayStation 
 - **Shuriken**: proyectil a distancia, gira y atraviesa el aire; ideal para magos.
 - Las **cajas** paran todos los disparos, los tuyos y los de los enemigos:
   ponte detrás de una para cubrirte.
+- Cada golpe enseña la vida que quita. Uno de cada cinco espadazos, al azar, es
+  **crítico**: quita la mitad más y su número sale grande, dorado y con "!".
+  Se ajusta en `jugador/player.gd` (`crit_chance` y `crit_multiplier`), y el
+  aspecto del número en `efectos/numero.tscn`.
 - El arma activa se guarda en la partida.
 
 ## Enemigos normales

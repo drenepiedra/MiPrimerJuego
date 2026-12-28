@@ -40,8 +40,10 @@ func _ready() -> void:
 	foes[0].global_position = player.global_position + Vector2(-40, 0)
 	player.target = foes[0]
 	var before: int = foes[0].health
+	player.crit_chance = 0.0
 	player._attack()
-	check(foes[0].health == before - player.attack_damage, "el daño no cambia")
+	check(foes[0].health == before - player.attack_damage, "sin critico, el daño es el de la espada")
+	check(_last_number(main) == str(player.attack_damage), "y sale su numero")
 	check(Engine.time_scale < 0.1, "el golpe se detiene un instante")
 	await wait(0.03)
 	check(Engine.time_scale < 0.1, "y sigue detenido unos fotogramas despues")
@@ -76,6 +78,8 @@ func _ready() -> void:
 	player.health = 40
 	main._enter_room("trincheras", Vector2(1880, 455))
 	check(main.hud._marker._shown == 40, "la vida perdida en otra sala no se pinta como un golpe nuevo")
+	_crits(main, player)
+	await wait(0.3)  # que acabe la pausa del golpe
 	await _stars(main, player)
 	await _streak(main, player)
 	main.impact.stop(1.0)
@@ -84,6 +88,34 @@ func _ready() -> void:
 	check(Engine.time_scale == 1.0, "cambiar de escena en plena pausa devuelve el tiempo")
 	print("MUESTRA CHECK OK" if failed == 0 else "MUESTRA CHECK: %d FALLOS" % failed)
 	get_tree().quit(failed)
+
+
+func _last_number(main) -> String:
+	var texts: Array = main.find_children("Texto", "Label", true, false).filter(func(l) -> bool: return l.get_parent().has_method("show_hit"))
+	return "" if texts.is_empty() else texts[-1].text
+
+
+func _crits(main, player) -> void:
+	var foe = get_tree().get_nodes_in_group("enemies").filter(func(e) -> bool: return e.alive)[0]
+	foe.set_physics_process(false)
+	foe.global_position = player.global_position + Vector2(-40, 0)
+	player.crit_chance = 1.0
+	foe.max_health = 99999
+	foe.health = 99999
+	player._hit_enemies(Vector2.LEFT)
+	var strong := roundi(player.attack_damage * player.crit_multiplier)
+	check(99999 - foe.health == strong and strong > player.attack_damage, "un critico quita mas vida (%d)" % strong)
+	check(_last_number(main) == "%d!" % strong, "y su numero lo avisa")
+	player.crit_chance = 0.2
+	var crits := 0
+	for i in 400:
+		var had: int = foe.health
+		player._hit_enemies(Vector2.LEFT)
+		crits += int(had - foe.health == strong)
+	check(crits > 40 and crits < 130, "salen de vez en cuando (%d de 400)" % crits)
+	foe.health = 1
+	player._hit_enemies(Vector2.LEFT)
+	check(not foe.alive and _last_number(main) != "", "el golpe mortal tambien enseña su numero")
 
 
 func _stars(main, player) -> void:

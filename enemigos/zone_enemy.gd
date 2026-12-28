@@ -73,9 +73,9 @@ func _face_towards(vec: Vector2) -> void:
 	sprite.position.x = -_at.x if sprite.flip_h else _at.x
 
 
-func take_damage(amount: int, dir: Vector2) -> void:
+func take_damage(amount: int, dir: Vector2, crit := false) -> void:
 	awake = true
-	super(amount, dir)
+	super(amount, dir, crit)
 
 
 # Los gestos de ataque avisan al jugador: el golpe no los corta.

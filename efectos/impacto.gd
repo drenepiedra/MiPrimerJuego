@@ -113,15 +113,17 @@ func slash(aim: Vector2, attack_range: float) -> void:
 	quad.material.set_shader_parameter("radius", minf(62.0, attack_range * 0.5 + 14.0))
 
 
-func hit(enemy: Node2D, dir: Vector2, kills: bool) -> void:
+# Un critico pesa como un golpe mortal.
+func hit(enemy: Node2D, dir: Vector2, kills: bool, crit := false) -> void:
+	var heavy := kills or crit
 	var at := enemy.global_position + Vector2(0, -10)
-	stop(STOP_KILL if kills else STOP_HIT)
-	shake(0.55 if kills else 0.34, dir * (9.0 if kills else 5.0))
+	stop(STOP_KILL if heavy else STOP_HIT)
+	shake(0.55 if heavy else 0.34, dir * (9.0 if heavy else 5.0))
 	_whiten(enemy)
-	var quad := _quad(FLASH, 400.0, at, 0.26 if kills else 0.18)
+	var quad := _quad(FLASH, 400.0, at, 0.26 if heavy else 0.18)
 	quad.material.set_shader_parameter("angle", dir.angle() + PI * 0.5 + randf_range(-0.35, 0.35))
-	quad.material.set_shader_parameter("reach", 98.0 if kills else 62.0)
-	_petals(at, dir, 26 if kills else 9)
+	quad.material.set_shader_parameter("reach", 98.0 if heavy else 62.0)
+	_petals(at, dir, 26 if heavy else 9)
 	if not enemy.is_boss:
 		enemy._knockback = dir * PUSH
 

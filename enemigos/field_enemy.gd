@@ -60,9 +60,9 @@ func setup(p_kind: String, _floor_num: int, _boss_variant := "", _tier := 0) -> 
 	_play_anim("fly" if flying else "idle")
 
 
-func take_damage(amount: int, dir: Vector2) -> void:
+func take_damage(amount: int, dir: Vector2, crit := false) -> void:
 	awake = true
-	super(amount, dir)
+	super(amount, dir, crit)
 
 
 # Los gestos de ataque avisan al jugador: el golpe no los corta.
