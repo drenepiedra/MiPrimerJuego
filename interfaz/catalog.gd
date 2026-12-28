@@ -24,7 +24,7 @@ const UPGRADES := [
 	{"id": "speed", "name": "BOTAS LIGERAS", "desc": "+8% velocidad", "base": 10, "step": 8, "max": 4},
 	{"id": "range", "name": "ESPADA LARGA", "desc": "+15 alcance de espada", "base": 8, "step": 8, "max": 3},
 	{"id": "fury", "name": "GUANTES DE DUELO", "desc": "-15% recarga de ataque", "base": 10, "step": 9, "max": 3},
-	{"id": "shuriken", "icon": "stars", "name": "ESTRELLAS", "desc": "+8 daño de shuriken", "base": 8, "step": 8, "max": 3},
+	{"id": "shuriken", "icon": "stars", "name": "ESTRELLAS", "desc": "+8 daño de shuriken y llevas uno más", "base": 8, "step": 8, "max": 3},
 	{"id": "armor", "name": "ARMADURA", "desc": "Recibes un 8% menos de daño", "base": 12, "step": 10, "max": 4},
 	{"id": "magnet", "name": "IMÁN", "desc": "Atrae las monedas desde más lejos", "base": 6, "step": 6, "max": 3},
 ]

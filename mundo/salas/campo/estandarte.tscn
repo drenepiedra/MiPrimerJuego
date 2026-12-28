@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="2_kf8f3"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_6w82y"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="4_1ys11"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Estandarte" type="Node2D" unique_id=1955212448]
 texture_repeat = 2
 y_sort_enabled = true
 script = ExtResource("1_o66tq")
 titulo = "La Última Bandera"
+suelo = "dusk"
 medida = Vector2(1500, 860)
 cajas_al_azar = 3
 en_el_mapa = Rect2(0, 26, 10, 9)
@@ -94,3 +96,6 @@ y_sort_enabled = true
 [node name="Jefe" parent="Enemigos" unique_id=675346363 instance=ExtResource("4_1ys11")]
 position = Vector2(620, 400)
 tipo = "portaestandarte"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "estandarte"

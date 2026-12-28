@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://interfaz/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://interfaz/action_bar.tscn" id="3_bar"]
+[ext_resource type="Script" path="res://interfaz/marcador.gd" id="4_marcador"]
+[ext_resource type="Script" path="res://interfaz/racha.gd" id="5_racha"]
+[ext_resource type="Script" path="res://interfaz/consejos.gd" id="6_consejos"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -20,76 +23,17 @@ theme = ExtResource("2_theme")
 
 [node name="FloorLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 24.0
+offset_left = 700.0
 offset_top = 10.0
-offset_right = 480.0
-offset_bottom = 48.0
+offset_right = 1256.0
+offset_bottom = 44.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.09, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
 text = "PISO 1"
-
-[node name="CoinsLabel" type="Label" parent="Root"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 50.0
-offset_right = 380.0
-offset_bottom = 78.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 20
-text = "Monedas: 0"
-
-[node name="HealthFrame" type="ColorRect" parent="Root"]
-layout_mode = 0
-offset_left = 22.0
-offset_top = 84.0
-offset_right = 270.0
-offset_bottom = 110.0
-mouse_filter = 2
-color = Color(0.58, 0.66, 0.82, 1)
-
-[node name="HealthBG" type="ColorRect" parent="Root"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 86.0
-offset_right = 268.0
-offset_bottom = 108.0
-mouse_filter = 2
-color = Color(0.05, 0.04, 0.1, 0.95)
-
-[node name="HealthFill" type="ColorRect" parent="Root/HealthBG"]
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 242.0
-offset_bottom = 20.0
-mouse_filter = 2
-color = Color(0.9, 0.25, 0.28, 1)
-
-[node name="HealthLabel" type="Label" parent="Root"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 86.0
-offset_right = 268.0
-offset_bottom = 108.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-text = "100 / 100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="WeaponLabel" type="Label" parent="Root"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 112.0
-offset_right = 380.0
-offset_bottom = 138.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.5, 1, 0.95, 1)
-theme_override_font_sizes/font_size = 17
-text = "ARMA: ESPADA   [Q/X]"
+horizontal_alignment = 2
 
 [node name="ObjectiveLabel" type="Label" parent="Root"]
 layout_mode = 0
@@ -99,30 +43,23 @@ offset_right = 1256.0
 offset_bottom = 74.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.09, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
 text = "Enemigos: 3"
 horizontal_alignment = 2
-
-[node name="ControlsLabel" type="Label" parent="Root"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 698.0
-offset_right = 1256.0
-offset_bottom = 716.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.62, 0.66, 0.75, 1)
-theme_override_font_sizes/font_size = 12
-text = "WASD/flechas o mando: stick/D-pad mover  ·  Clic/A atacar  ·  Q/X espada o shuriken  ·  E o LB/RB fijar objetivo  ·  1-4 o LT/RT poderes  ·  R/R3 poción  ·  T/Y tienda"
 
 [node name="SaveLabel" type="Label" parent="Root"]
 visible = false
 layout_mode = 0
 offset_left = 900.0
-offset_top = 10.0
+offset_top = 74.0
 offset_right = 1256.0
-offset_bottom = 38.0
+offset_bottom = 100.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.5, 1, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.09, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 16
 text = "PARTIDA GUARDADA"
 horizontal_alignment = 2
@@ -188,6 +125,8 @@ offset_right = 600.0
 offset_bottom = 48.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.09, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
 text = "GUARDIÁN"
 horizontal_alignment = 1
@@ -200,6 +139,8 @@ offset_top = 380.0
 offset_right = 1140.0
 offset_bottom = 450.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.09, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 40
 text = ""
 horizontal_alignment = 1
@@ -211,6 +152,32 @@ offset_left = 1224.0
 offset_top = 135.0
 offset_right = 1276.0
 offset_bottom = 613.0
+
+[node name="Marcador" type="Control" parent="Root"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 140.0
+mouse_filter = 2
+script = ExtResource("4_marcador")
+
+[node name="Racha" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 24.0
+offset_right = 740.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("5_racha")
+
+[node name="Consejos" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 584.0
+offset_right = 624.0
+offset_bottom = 624.0
+mouse_filter = 2
+script = ExtResource("6_consejos")
 
 [node name="Fade" type="ColorRect" parent="Root"]
 visible = false

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/peligro.tscn" id="4_5b53k"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="5_110hr"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_yrkfy"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Pozo" type="Node2D" unique_id=30480305]
 texture_repeat = 2
@@ -154,3 +155,6 @@ tipo = "ronin"
 [node name="Ronin2" parent="Enemigos" unique_id=1998297011 instance=ExtResource("6_yrkfy")]
 position = Vector2(480, 260)
 tipo = "ronin"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "pozo"

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_3owv5"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="4_sq2ls"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="5_ixu5j"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Fuelles" type="Node2D" unique_id=192519712]
 texture_repeat = 2
@@ -73,3 +74,6 @@ position = Vector2(560, 380)
 position = Vector2(960, 540)
 titulo = "LÁPIDA DE HIERRO COLADO"
 paginas = PackedStringArray("«Al Maestro le dijeron que sus espadas eran para defender la aldea. Contó las que volvieron: ninguna.»")
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "fuelles"

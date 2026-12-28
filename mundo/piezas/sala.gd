@@ -16,7 +16,7 @@ const EXIT_WIDTH := 150.0
 	set(value):
 		titulo = value
 		queue_redraw()
-@export var suelo := "field":  ## Tierra, bordes, plantas y aire: field, village, silk, forge, snow...
+@export_enum("lily", "dusk", "village", "silk", "forge", "snow") var suelo := "lily":  ## Color, bordes, plantas y aire (ver mundo/ambiente/estilos.gd).
 	set(value):
 		suelo = value
 		queue_redraw()
@@ -69,7 +69,7 @@ func _recoger(node: Node, from: Vector2, sala: Dictionary) -> void:
 
 # Roca de los bordes y de los muros.
 func borde() -> Texture2D:
-	var file := "res://assets/world/bank%s.png" % ("" if suelo == "field" else "_" + suelo)
+	var file := "res://assets/world/bank_%s.png" % suelo
 	_bank_tex = load(file) if ResourceLoader.exists(file) else null
 	return _bank_tex
 

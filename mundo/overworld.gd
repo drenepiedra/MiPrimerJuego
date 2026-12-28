@@ -15,7 +15,6 @@ const FIELD_ENEMY := preload("res://enemigos/field_enemy.tscn")
 const FieldEnemy := preload("res://enemigos/field_enemy.gd")
 const ZONE_ENEMY := preload("res://enemigos/zone_enemy.tscn")
 const ZoneTexts := preload("res://mundo/datos/zone_texts.gd")
-const Scenery := preload("res://mundo/datos/zone_scenery.gd")
 const SceneryProps := preload("res://mundo/datos/scenery_props.gd")
 const Web := preload("res://mundo/objetos/web.gd")
 const FireVent := preload("res://mundo/objetos/fire_vent.gd")
@@ -28,10 +27,6 @@ const MapScreen := preload("res://interfaz/map_screen.gd")
 const CircleButton := preload("res://interfaz/circle_button.gd")
 const GroundPlan := preload("res://mundo/datos/ground_plan.gd")
 const GROUND_PATH := "res://assets/world/grounds/%s.png"  # uno por sala (tools/make_room_grounds.gd)
-const BANKS := {"field": preload("res://assets/world/bank.png"), "village": preload("res://assets/world/bank_village.png")}
-const RIMS := {"field": preload("res://assets/world/rim.png"), "village": preload("res://assets/world/rim_village.png")}
-const ABYSS_TEX := preload("res://assets/world/abyss.png")
-const PIT_RIM_TEX := preload("res://assets/world/rim_pit.png")
 const WISP_TEX := preload("res://assets/world/wisp.png")
 const CHAIN_TEX := preload("res://assets/world/chain.png")
 const NPC_TEX := {
@@ -53,25 +48,18 @@ const BOSSES := {
 		"intro": ZoneTexts.LADY_INTRO, "memory": ZoneTexts.LADY_MEMORY, "rage": "¡LA VENTISCA DESPIERTA!", "rage_color": Color(0.6, 0.82, 1.0), "fallen": "LA NIEVE DEJA DE CAER"},
 }
 const SMOKE_TEX := preload("res://assets/world/smoke.png")
-const PLANTS_TEX := preload("res://assets/world/plants.png")
-# Filas de plants.png que crecen en cada suelo; repetida = mas frecuente.
-const PLANTS := {"village": [0, 0, 0, 1, 1, 5], "field": [2, 2, 2, 3, 3, 4]}
 const FEET := 24.0  # los pies quedan por debajo del origen de los personajes
 const BANK := 48.0
 const BELOW := 72.0  # tierra de mas por abajo, para que la barra del jefe no tape la pelea
 const USE_RANGE := 90.0
 const HOOK_MIN := 110.0
 const HOOK_RANGE := 500.0
-const Ambiente := preload("res://mundo/trincheras/ambiente.tscn")
-const WATER_SHADER := preload("res://mundo/trincheras/agua.gdshader")
-const Impacto := preload("res://mundo/trincheras/impacto.gd")
+const Ambiente := preload("res://mundo/ambiente/ambiente.gd")
 const HOOK_LAND := 52.0  # a que distancia del poste se queda
 const COVERS := ["crate", "crate", "barricade", "cart"]
 
 var room_id := ""
 var room: Dictionary
-var camera: Camera2D
-var impact: Impacto
 
 var _room_root: Node2D
 var _animated: Array = []      # [sprite, fotogramas, por segundo, desfase, primer fotograma]
@@ -90,15 +78,13 @@ var _prompt: Label
 var _hook_mark: Sprite2D
 var _chain: Node2D
 var _hook_btn: CircleButton
-var _column: Control
-var _vignette: TextureRect
 var _time := 0.0
 
 
 func _ready() -> void:
 	var arrive := str(GameState.travel.get("arrive", ""))
 	_apply_start_data()
-	var is_new := world_data.is_empty()
+	var is_new := not world_data.has("shrine")
 	var fresh := {"shrine": Rooms.START, "visited": [], "flags": {}, "lost": {}}
 	for key in fresh:
 		if not world_data.has(key):
@@ -114,21 +100,11 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 7.0
 	player.add_child(camera)
 	camera.make_current()
-	impact = Impacto.new()
-	impact.camera = camera
-	impact.player = player
-	add_child(impact)
 
-	_vignette = _add_vignette(0.6)
+	_add_vignette(0.3)
 	_build_target_marker()
+	_build_feedback()
 	_build_world_ui()
-	player.health_changed.connect(hud.set_health)
-	player.died.connect(_on_player_died)
-	player.phoenix_used.connect(_on_phoenix_used)
-	player.weapon_changed.connect(hud.set_weapon)
-	hud.set_weapon(player.weapon)
-	hud.add_action_bar(self, player)
-	hud.set_coins(coins)
 
 	var shrine := str(world_data["shrine"])
 	if not Rooms.ROOMS.has(shrine):
@@ -224,16 +200,13 @@ func _build_world_ui() -> void:
 
 	# Los botones del mundo van a la izquierda, bajo la vida: a la derecha no caben mas.
 	var column := HBoxContainer.new()
-	_column = column
 	column.position = Vector2(22, 144)
 	column.add_theme_constant_override("separation", 6)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.get_node("Root").add_child(column)
-	hud.get_node("Root").move_child(column, hud.fade.get_index())
+	hud.add_buttons(column)
 	column.add_child(_round_button("map", "M", "Mapa", open_map))
 	_hook_btn = _round_button("hook", "", "Garfio: Espacio o RB", use_hook)
 	column.add_child(_hook_btn)
-	hud.controls_label.text = "WASD/stick mover  ·  Clic/A atacar  ·  Q/X arma  ·  Shift/L3 dash  ·  F/B hablar y usar  ·  M/Back mapa  ·  Espacio/RB garfio  ·  R/R3 poción  ·  T/Y tienda"
 
 
 func _round_button(icon: String, key: String, hint: String, action: Callable) -> CircleButton:
@@ -272,6 +245,7 @@ func _goal() -> String:
 
 # ------------------------------------------------------------------ SALAS
 func _enter_room(id: String, at: Vector2) -> void:
+	hud.racha.cash()
 	room_id = id
 	room = Rooms.ROOMS[id]
 	Arena.size = room["size"]
@@ -302,18 +276,11 @@ func _enter_room(id: String, at: Vector2) -> void:
 	_build_exits()
 	_build_scenery()
 	_place_cover()
-	if _ground() == "lily":
-		_build_ambience()
-	else:
-		_plant()
+	_plant()
+	_build_ambience()
 	_spawn_room_enemies()
 	_build_lost_coins()
-	if _is_village():
-		_build_village_air()
-	elif Scenery.AIR.has(_ground()):
-		_build_zone_air()
-	else:
-		_build_embers()
+	_build_air()
 
 	player.reset_for_floor(at)
 	camera.limit_left = 0
@@ -322,14 +289,10 @@ func _enter_room(id: String, at: Vector2) -> void:
 	camera.limit_bottom = int(Arena.size.y + BELOW)
 	camera.reset_smoothing()
 
-	# Sala de muestra del estilo nuevo: golpes con peso y marcador recogido.
-	impact.enabled = _ground() == "lily"
-	hud.set_compact(impact.enabled)
-	_column.visible = not impact.enabled
-	_vignette.modulate.a = 0.3 if impact.enabled else 0.6
-
-	hud.floor_label.text = room["title"]
-	hud.set_health(player.health, player.max_health)
+	impact.reset()
+	impact.colors = Estilos.of(_ground())["burst"]
+	hud.set_place(room["title"])
+	hud.settle()
 	_check_floor_clear()
 	_hook_btn.visible = has_flag("garfio")
 	if not id in world_data["visited"]:
@@ -394,19 +357,15 @@ func _rim_around(rect: Rect2, z: int, tex: Texture2D) -> void:
 
 
 func _ground() -> String:
-	return room.get("ground", "field")
-
-
-func _is_village() -> bool:
-	return _ground() == "village"
+	return room["ground"]
 
 
 func _bank_tex() -> Texture2D:
-	return Scenery.BANKS.get(_ground(), BANKS.get(_ground()))
+	return Scenery.BANKS[_ground()]
 
 
 func _rim_tex() -> Texture2D:
-	return Scenery.RIMS.get(_ground(), RIMS.get(_ground()))
+	return Scenery.RIMS[_ground()]
 
 
 func _build_ground() -> void:
@@ -427,19 +386,7 @@ func _build_ground() -> void:
 			start = gap + Rooms.EXIT_WIDTH * 0.5
 	for pit: Rect2 in room.get("pits", []):
 		var area := pit.intersection(Rect2(Vector2.ZERO, size))
-		if Scenery.PITS.has(_ground()):  # el hueco ya viene recortado en el suelo
-			_open_pit(area.grow(18.0).intersection(Rect2(Vector2.ZERO, size)))
-			_collider(pit, _room_root)
-			_obstacles.append(pit)
-			continue
-		var dark := ColorRect.new()
-		dark.color = Color8(7, 5, 12)
-		dark.position = area.position - Vector2(8, 8)  # tapa las esquinas del canto
-		dark.size = area.size + Vector2(16, 16)
-		dark.z_index = -13
-		_room_root.add_child(dark)
-		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -12)
-		_rim_around(area, -14, PIT_RIM_TEX)
+		_open_pit(area.grow(18.0).intersection(Rect2(Vector2.ZERO, size)))
 		_collider(pit, _room_root)
 		_obstacles.append(pit)
 	for wall: Rect2 in room.get("walls", []):
@@ -450,22 +397,14 @@ func _build_ground() -> void:
 
 # Lo que se ve por el hueco que make_room_grounds.gd deja en el suelo.
 func _open_pit(area: Rect2) -> void:
-	var look: Array = Scenery.PITS[_ground()]
-	var dark := ColorRect.new()
-	dark.color = look[0]
-	dark.position = area.position
-	dark.size = area.size
-	dark.z_index = -23
-	_room_root.add_child(dark)
 	if _ground() == "forge":
 		_pour_lava(area)
-	elif _ground() == "lily":
-		dark.material = ShaderMaterial.new()
-		dark.material.shader = WATER_SHADER
-		dark.material.set_shader_parameter("size", area.size)
-		_add_glow(area.get_center(), Color(0.2, 0.9, 0.85, 0.16), maxf(area.size.x, area.size.y) / 26.0, 1).reparent(_room_root, false)
-	else:
-		_tiled(ABYSS_TEX, Rect2(area.position, Vector2(area.size.x, minf(area.size.y, 320.0))), -22).modulate = look[1]
+		return
+	var pool := Ambiente.water(area, _ground())
+	pool.z_index = -23
+	_room_root.add_child(pool)
+	var shine: Color = Estilos.of(_ground())["water"][2]
+	_add_glow(area.get_center(), Color(shine, 0.2), maxf(area.size.x, area.size.y) / 26.0, 1).reparent(_room_root, false)
 
 
 # Lava que corre, con luz en los bordes.
@@ -482,9 +421,9 @@ func _pour_lava(area: Rect2) -> void:
 		_flames.append([glow, glow.modulate.a, at.x * 0.02 + at.y * 0.05])
 
 
-# Flores, luna y siluetas de la sala de los lirios (mundo/trincheras/ambiente.tscn).
+# Plantas, rayos de luz y siluetas de cada suelo (mundo/ambiente/ambiente.tscn).
 func _build_ambience() -> void:
-	var ambience := Ambiente.instantiate()
+	var ambience := AMBIENTE.instantiate()
 	ambience.sala = room_id
 	ambience.obstacles = _obstacles.duplicate()
 	for usable in _usables:
@@ -784,7 +723,6 @@ func _build_mast(at: Vector2) -> void:
 
 func _give(amount: int, item: String) -> void:
 	coins += amount
-	hud.set_coins(coins)
 	play_coin_sfx()
 	_float_text("+%d" % amount, player.global_position + Vector2(-20, -58), Color(1.0, 0.9, 0.35))
 	if item != "":
@@ -798,8 +736,9 @@ func _give(amount: int, item: String) -> void:
 func _plant() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = room_id.hash()
-	var ours := Scenery.PLANTS.has(_ground())  # las zonas nuevas traen su propia hoja
-	var kinds: Array = Scenery.PLANTS[_ground()] if ours else PLANTS[_ground()]
+	if not Scenery.PLANTS.has(_ground()):
+		return
+	var kinds: Array = Scenery.PLANTS[_ground()]
 	var area := Arena.inner(BANK + 34, BANK + 34, BANK + 44, BANK + 14)
 	for clump in int(Arena.size.x * Arena.size.y / 42000.0):
 		var mid := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
@@ -811,9 +750,9 @@ func _plant() -> void:
 					or _obstacles.any(func(r: Rect2) -> bool: return r.grow(12.0).has_point(at)):
 				continue
 			var s := Sprite2D.new()
-			s.texture = Scenery.PLANTS_TEX if ours else PLANTS_TEX
+			s.texture = Scenery.PLANTS_TEX
 			s.hframes = 4
-			s.vframes = Scenery.PLANT_ROWS if ours else 6
+			s.vframes = Scenery.PLANT_ROWS
 			s.flip_h = flip
 			s.position = at - Vector2(0, FEET)
 			s.offset = Vector2(0, FEET - 19.0)
@@ -871,79 +810,9 @@ func _add_world_crates(rect: Rect2) -> void:
 	_solid(rect, true)
 
 
-# Hojas de arce que caen y luciernagas.
-func _build_village_air() -> void:
-	var leaves := _air(int(Arena.size.x * Arena.size.y / 50000.0), 9.0, Vector2(-0.5, 1.0), 16.0, 34.0)
-	leaves.angular_velocity_min = -90.0
-	leaves.angular_velocity_max = 90.0
-	leaves.scale_amount_min = 3.0
-	leaves.scale_amount_max = 4.0
-	leaves.color_ramp = _fade_ramp(Color(0.86, 0.36, 0.2), 0.9)
-	var flies := _air(int(Arena.size.x * Arena.size.y / 34000.0), 5.0, Vector2(1.0, -0.2), 4.0, 16.0)
-	flies.spread = 180.0
-	flies.scale_amount_min = 2.0
-	flies.scale_amount_max = 3.0
-	flies.color_ramp = _fade_ramp(Color(0.86, 1.0, 0.5), 0.95)
-
-
-func _air(amount: int, lifetime: float, direction: Vector2, slow: float, fast: float) -> CPUParticles2D:
-	var air := CPUParticles2D.new()
-	air.position = Arena.size * 0.5
-	air.z_index = 8
-	air.amount = amount
-	air.lifetime = lifetime
-	air.preprocess = lifetime
-	air.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	air.emission_rect_extents = Arena.size * 0.5
-	air.direction = direction
-	air.spread = 25.0
-	air.gravity = Vector2.ZERO
-	air.initial_velocity_min = slow
-	air.initial_velocity_max = fast
-	_room_root.add_child(air)
-	return air
-
-
-# Aparece y se apaga.
-func _fade_ramp(color: Color, alpha: float) -> Gradient:
-	var fade := Gradient.new()
-	fade.set_color(0, Color(color, 0.0))
-	fade.set_color(1, Color(color, 0.0))
-	fade.add_point(0.3, Color(color, alpha))
-	fade.add_point(0.7, Color(color, alpha * 0.8))
-	return fade
-
-
-func _build_zone_air() -> void:
-	for a in Scenery.AIR[_ground()]:
-		var air := _air(maxi(8, int(Arena.size.x * Arena.size.y / a[0])), a[1], a[2], a[3], a[4])
-		air.scale_amount_min = a[5]
-		air.scale_amount_max = a[6]
-		air.color_ramp = _fade_ramp(a[7], a[8])
-
-
-func _build_embers() -> void:
-	var embers := CPUParticles2D.new()
-	embers.position = Arena.size * 0.5
-	embers.z_index = 8
-	embers.amount = int(Arena.size.x * Arena.size.y / 36000.0)
-	embers.lifetime = 6.0
-	embers.preprocess = 6.0
-	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Arena.size * 0.5
-	embers.direction = Vector2(0.6, -1.0)
-	embers.spread = 20.0
-	embers.gravity = Vector2(4, -2)
-	embers.initial_velocity_min = 12.0
-	embers.initial_velocity_max = 42.0
-	embers.scale_amount_min = 2.0
-	embers.scale_amount_max = 3.0
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.72, 0.36, 0.0))
-	fade.set_color(1, Color(0.75, 0.2, 0.16, 0.0))
-	fade.add_point(0.25, Color(1.0, 0.72, 0.36, 0.8))
-	embers.color_ramp = fade
-	_room_root.add_child(embers)
+func _build_air() -> void:
+	for row in Scenery.AIR[_ground()]:
+		_room_root.add_child(Scenery.air(row, Arena.size))
 
 
 # ------------------------------------------------------------------ ENEMIGOS
@@ -994,6 +863,7 @@ func _on_foe_died(_reward: int, pos: Vector2, _was_boss: bool, where: String, in
 func _check_floor_clear() -> void:
 	if is_locked() and _foes_left() == 0:
 		world_data["cleared"].append(room_id)
+		impact.finish()
 		_open_seals()
 		Audio.play_sfx("door")
 		hud.show_message("CAMINO ABIERTO", Color(0.5, 1.0, 0.7), 1.6)
@@ -1061,6 +931,7 @@ func _start_boss() -> void:
 func _on_boss_died(reward: int, pos: Vector2, _was_boss: bool) -> void:
 	_boss_fight = false
 	boss_enemy = null
+	impact.finish()
 	var boss: Dictionary = BOSSES[_boss_id]
 	var arena := room_id
 	set_flag(_boss_id)
@@ -1119,7 +990,6 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(1.6).timeout
 	await hud.fade_out(0.3)
 	_killed.clear()
-	hud.set_coins(coins)
 	var home := str(world_data["shrine"])
 	player.revive(_shrine_spot(home))
 	_enter_room(home, _shrine_spot(home))
@@ -1163,12 +1033,18 @@ func _best_hook() -> Vector2:
 	return best
 
 
+# Hay un poste a tiro (ver consejos.gd).
+func hook_ready() -> bool:
+	return has_flag("garfio") and _best_hook() != Vector2.INF
+
+
 func use_hook() -> void:
 	if not has_flag("garfio") or player.dead or player.is_hooked() or transitioning:
 		return
 	var post := _best_hook()
 	if post == Vector2.INF:
 		return
+	hud.consejos.learn("garfio")
 	Audio.play_sfx("attack", 1.3)
 	_chain.set_meta("post", post)
 	player.hook_to(post + (player.global_position - post).normalized() * HOOK_LAND)
@@ -1259,6 +1135,7 @@ func _input(event: InputEvent) -> void:
 func open_map() -> void:
 	if transitioning or player.dead or shop_open:
 		return
+	hud.consejos.learn("mapa")
 	var map := MapScreen.new()
 	add_child(map)
 	map.zone_picked.connect(try_zone)

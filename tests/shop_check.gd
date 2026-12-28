@@ -15,7 +15,6 @@ func _ready() -> void:
 
 	var player = get_tree().get_first_node_in_group("player")
 	main.coins = 100
-	main.hud.set_coins(100)
 	player.health = 50
 
 	var shop = load("res://interfaz/shop.tscn").instantiate()

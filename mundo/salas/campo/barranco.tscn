@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/lectura.tscn" id="6_k214e"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="7_t7n6r"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="8_vl8d3"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Barranco" type="Node2D" unique_id=796818635]
 texture_repeat = 2
@@ -136,3 +137,6 @@ tipo = "mastin"
 [node name="Ronin" parent="Enemigos" unique_id=2142818885 instance=ExtResource("8_vl8d3")]
 position = Vector2(1390, 250)
 tipo = "ronin"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "barranco"

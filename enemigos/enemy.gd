@@ -85,7 +85,7 @@ const BONE_COL := Color(1.0, 0.2, 0.18)
 const STRIKE_DELAY := 1.0
 const STRIKE_GAP := 0.16
 
-const Impacto := preload("res://mundo/trincheras/impacto.gd")
+const Impacto := preload("res://efectos/impacto.gd")
 var kind := "boar"
 var boss_kind := ""
 var display_name := ""
@@ -152,6 +152,8 @@ var _scythe: Node2D = null  # en vuelo; sin ella no puede atacar
 
 
 func _ready() -> void:
+	if Impacto.active:
+		Impacto.active.dress(self)
 	add_to_group("enemies")
 	_player = get_tree().get_first_node_in_group("player")
 	health = max_health

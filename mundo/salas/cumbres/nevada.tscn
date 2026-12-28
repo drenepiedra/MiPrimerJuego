@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/salida.tscn" id="3_ugnop"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_mknwp"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/jefe.tscn" id="5_na0nh"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Nevada" type="Node2D" unique_id=2048039891]
 texture_repeat = 2
@@ -97,3 +98,6 @@ y_sort_enabled = true
 [node name="Jefe" parent="Enemigos" unique_id=587390457 instance=ExtResource("5_na0nh")]
 position = Vector2(560, 440)
 tipo = "dama_nieve"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "nevada"

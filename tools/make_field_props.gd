@@ -27,9 +27,6 @@ var _ok := true
 func _initialize() -> void:
 	outline = Color8(14, 9, 16)
 	line = Color8(26, 17, 24)
-	_abyss()
-	_rim("rim", Color8(27, 18, 27), [Color8(52, 36, 42), Color8(66, 46, 50), Color8(84, 60, 58)])
-	_rim("rim_pit", Color8(10, 7, 15), [Color8(24, 16, 27), Color8(84, 60, 58), Color8(116, 86, 76)])
 	_sheet("palisade", Vector2i(96, 96), [0], func(_i) -> void: _draw_palisade())
 	_sheet("cart", Vector2i(144, 96), [0], func(_i) -> void: _draw_cart())
 	_sheet("barricade", Vector2i(128, 72), [0], func(_i) -> void: _draw_barricade())
@@ -76,47 +73,6 @@ func _d(a: Vector2, b: Vector2, r: float, color: Color) -> void:
 
 func _box(x: float, y: float, w: float, h: float, ramp: Array, bevel := 2.5, grain := 0.0) -> void:
 	_p([Vector2(x, y), Vector2(x + w, y), Vector2(x + w, y + h), Vector2(x, y + h)], ramp, bevel, grain)
-
-
-# ------------------------------------------------- texturas que se repiten
-# Ruido que encaja consigo mismo cada `size` pixeles.
-func _loop_noise(x: float, y: float, step: float, size: int, seed_: int) -> float:
-	var n := roundi(size / step)
-	var fx := x / step
-	var fy := y / step
-	var xi := floori(fx)
-	var yi := floori(fy)
-	var u := smoothstep(0.0, 1.0, fx - xi)
-	var v := smoothstep(0.0, 1.0, fy - yi)
-	var at := func(ix: int, iy: int) -> float: return _hash(posmod(ix, n) + seed_ * 57, posmod(iy, n) + seed_ * 131)
-	return lerpf(lerpf(at.call(xi, yi), at.call(xi + 1, yi), u), lerpf(at.call(xi, yi + 1), at.call(xi + 1, yi + 1), u), v)
-
-
-# Canto roto que se deshace sobre el suelo: el de los muros es de roca y el de
-# los barrancos, oscuro como su fondo.
-func _rim(file: String, fill: Color, edge: Array) -> void:
-	var img := Image.create_empty(96, 14, false, Image.FORMAT_RGBA8)
-	for x in 96:
-		var depth := 4 + int(9.0 * (0.65 * _loop_noise(x, 0, 12.0, 96, 91) + 0.35 * _loop_noise(x, 0, 4.0, 96, 92)))
-		for y in depth:
-			var tone: Color = edge[0] if y > depth - 3 else fill
-			if y == depth - 1:
-				tone = edge[2] if x % 7 < 4 else edge[1]
-			img.set_pixel(x, y, tone)
-	_ok = img.save_png(DIR + file + ".png") == OK and _ok
-
-
-# Fondo de los barrancos: arriba la pared de roca iluminada, abajo oscuridad.
-func _abyss() -> void:
-	var size := Vector2i(96, 160)
-	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGB8)
-	var ramp := [Color8(7, 5, 12), Color8(13, 9, 19), Color8(24, 16, 27), Color8(40, 27, 36), Color8(62, 43, 46)]
-	for y in size.y:
-		for x in size.x:
-			var rock := _loop_noise(x, y * 0.4, 16.0, 96, 81) * 0.6 + _loop_noise(x, y, 6.0, 96, 82) * 0.4
-			var v := rock * 1.25 * pow(1.0 - y / float(size.y), 1.3) + (0.03 if (x + y) % 2 == 0 else -0.03)
-			img.set_pixel(x, y, ramp[clampi(int(v * 5.4), 0, 4)])
-	_ok = img.save_png(DIR + "abyss.png") == OK and _ok
 
 
 # ------------------------------------------------------------------ campo

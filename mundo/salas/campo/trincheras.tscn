@@ -6,14 +6,13 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="4_p67g7"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/reliquia.tscn" id="5_cx0oy"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="6_eqjy1"]
-[ext_resource type="PackedScene" path="res://mundo/trincheras/ambiente.tscn" id="20_amb"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Trincheras" type="Node2D" unique_id=813425376]
 texture_repeat = 2
 y_sort_enabled = true
 script = ExtResource("1_fcrho")
 titulo = "Las Trincheras"
-suelo = "lily"
 medida = Vector2(2000, 900)
 cajas_al_azar = 4
 en_el_mapa = Rect2(28, 16, 17, 8)

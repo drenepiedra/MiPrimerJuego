@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/escenario.tscn" id="3_uueqh"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/reliquia.tscn" id="4_spmdo"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="5_i2ckq"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Carros" type="Node2D" unique_id=1220606158]
 texture_repeat = 2
@@ -139,3 +140,6 @@ tipo = "ronin"
 [node name="Ronin2" parent="Enemigos" unique_id=2111403855 instance=ExtResource("5_i2ckq")]
 position = Vector2(380, 420)
 tipo = "ronin"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "carros"

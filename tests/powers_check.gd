@@ -84,6 +84,11 @@ func _ready() -> void:
 	assert(main.coins == coins0 + 2)
 
 	# 8) Clic en la bolsa abre la tienda, no ataca, y comprar con clic funciona.
+	#    Los botones solo salen en calma, sin enemigos vivos.
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	await get_tree().create_timer(0.6).timeout
+	assert(main.hud.calm)
 	main.coins = 30
 	player._attack_cd = 0.0
 	await _click(bar.get_node("Tienda"))

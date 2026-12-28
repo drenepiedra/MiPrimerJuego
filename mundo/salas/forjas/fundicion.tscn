@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://mundo/piezas/punto.tscn" id="6_4e34c"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/cofre.tscn" id="7_pv1c2"]
 [ext_resource type="PackedScene" path="res://mundo/piezas/enemigo.tscn" id="8_fi0jv"]
+[ext_resource type="PackedScene" path="res://mundo/ambiente/ambiente.tscn" id="20_amb"]
 
 [node name="Fundicion" type="Node2D" unique_id=674716032]
 texture_repeat = 2
@@ -193,3 +194,6 @@ tipo = "ascua"
 [node name="Ascua6" parent="Enemigos" unique_id=364057200 instance=ExtResource("8_fi0jv")]
 position = Vector2(940, 480)
 tipo = "ascua"
+
+[node name="Ambiente" parent="." instance=ExtResource("20_amb")]
+sala = "fundicion"

@@ -8,6 +8,11 @@ const SHOP_SCENE := preload("res://interfaz/shop.tscn")
 const CRATES_TEX := preload("res://assets/environment/crates.png")
 const GLOW_TEX := preload("res://assets/environment/glow.png")
 const VIGNETTE_TEX := preload("res://assets/ui/vignette.png")
+const Impacto := preload("res://efectos/impacto.gd")
+const Estilos := preload("res://mundo/ambiente/estilos.gd")
+const Scenery := preload("res://mundo/datos/zone_scenery.gd")
+const AMBIENTE := preload("res://mundo/ambiente/ambiente.tscn")
+const PALETTE := preload("res://torre/paleta.gdshader")
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 
 const BOSS_EVERY := 5
@@ -32,13 +37,8 @@ const MAX_CRATE_GROUPS := 6
 const CRATE_FREE_ZONES := [
 	Rect2(540, 48, 200, 230), Rect2(520, 500, 240, 172), Rect2(48, 440, 240, 232),
 ]
-const FLOOR_TINTS := [
-	Color(1.0, 1.0, 1.0),
-	Color(0.95, 0.92, 1.0),
-	Color(0.92, 1.0, 0.96),
-	Color(1.0, 0.93, 0.9),
-	Color(0.92, 0.94, 1.0),
-]
+# Colores de cada tramo de cinco pisos, en el orden de BOSS_ORDER (ver estilos.gd).
+const FLOOR_LOOKS := ["village", "lily", "snow", "silk", "dusk", "forge"]
 
 @onready var player = $Player
 @onready var hud = $HUD
@@ -53,6 +53,11 @@ var boss_key := "slime_king"
 var shop_open := false
 var world_data := {}  # lo que se lleva hecho fuera de la torre (ver overworld.gd)
 
+var camera: Camera2D
+var impact: Impacto
+
+var _look := ""          # colores del tramo de la torre
+var _ambience: Node2D
 var _floor_rect: TextureRect
 var _moss_rect: TextureRect
 var _door_panel: Node2D
@@ -72,18 +77,31 @@ func _ready() -> void:
 	Arena.size = Arena.TOWER_SIZE
 	_apply_start_data()
 	_build_arena()
-	_add_vignette()
-	player.health_changed.connect(hud.set_health)
-	player.died.connect(_on_player_died)
-	player.phoenix_used.connect(_on_phoenix_used)
-	player.weapon_changed.connect(hud.set_weapon)
-	hud.set_weapon(player.weapon)
-	hud.add_action_bar(self, player)
+	_add_vignette(0.4)
+	camera = Camera2D.new()
+	camera.position = Arena.TOWER_SIZE * 0.5
+	add_child(camera)
+	camera.make_current()
+	_build_feedback()
 	_door_area.body_entered.connect(_on_door_body_entered)
-	hud.set_coins(coins)
 	_build_floor()
 	hud.fade_in(0.4)
 	Audio.play_music()
+
+
+# Golpes con peso, marcador y avisos: iguales en la torre y en el mundo.
+func _build_feedback() -> void:
+	impact = Impacto.new()
+	impact.camera = camera
+	impact.player = player
+	add_child(impact)
+	player.died.connect(_on_player_died)
+	player.phoenix_used.connect(_on_phoenix_used)
+	hud.setup(self, player)
+	hud.racha.paid.connect(func(amount: int) -> void:
+		coins += amount
+		play_coin_sfx()
+		_float_text("RACHA  +%d" % amount, player.global_position + Vector2(-30, -84), Color(1.0, 0.86, 0.42)))
 
 
 func _apply_start_data() -> void:
@@ -298,9 +316,9 @@ func _build_floor() -> void:
 	_door_glow.visible = false
 	if _door_beam:
 		_door_beam.visible = false
-	var tint: Color = FLOOR_TINTS[(floor_number - 1) % FLOOR_TINTS.size()]
-	_floor_rect.modulate = tint
-	_moss_rect.modulate = tint
+	impact.reset()
+	hud.racha.cash()
+	_paint_tower(FLOOR_LOOKS[floori((floor_number - 1) / float(BOSS_EVERY)) % FLOOR_LOOKS.size()])
 	# Voltear cada capa por su lado da cuatro suelos distintos.
 	_floor_rect.flip_h = floor_number % 2 == 0
 	_moss_rect.flip_h = floori(floor_number / 2.0) % 2 == 1
@@ -308,13 +326,49 @@ func _build_floor() -> void:
 	_place_crates()
 	var boss_floor := floor_number % BOSS_EVERY == 0
 	hud.set_floor(floor_number, boss_floor)
-	hud.set_health(player.health, player.max_health)
-	hud.set_coins(coins)
 	_spawn_wave(boss_floor)
 	_save_checkpoint()
 	if boss_floor and boss_enemy:
 		hud.show_message("¡%s, GUARDIÁN DEL PISO %d!" % [boss_enemy.display_name, floor_number],
 			Color(0.92, 0.96, 1.0), 2.0)
+
+
+# Cada tramo de la torre tiene los colores y las plantas de una zona.
+func _paint_tower(look: String) -> void:
+	if look == _look:
+		return
+	_look = look
+	var style := Estilos.of(look)
+	impact.colors = style["burst"]
+	var stone := _palette(style["floor"], 0.06, 0.40)
+	_floor_rect.material = stone
+	_moss_rect.material = _palette(style.get("moss", style["leaves"]), 0.05, 0.55)
+	for wall in $World/Arena/Muros.get_children():
+		if wall is TextureRect:
+			wall.material = stone
+			wall.modulate = Color.WHITE
+		elif wall is ColorRect:
+			wall.color = Color(style["floor"][4], 0.9)
+	if _ambience:
+		_ambience.queue_free()
+	_ambience = Node2D.new()
+	world.add_child(_ambience)
+	world.move_child(_ambience, 1)  # sobre el suelo y por debajo de los personajes
+	var plants := AMBIENTE.instantiate()
+	plants.sala = plants.TOWER
+	plants.suelo = look
+	_ambience.add_child(plants)
+	for a in Scenery.AIR[look]:
+		_ambience.add_child(Scenery.air(a, Arena.size))
+
+
+func _palette(tones: Array, low: float, high: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = PALETTE
+	mat.set_shader_parameter("tones", PackedColorArray(tones))
+	mat.set_shader_parameter("low", low)
+	mat.set_shader_parameter("high", high)
+	return mat
 
 
 func _spawn_wave(boss_floor: bool) -> void:
@@ -483,6 +537,7 @@ func _save_checkpoint() -> void:
 
 
 func _on_enemy_died(reward: int, pos: Vector2, was_boss: bool) -> void:
+	hud.racha.add()
 	if was_boss:
 		var pile := maxi(1, int(reward / 5.0))
 		for i in 5:
@@ -519,7 +574,6 @@ func _spawn_pickup(pickup_kind: String, amount: int, pos: Vector2) -> void:
 func _on_pickup_collected(pickup_kind: String, amount: int) -> void:
 	if pickup_kind == "coin":
 		coins += amount
-		hud.set_coins(coins)
 		play_coin_sfx()
 		_float_text("+%d" % amount, player.global_position + Vector2(0, -58), Color(1.0, 0.9, 0.35))
 	else:
@@ -542,6 +596,8 @@ func _check_floor_clear() -> void:
 		if enemy.alive:
 			living += 1
 	if living == 0:
+		if not door_open:
+			impact.finish()
 		_open_door()
 	else:
 		hud.set_objective("Enemigos restantes: %d" % living, Color(0.85, 0.9, 1.0))
@@ -596,7 +652,6 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(1.6).timeout
 	hud.hide_message()
 	coins = maxi(0, coins - 5)
-	hud.set_coins(coins)
 	player.revive(SPAWN)
 	_build_floor()
 	transitioning = false
